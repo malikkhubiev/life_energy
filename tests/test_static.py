@@ -85,6 +85,34 @@ def test_success_page_noindex():
     assert "telegram" in text.lower() or "бот" in text.lower()
 
 
+def test_success_page_has_no_conversion_side_effects():
+    """Повторное открытие страницы благодарности не должно слать цель/заявку."""
+    text = (ROOT / "success.html").read_text(encoding="utf-8")
+    low = text.lower()
+    assert "mc.yandex.ru" not in low
+    assert "reachgoal" not in low
+    assert "meeting_lead" not in low
+    assert "api/leads" not in low
+    assert "site.js" not in low
+    assert "<form" not in low
+
+
+def test_meeting_lead_goal_only_after_successful_submit():
+    """Цель meeting_lead срабатывает только после успешного ответа /api/leads."""
+    js = (ROOT / "js" / "site.js").read_text(encoding="utf-8")
+    assert 'ymGoal("meeting_lead"' in js
+    assert "if (!r.ok)" in js
+    # Цель должна идти после проверки ok, а не до fetch.
+    ok_idx = js.index("if (!r.ok)")
+    goal_idx = js.index('ymGoal("meeting_lead"')
+    assert goal_idx > ok_idx
+    # Ошибочный/тестовый путь не должен помечать клик до успеха.
+    mark_idx = js.index("behavior.markTelegramClick()")
+    assert mark_idx > ok_idx
+    assert "shouldCountConversion" in js
+    assert "isTestLead" in js
+
+
 def test_internal_home_links_prefer_slash():
     for name in ("index.html", "vstrecha.html", "programma.html", "komu.html", "faq.html"):
         html = (ROOT / name).read_text(encoding="utf-8")

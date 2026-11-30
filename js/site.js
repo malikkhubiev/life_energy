@@ -36,7 +36,44 @@ function sessionId(){
   }
 }
 
+function isProdHost(){
+  try {
+    const h = (location.hostname || "").toLowerCase();
+    return h === "malik-khubiev.ru" || h === "www.malik-khubiev.ru";
+  } catch {
+    return false;
+  }
+}
+
+/** Тестовые/отладочные заявки не должны попадать в цели Метрики. */
+function isTestLead(name, email, phone){
+  const n = String(name || "").trim().toLowerCase();
+  const e = String(email || "").trim().toLowerCase();
+  const digits = String(phone || "").replace(/\D/g, "");
+  if (!n && !e && !digits) return true;
+  if (/(^|[^a-zа-яё])(test|тест|тестов|qwe|asdf)([^a-zа-яё]|$)/i.test(n)) return true;
+  if (/@(test|example|localhost|invalid)(\.|$)/.test(e)) return true;
+  if (/^(test|тест)([+._-]|@)/.test(e)) return true;
+  if (/^(\d)\1{9,}$/.test(digits)) return true;
+  if (/^7?0{10}$/.test(digits)) return true;
+  try {
+    const qs = new URLSearchParams(location.search);
+    if (qs.get("noconvert") === "1" || qs.get("test") === "1") return true;
+  } catch {}
+  return false;
+}
+
+function shouldCountConversion(){
+  if (!isProdHost()) return false;
+  try {
+    const qs = new URLSearchParams(location.search);
+    if (qs.get("noconvert") === "1" || qs.get("test") === "1") return false;
+  } catch {}
+  return true;
+}
+
 function ymGoal(name, price){
+  if (!shouldCountConversion()) return;
   if (typeof ym !== "function") return;
   const params = price != null ? {order_price: price, currency: "RUB"} : undefined;
   ym(YM, "reachGoal", name, params);
@@ -247,10 +284,10 @@ async function submitLeadForm(form){
   const utm = qsUtm();
   const cid = await getClientID();
   behavior.setCid(cid);
-  behavior.markTelegramClick();
   const snap = behavior.snapshot();
   if (btn) { btn.disabled = true; btn.textContent = "Отправляем…"; }
 
+  const testLead = isTestLead(name, email, phone);
   let botUrl = "https://t.me/" + BOT_USER;
   try {
     const r = await fetch(api("/api/leads"), {
@@ -273,11 +310,14 @@ async function submitLeadForm(form){
     });
     const data = await r.json().catch(() => ({}));
     if (!r.ok) {
+      // Ошибочная отправка: без цели Метрики и без markTelegramClick.
       showErr(data.detail || data.message || "Не удалось отправить. Попробуйте ещё раз.");
       if (btn) { btn.disabled = false; btn.textContent = "Записаться на встречу"; }
       return;
     }
-    ymGoal("meeting_lead", 200);
+    // Цель и воронка — только после успешного ответа API.
+    behavior.markTelegramClick();
+    if (!testLead) ymGoal("meeting_lead", 200);
     if (data.bot_url) botUrl = data.bot_url;
     else if (data.start) botUrl = "https://t.me/" + BOT_USER + "?start=" + encodeURIComponent(data.start);
   } catch {
