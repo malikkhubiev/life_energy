@@ -384,18 +384,24 @@ document.addEventListener("yacounter" + YM + "inited", async () => {
 (function revealOnScroll(){
   const nodes = document.querySelectorAll(".reveal, .stagger");
   if (!nodes.length) return;
+  const show = n => n.classList.add("in");
   if (!("IntersectionObserver" in window)) {
-    nodes.forEach(n => n.classList.add("in"));
+    nodes.forEach(show);
     return;
   }
+  // threshold 0: высокий блок (роадмап) иначе может никогда не набрать 12% высоты экрана
   const io = new IntersectionObserver(entries => {
     entries.forEach(e => {
       if (!e.isIntersecting) return;
-      e.target.classList.add("in");
+      show(e.target);
       io.unobserve(e.target);
     });
-  }, {threshold: 0.12, rootMargin: "0px 0px -8% 0px"});
+  }, {threshold: 0, rootMargin: "0px 0px -6% 0px"});
   nodes.forEach(n => io.observe(n));
+  // страховка: если IO не сработал (кэш/старый WebView) — показать через секунду
+  setTimeout(() => {
+    nodes.forEach(n => { if (!n.classList.contains("in")) show(n); });
+  }, 1200);
 })();
 
 (function interactions(){
