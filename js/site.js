@@ -267,19 +267,93 @@ const behavior = (function(){
   return {markTelegramClick, setCid, send, snapshot, sid, markExtra};
 })();
 
+function formatRuPhone(raw){
+  let d = String(raw || "").replace(/\D/g, "");
+  if (!d) return "";
+  if (d[0] === "8") d = "7" + d.slice(1);
+  if (d[0] !== "7") d = "7" + d;
+  d = d.slice(0, 11);
+  const a = d.slice(1, 4);
+  const b = d.slice(4, 7);
+  const c = d.slice(7, 9);
+  const e = d.slice(9, 11);
+  let out = "+7";
+  if (a) out += " (" + a;
+  if (a.length === 3) out += ")";
+  if (b) out += " " + b;
+  if (c) out += "-" + c;
+  if (e) out += "-" + e;
+  return out;
+}
+
+function leadFieldValid(input){
+  if (!input) return false;
+  const name = input.name;
+  const val = (input.value || "").trim();
+  if (name === "name") return val.length >= 2;
+  if (name === "email") return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+  if (name === "phone") {
+    const digits = val.replace(/\D/g, "");
+    return digits.length === 11 && digits[0] === "7";
+  }
+  return val.length > 0;
+}
+
+function syncLeadField(field, opts){
+  const input = field && field.querySelector("input");
+  if (!input) return false;
+  const soft = opts && opts.soft;
+  const empty = !(input.value || "").trim();
+  const ok = leadFieldValid(input);
+  field.classList.toggle("is-valid", ok);
+  if (ok || (soft && empty)) field.classList.remove("is-invalid");
+  else if (!soft) field.classList.add("is-invalid");
+  return ok;
+}
+
+function refreshLeadFormReady(form){
+  const fields = form.querySelectorAll(".lead-field");
+  let all = fields.length > 0;
+  fields.forEach(field => {
+    const input = field.querySelector("input");
+    if (!leadFieldValid(input)) all = false;
+  });
+  form.classList.toggle("is-ready", all);
+  return all;
+}
+
 async function submitLeadForm(form){
-  const name = (form.querySelector("[name=name]") || {}).value || "";
-  const email = (form.querySelector("[name=email]") || {}).value || "";
-  const phone = (form.querySelector("[name=phone]") || {}).value || "";
+  const nameInput = form.querySelector("[name=name]");
+  const emailInput = form.querySelector("[name=email]");
+  const phoneInput = form.querySelector("[name=phone]");
+  const name = (nameInput || {}).value || "";
+  const email = (emailInput || {}).value || "";
+  const phone = (phoneInput || {}).value || "";
   const errEl = form.querySelector(".lead-error");
   const btn = form.querySelector("[type=submit]");
+  const btnLabel = "Хочу на встречу";
   function showErr(msg){
     if (errEl) { errEl.textContent = msg; errEl.hidden = false; }
   }
   if (errEl) errEl.hidden = true;
-  if ((name || "").trim().length < 2) { showErr("Укажите имя"); return; }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((email || "").trim())) { showErr("Укажите почту"); return; }
-  if (((phone || "").replace(/\D/g, "")).length < 10) { showErr("Укажите телефон"); return; }
+
+  form.querySelectorAll(".lead-field").forEach(field => syncLeadField(field, {soft: false}));
+
+  if ((name || "").trim().length < 2) {
+    showErr("Напиши, как к тебе обращаться");
+    if (nameInput) nameInput.focus();
+    return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((email || "").trim())) {
+    showErr("Проверь адрес почты — на неё придёт подтверждение");
+    if (emailInput) emailInput.focus();
+    return;
+  }
+  if (((phone || "").replace(/\D/g, "")).length < 11) {
+    showErr("Укажи телефон в формате +7 (900) 000-00-00");
+    if (phoneInput) phoneInput.focus();
+    return;
+  }
 
   const utm = qsUtm();
   const cid = await getClientID();
@@ -311,8 +385,8 @@ async function submitLeadForm(form){
     const data = await r.json().catch(() => ({}));
     if (!r.ok) {
       // Ошибочная отправка: без цели Метрики и без markTelegramClick.
-      showErr(data.detail || data.message || "Не удалось отправить. Попробуйте ещё раз.");
-      if (btn) { btn.disabled = false; btn.textContent = "Записаться на встречу"; }
+      showErr(data.detail || data.message || "Не удалось отправить. Попробуй ещё раз.");
+      if (btn) { btn.disabled = false; btn.textContent = btnLabel; }
       return;
     }
     // Цель и воронка — только после успешного ответа API.
@@ -321,14 +395,47 @@ async function submitLeadForm(form){
     if (data.bot_url) botUrl = data.bot_url;
     else if (data.start) botUrl = "https://t.me/" + BOT_USER + "?start=" + encodeURIComponent(data.start);
   } catch {
-    showErr("Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.");
-    if (btn) { btn.disabled = false; btn.textContent = "Записаться на встречу"; }
+    showErr("Нет связи с сервером. Проверь интернет и попробуй ещё раз.");
+    if (btn) { btn.disabled = false; btn.textContent = btnLabel; }
     return;
   }
   location.href = botUrl;
 }
 
 document.querySelectorAll("form.js-lead-form").forEach(form => {
+  const errEl = form.querySelector(".lead-error");
+
+  form.querySelectorAll(".lead-field").forEach(field => {
+    const input = field.querySelector("input");
+    if (!input) return;
+
+    input.addEventListener("input", () => {
+      if (errEl) errEl.hidden = true;
+      if (input.name === "phone") {
+        const formatted = formatRuPhone(input.value);
+        if (input.value !== formatted) {
+          input.value = formatted;
+        }
+      }
+      syncLeadField(field, {soft: true});
+      refreshLeadFormReady(form);
+    });
+
+    input.addEventListener("focus", () => {
+      if (input.name === "phone" && !(input.value || "").trim()) {
+        input.value = "+7 (";
+      }
+    });
+
+    input.addEventListener("blur", () => {
+      if (input.name === "phone" && (input.value === "+7 (" || input.value === "+7")) {
+        input.value = "";
+      }
+      syncLeadField(field, {soft: false});
+      refreshLeadFormReady(form);
+    });
+  });
+
   form.addEventListener("submit", e => {
     e.preventDefault();
     submitLeadForm(form);
