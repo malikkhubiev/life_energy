@@ -248,7 +248,7 @@ h1:after{content:"";display:block;width:56px;height:1px;background:linear-gradie
 .list li:hover{transform:translateX(6px);color:var(--ink)}
 .list li:last-child{border-bottom:0}
 .list li:before{content:"";position:absolute;left:6px;top:21px;width:14px;height:8px;border-left:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(-45deg)}
-.not-for{background:linear-gradient(180deg,var(--bg-soft),var(--bg));padding-bottom:70px}
+.not-for{padding-bottom:70px}
 .not-for .list li:before{width:14px;height:0;border-left:0;border-bottom:2px solid var(--danger);transform:none;top:27px}
 
 /* ---------- О себе ---------- */
