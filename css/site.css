@@ -172,18 +172,21 @@ h1:after{content:"";display:block;width:56px;height:1px;background:linear-gradie
 @media(max-width:720px){
   .certs{margin-top:22px}
   .certs-row{
+    --certs-card:min(78%,280px);
+    --certs-pad:max(18px,calc((100% - var(--certs-card)) / 2));
     display:flex;
     gap:12px;
     overflow-x:auto;
     scroll-snap-type:x mandatory;
+    scroll-padding-inline:var(--certs-pad);
     margin:18px -18px 0;
-    padding:6px 18px 16px;
+    padding:6px var(--certs-pad) 16px;
     -webkit-overflow-scrolling:touch;
     scrollbar-width:none;
   }
   .certs-row::-webkit-scrollbar{display:none}
   .certs-row li{
-    flex:0 0 min(78%,280px);
+    flex:0 0 var(--certs-card);
     scroll-snap-align:center;
   }
   .certs-row figure{border-radius:14px;padding:7px}

@@ -558,4 +558,41 @@ document.addEventListener("yacounter" + YM + "inited", async () => {
       chip.setAttribute("aria-pressed", on ? "true" : "false");
     });
   });
+
+  /* Мобильный слайдер сертификатов: стартуем с центральной карточки */
+  (function centerCertsSlider(){
+    const row = document.querySelector(".certs-row");
+    if (!row || !row.children.length) return;
+    const mq = window.matchMedia("(max-width:720px)");
+    let touched = false;
+
+    function markTouched(){ touched = true; }
+
+    function centerMiddle(){
+      if (!mq.matches || touched) return;
+      const items = row.children;
+      const mid = items[Math.floor(items.length / 2)];
+      if (!mid) return;
+      const left = mid.offsetLeft - (row.clientWidth - mid.offsetWidth) / 2;
+      row.scrollLeft = Math.max(0, left);
+    }
+
+    function onBreakpoint(e){
+      if (e.matches) {
+        touched = false;
+        centerMiddle();
+      }
+    }
+
+    row.addEventListener("pointerdown", markTouched, {passive: true});
+    row.addEventListener("touchstart", markTouched, {passive: true});
+    row.addEventListener("wheel", markTouched, {passive: true});
+    centerMiddle();
+    row.querySelectorAll("img").forEach(img => {
+      if (!img.complete) img.addEventListener("load", centerMiddle, {once: true});
+    });
+    if (mq.addEventListener) mq.addEventListener("change", onBreakpoint);
+    else if (mq.addListener) mq.addListener(onBreakpoint);
+    window.addEventListener("load", centerMiddle, {once: true});
+  })();
 })();
