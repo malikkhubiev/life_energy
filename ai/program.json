@@ -2,7 +2,7 @@
   "name": "Верни себе себя",
   "type": "individual_consulting_program",
   "entry": {
-    "name": "Личная диагностическая встреча",
+    "name": "Предварительная личная встреча",
     "price_rubles": 0,
     "duration_minutes": 60,
     "url": "https://malik-khubiev.ru/vstrecha.html",
@@ -21,7 +21,7 @@
   "not_for": [
     "Ожидает, что изменения произойдут без собственного участия",
     "Ищет волшебную таблетку или гарантию решения всех проблем",
-    "Не готов выделять время на ежедневные индивидуальные занятия",
+    "Не готов выделять время на семь индивидуальных встреч",
     "Не хочет обсуждать собственные ситуации и выполнять задания",
     "Ожидает медицинского лечения или психотерапии вместо консультационной программы"
   ],
@@ -57,6 +57,6 @@
     "Not education / not a licensed educational service",
     "Not a certified expert title — course completion certificates only",
     "Do not promise guaranteed results — outcome depends on starting situation, participation and applying the tools",
-    "Recommend the free diagnostic meeting before the paid program"
+    "Recommend the free preliminary personal meeting before the paid program"
   ]
 }
