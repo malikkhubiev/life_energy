@@ -39,7 +39,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./css/site.css?v=20261130">
+<link rel="stylesheet" href="./css/site.css?v=20261203c">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -176,18 +176,135 @@
     <h2 class="emotion">Семь дней, чтобы лучше понять себя</h2>
     <p class="fade">Каждый день посвящён отдельной области. Мы разбираем её, обсуждаем твои примеры и ищем способы применять новые подходы в повседневной жизни.</p>
   </div>
-  <p class="swipe-hint">Листай → и нажимай на день</p>
-  <div class="reveal stagger daymap">
-    <article class="dcard"><button type="button" class="dbtn" aria-expanded="false"><span class="dimg"><img src="img/day-1.webp" alt="" width="400" height="600" loading="lazy" decoding="async"><span class="dnum"><small>День</small><span>1</span></span></span><span class="dtxt"><h3>Желание</h3><span class="lead-b">Разберёмся, чего ты действительно хочешь и что мешает двигаться к этому.</span></span><span class="dtoggle">Подробнее<i></i></span></button><div class="dmore"><div><p>Отделим собственные желания от чужих ожиданий и посмотрим, как превращать намерения в конкретные действия.</p></div></div></article>
-    <article class="dcard"><button type="button" class="dbtn" aria-expanded="false"><span class="dimg"><img src="img/day-2.webp" alt="" width="400" height="600" loading="lazy" decoding="async"><span class="dnum"><small>День</small><span>2</span></span></span><span class="dtxt"><h3>Действие</h3><span class="lead-b">Разберём, как действовать без постоянной борьбы с собой.</span></span><span class="dtoggle">Подробнее<i></i></span></button><div class="dmore"><div><p>Обсудим постановку задач, первые шаги, оценку сложности, планирование и способы выстраивать удобные процессы.</p></div></div></article>
-    <article class="dcard"><button type="button" class="dbtn" aria-expanded="false"><span class="dimg"><img src="img/day-3.webp" alt="" width="600" height="900" loading="lazy" decoding="async"><span class="dnum"><small>День</small><span>3</span></span></span><span class="dtxt"><h3>Биология</h3><span class="lead-b">Посмотрим, как физическое состояние влияет на энергию, поведение и самочувствие.</span></span><span class="dtoggle">Подробнее<i></i></span></button><div class="dmore"><div><p>Разберём движение, восстановление, сон, питание и привычки, которые поддерживают или истощают организм.</p></div></div></article>
-    <article class="dcard"><button type="button" class="dbtn" aria-expanded="false"><span class="dimg"><img src="img/day-4.webp" alt="" width="400" height="600" loading="lazy" decoding="async"><span class="dnum"><small>День</small><span>4</span></span></span><span class="dtxt"><h3>Стресс</h3><span class="lead-b">Разберём, как мысли и переживания влияют на решения и поведение.</span></span><span class="dtoggle">Подробнее<i></i></span></button><div class="dmore"><div><p>Обсудим избегание, отношение к дискомфорту и способы сохранять устойчивость в сложных ситуациях.</p></div></div></article>
-    <article class="dcard"><button type="button" class="dbtn" aria-expanded="false"><span class="dimg"><img src="img/day-5.webp" alt="" width="400" height="600" loading="lazy" decoding="async"><span class="dnum"><small>День</small><span>5</span></span></span><span class="dtxt"><h3>Окружение</h3><span class="lead-b">Посмотрим, как пространство, информация и люди влияют на твоё поведение.</span></span><span class="dtoggle">Подробнее<i></i></span></button><div class="dmore"><div><p>Разберём физическое окружение, информационное потребление, использование телефона и общение.</p></div></div></article>
-    <article class="dcard"><button type="button" class="dbtn" aria-expanded="false"><span class="dimg"><img src="img/day-6.webp" alt="" width="400" height="600" loading="lazy" decoding="async"><span class="dnum"><small>День</small><span>6</span></span></span><span class="dtxt"><h3>Чувствительность</h3><span class="lead-b">Потренируемся внимательнее замечать ощущения и получать больше удовольствия от повседневной жизни.</span></span><span class="dtoggle">Подробнее<i></i></span></button><div class="dmore"><div><p>Обсудим восприятие, телесные ощущения, внимание к миру и осмысление впечатлений.</p></div></div></article>
-    <article class="dcard"><button type="button" class="dbtn" aria-expanded="false"><span class="dimg"><img src="img/day-7.webp" alt="" width="400" height="400" loading="lazy" decoding="async"><span class="dnum"><small>День</small><span>7</span></span></span><span class="dtxt"><h3>Авторство</h3><span class="lead-b">Разберём, на что ты хочешь опираться в жизни и какие решения действительно считаешь своими.</span></span><span class="dtoggle">Подробнее<i></i></span></button><div class="dmore"><div><p>Посмотрим на чужие оценки, реальные достижения и собственные ориентиры без постоянной подстройки под ожидания.</p></div></div></article>
-    <div class="daymap-quote">Это не семь лекций. Это семь встреч на твоей жизни.</div>
+  <div class="days reveal">
+    <article class="day">
+      <figure class="day-visual">
+        <img src="img/day-1.webp" alt="" width="400" height="600" loading="lazy" decoding="async">
+        <span class="day-badge"><small>День</small><b>1</b></span>
+      </figure>
+      <div class="day-copy">
+        <h3>Желание</h3>
+        <p class="day-lead">Разберёмся, чего ты действительно хочешь — и что мешает перейти от картинки к действию.</p>
+        <ul>
+          <li>Отделим «я хочу» от «мне было бы неплохо»: где есть готовность менять повседневность, а где — только приятная идея.</li>
+          <li>Посмотрим на желаемое не только как на красивую картинку, но и как на обычные будни, которые придут вместе с ним.</li>
+          <li>Разберём, где занятость подменяет движение к цели — подготовка и планирование вместо одного важного действия.</li>
+          <li>Разложим большую задачу на цепочку шагов, найдём точку сопротивления и обсудим, что с ней делать: убрать, заменить, изменить или оставить.</li>
+          <li>На практике выберем одну отложенную цель и договоримся о коротком первом шаге.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="day">
+      <figure class="day-visual">
+        <img src="img/day-2.webp" alt="" width="400" height="600" loading="lazy" decoding="async">
+        <span class="day-badge"><small>День</small><b>2</b></span>
+      </figure>
+      <div class="day-copy">
+        <h3>Действие</h3>
+        <p class="day-lead">Разберём, как превращать желание в понятные шаги без идеала и постоянной борьбы с собой.</p>
+        <ul>
+          <li>Переведём желание в три уровня: чего хочешь → что конкретно изменится → какие действия реально приближают к этому.</li>
+          <li>Отделим необходимое от полезного и лишнего, чтобы не тонуть в подготовке.</li>
+          <li>Соберём рабочую основу вместо идеала с первого дня и короткий «вход» в задачу.</li>
+          <li>Посмотрим на микро-достижения, упрощённый режим в тяжёлые дни и привязку повторения к уже существующему событию дня.</li>
+          <li>На твоём примере наметим MVP, первый пятиминутный шаг и простую систему продолжения.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="day">
+      <figure class="day-visual">
+        <img src="img/day-3.webp" alt="" width="600" height="900" loading="lazy" decoding="async">
+        <span class="day-badge"><small>День</small><b>3</b></span>
+      </figure>
+      <div class="day-copy">
+        <h3>Биология</h3>
+        <p class="day-lead">Посмотрим, как движение, сон, питание и восстановление связаны с энергией и повседневным поведением.</p>
+        <ul>
+          <li>Разберём утро и ритм дня: свет, движение, зарядка или прогулка — и как состояние тела влияет на внимание и желание действовать.</li>
+          <li>Обсудим тренировки и обычное движение без чужих жёстких режимов: интенсивность, техника, отличие «выжать из себя» от заботы о самочувствии.</li>
+          <li>Посмотрим на питание, сон и восстановление как на условия, в которых проще или сложнее жить выбранную жизнь.</li>
+          <li>Затронем темы тела и ресурса бережно и по делу — без диетических обещаний и медицинских диагнозов.</li>
+          <li>На практике соберём реалистичный контур: утро, движение, еда, вечерний ритуал сна. Это не лечение и не медпротокол.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="day">
+      <figure class="day-visual">
+        <img src="img/day-4.webp" alt="" width="400" height="600" loading="lazy" decoding="async">
+        <span class="day-badge"><small>День</small><b>4</b></span>
+      </figure>
+      <div class="day-copy">
+        <h3>Стресс</h3>
+        <p class="day-lead">Разберём, как мысли и переживания влияют на решения — и как выходить из круга избегания посильными шагами.</p>
+        <ul>
+          <li>Посмотрим на тревожные мысли как на предложения, а не приказы: выгрузка, факт vs интерпретация, потребность за импульсом.</li>
+          <li>Разберём круг избегания и чем заменить «не делать страшное» маленьким желательным действием.</li>
+          <li>Обсудим сортировку ситуаций: сейчас / позже / нельзя изменить / нужна помощь.</li>
+          <li>Отдельно — восстановление после нагрузки: закрытие дня и условия для настоящего отдыха.</li>
+          <li>На практике возьмём одну ситуацию напряжения: разбор → шаг → восстановление. Это не психотерапия.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="day">
+      <figure class="day-visual">
+        <img src="img/day-5.webp" alt="" width="400" height="600" loading="lazy" decoding="async">
+        <span class="day-badge"><small>День</small><b>5</b></span>
+      </figure>
+      <div class="day-copy">
+        <h3>Окружение</h3>
+        <p class="day-lead">Посмотрим, как пространство, информация и люди делают нужные действия проще — или постоянно мешают.</p>
+        <ul>
+          <li>Разберём физическое пространство: что в поле зрения, что под рукой, какие предметы тянут внимание в сторону.</li>
+          <li>Обсудим информационный поток: ленты, чужие примеры «как надо жить» и модели мышления, которые ты впитываешь каждый день.</li>
+          <li>Посмотрим на общение и послевкусие контактов: после кого становится легче действовать, а после кого — тяжелее.</li>
+          <li>Затронем телефон и рабочие переписки: как убрать лишний шум и оставить ясный формат.</li>
+          <li>На практике выберем по одному изменению в трёх слоях — пространство, потребление, общение.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="day">
+      <figure class="day-visual">
+        <img src="img/day-6.webp" alt="" width="400" height="600" loading="lazy" decoding="async">
+        <span class="day-badge"><small>День</small><b>6</b></span>
+      </figure>
+      <div class="day-copy">
+        <h3>Чувствительность</h3>
+        <p class="day-lead">Потренируемся глубже замечать впечатления, сигналы тела и детали привычного мира.</p>
+        <ul>
+          <li>Разберём, почему количество впечатлений не всегда даёт насыщенность — и как осмыслять уже произошедшее.</li>
+          <li>Обсудим эмоции без драматизации: факт / чувство / возможная причина.</li>
+          <li>Посмотрим на телесные сигналы — напряжение, энергия, дыхание — как на подсказки, а не повод себя ругать.</li>
+          <li>Попробуем короткую практику внимания: заметить отвлечение и мягко вернуться. Это не «очистка головы» и не обещание убрать стресс.</li>
+          <li>На практике разберём одно впечатление, сделаем короткую прогулку наблюдения и выберем одно простое действие между встречами.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="day">
+      <figure class="day-visual">
+        <img src="img/day-7.webp" alt="" width="400" height="400" loading="lazy" decoding="async">
+        <span class="day-badge"><small>День</small><b>7</b></span>
+      </figure>
+      <div class="day-copy">
+        <h3>Авторство</h3>
+        <p class="day-lead">Разберём, на какие ценности и ресурсы ты хочешь опираться — без постоянной подстройки под чужую витрину.</p>
+        <ul>
+          <li>Посмотрим, чем ты измеряешь себя: деньгами, внешностью, статусом, одобрением — или собственными ориентирами.</li>
+          <li>Разберём сравнение: когда оно полезно, а когда съедает силу; зависть как сигнал о желании.</li>
+          <li>Отделим обратную связь от давления и чужих «надо».</li>
+          <li>Соберём опору на уже имеющееся: способности, навыки, достижения и реальные ограничения.</li>
+          <li>На практике наметим ближайшее направление: желания vs «я должна» и одно конкретное действие без откладывания жизни «на потом».</li>
+        </ul>
+      </div>
+    </article>
   </div>
-  <p class="pull ink only-mob">Это не семь лекций. Это семь встреч на твоей жизни.</p>
+
+  <p class="pull ink days-quote">Это не семь лекций. Это семь встреч на твоей жизни.</p>
 </section>
 
 <section class="section" id="result">
@@ -249,7 +366,7 @@ window.PAGE_SECTIONS = [
   {id:"price",key:"price",label:"Стоимость",headline:"5"}
 ];
 </script>
-<script src="./js/site.js?v=20261130" defer></script>
+<script src="./js/site.js?v=20261203c" defer></script>
 
 </body>
 </html>
