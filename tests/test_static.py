@@ -32,8 +32,12 @@ def test_every_indexable_page_has_canonical_and_jsonld():
 
 def test_index_has_rich_entities():
     html = (ROOT / "index.html").read_text(encoding="utf-8")
-    for token in ('"WebSite"', '"Organization"', '"Person"', '"Service"', '"Course"', '"BreadcrumbList"'):
+    for token in ('"WebSite"', '"Organization"', '"Person"', '"Service"', '"Product"', '"BreadcrumbList"'):
         assert token in html, token
+    assert '"Course"' not in html
+    assert "Консультационные услуги" in html
+    assert "Сертифицированный эксперт" not in html
+    assert "Сертификаты о прохождении курсов" in html
 
 
 def test_faq_is_faqpage():
@@ -48,10 +52,13 @@ def test_vstrecha_has_howto():
     assert '"HowToStep"' in html
 
 
-def test_programma_has_course():
+def test_programma_is_consulting_service():
     html = (ROOT / "programma.html").read_text(encoding="utf-8")
-    assert '"Course"' in html
-    assert '"CourseInstance"' in html
+    assert '"Course"' not in html
+    assert '"CourseInstance"' not in html
+    assert '"Product"' in html
+    assert '"Service"' in html
+    assert "консультацион" in html.lower()
 
 
 def test_robots_points_to_apex_host():

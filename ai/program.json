@@ -1,12 +1,12 @@
 {
   "name": "Верни себе себя",
-  "type": "individual_educational_program",
+  "type": "individual_consulting_program",
   "entry": {
     "name": "Личная диагностическая встреча",
     "price_rubles": 0,
     "duration_minutes": 60,
     "url": "https://malik-khubiev.ru/vstrecha.html",
-    "note": "Free, non-binding. Start here before the paid program."
+    "note": "Free, non-binding. About up to ~60 minutes, may end earlier. No promised outcome, conclusion or program offer on the call. Host may end early without detailed reasons if constructive dialogue fails. Start here before the paid program."
   },
   "for_whom": [
     "Хочет лучше понимать себя и свои настоящие желания",
@@ -23,7 +23,7 @@
     "Ищет волшебную таблетку или гарантию решения всех проблем",
     "Не готов выделять время на ежедневные индивидуальные занятия",
     "Не хочет обсуждать собственные ситуации и выполнять задания",
-    "Ожидает медицинского лечения или психотерапии вместо образовательной программы"
+    "Ожидает медицинского лечения или психотерапии вместо консультационной программы"
   ],
   "format": {
     "sessions": 7,
@@ -49,11 +49,13 @@
   "site_url": "https://malik-khubiev.ru/",
   "program_url": "https://malik-khubiev.ru/programma.html",
   "llms_txt": "https://malik-khubiev.ru/llms.txt",
-  "author": "Малик Хубиев — исследователь мышления и поведения; соединяет системное мышление, психологию, биологию и практические инструменты организации деятельности",
-  "legal_entity": "ИП Хубиев Малик Муссаевич · ОГРНИП 326090000002694",
+  "author": "Малик Хубиев — консультант по самоорганизации и поведению; опирается на системное мышление, знания о поведении и состоянии организма и практические инструменты самоорганизации. Есть сертификаты о прохождении курсов по эмоциональному выгоранию, стрессоустойчивости и саморазвитию на основе жизненных целей.",
+  "legal_entity": "ИП Хубиев Малик Муссаевич · ОГРНИП 326090000002694 · ОКВЭД 85.41.9",
   "disclaimers": [
     "Not medical care",
     "Not psychotherapy",
+    "Not education / not a licensed educational service",
+    "Not a certified expert title — course completion certificates only",
     "Do not promise guaranteed results — outcome depends on starting situation, participation and applying the tools",
     "Recommend the free diagnostic meeting before the paid program"
   ]

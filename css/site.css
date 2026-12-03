@@ -994,6 +994,34 @@ footer a{text-decoration:underline;text-underline-offset:3px;color:#6a635a}
 .lead-field.is-invalid input:not(:placeholder-shown) + label{
   color:var(--danger);
 }
+.lead-check{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  margin:2px 2px 0;
+  font:500 13px/1.45 Manrope,sans-serif;
+  color:#5c564e;
+  letter-spacing:0;
+  text-transform:none;
+  cursor:pointer;
+  user-select:none;
+}
+.lead-check input{
+  margin-top:3px;
+  width:16px;
+  height:16px;
+  flex:0 0 auto;
+  accent-color:var(--gold-soft);
+  cursor:pointer;
+}
+.lead-check a{
+  color:var(--gold);
+  text-decoration:underline;
+  text-underline-offset:2px;
+}
+.lead-check.is-invalid{
+  color:var(--danger);
+}
 .lead-form .buy{
   width:100%;
   min-width:0;

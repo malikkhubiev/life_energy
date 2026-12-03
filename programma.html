@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
@@ -52,10 +52,9 @@
       "description": "Семь дней индивидуальной работы: желание, действие, биология, стресс, окружение, чувствительность, авторство. Стоимость — 65 000 ₽.",
       "isPartOf": {"@id": "https://malik-khubiev.ru/#website"},
       "about": [
-        {"@id": "https://malik-khubiev.ru/#product"},
-        {"@id": "https://malik-khubiev.ru/#course"}
+        {"@id": "https://malik-khubiev.ru/#product"}
       ],
-      "mainEntity": {"@id": "https://malik-khubiev.ru/#course"},
+      "mainEntity": {"@id": "https://malik-khubiev.ru/#product"},
       "breadcrumb": {"@id": "https://malik-khubiev.ru/programma.html#breadcrumb"},
       "inLanguage": "ru-RU",
       "dateModified": "2026-11-24",
@@ -72,60 +71,6 @@
       "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://malik-khubiev.ru/"},
         {"@type": "ListItem", "position": 2, "name": "Программа", "item": "https://malik-khubiev.ru/programma.html"}
-      ]
-    },
-    {
-      "@type": "Course",
-      "@id": "https://malik-khubiev.ru/#course",
-      "name": "Верни себе себя — индивидуальная программа за 7 дней",
-      "description": "Семь индивидуальных занятий по 90 минут с Маликом Хубиевым. Темы: желание, действие, биология, стресс, окружение, чувствительность, авторство.",
-      "url": "https://malik-khubiev.ru/programma.html",
-      "provider": {"@id": "https://malik-khubiev.ru/#org"},
-      "instructor": {"@id": "https://malik-khubiev.ru/#person"},
-      "image": [
-        "https://malik-khubiev.ru/img/day-1.webp",
-        "https://malik-khubiev.ru/img/day-2.webp",
-        "https://malik-khubiev.ru/img/day-3.webp",
-        "https://malik-khubiev.ru/img/day-4.webp",
-        "https://malik-khubiev.ru/img/day-5.webp",
-        "https://malik-khubiev.ru/img/day-6.webp",
-        "https://malik-khubiev.ru/img/day-7.webp"
-      ],
-      "inLanguage": "ru-RU",
-      "isAccessibleForFree": false,
-      "educationalLevel": "взрослые",
-      "hasCourseInstance": {
-        "@type": "CourseInstance",
-        "name": "Индивидуальный поток «Верни себе себя»",
-        "courseMode": "online",
-        "courseWorkload": "PT10H30M",
-        "instructor": {"@id": "https://malik-khubiev.ru/#person"},
-        "offers": {
-          "@type": "Offer",
-          "price": "65000",
-          "priceCurrency": "RUB",
-          "availability": "https://schema.org/InStock",
-          "url": "https://malik-khubiev.ru/vstrecha.html",
-          "seller": {"@id": "https://malik-khubiev.ru/#org"}
-        }
-      },
-      "offers": {
-        "@type": "Offer",
-        "price": "65000",
-        "priceCurrency": "RUB",
-        "availability": "https://schema.org/InStock",
-        "url": "https://malik-khubiev.ru/offer.html",
-        "priceValidUntil": "2027-12-31",
-        "seller": {"@id": "https://malik-khubiev.ru/#org"}
-      },
-      "syllabusSections": [
-        {"@type": "Syllabus", "name": "День 1 — Желание", "description": "Чего ты действительно хочешь и что мешает двигаться к этому", "position": 1},
-        {"@type": "Syllabus", "name": "День 2 — Действие", "description": "Организация действий без постоянной борьбы с собой", "position": 2},
-        {"@type": "Syllabus", "name": "День 3 — Биология", "description": "Как физическое состояние влияет на энергию и поведение", "position": 3},
-        {"@type": "Syllabus", "name": "День 4 — Стресс", "description": "Мысли, переживания и устойчивость к дискомфорту", "position": 4},
-        {"@type": "Syllabus", "name": "День 5 — Окружение", "description": "Пространство, информация и люди, влияющие на поведение", "position": 5},
-        {"@type": "Syllabus", "name": "День 6 — Чувствительность", "description": "Ощущения и удовольствие от жизни", "position": 6},
-        {"@type": "Syllabus", "name": "День 7 — Авторство", "description": "Ресурсы и собственные ориентиры", "position": 7}
       ]
     },
     {
@@ -151,7 +96,9 @@
       "sku": "vs-individual-7",
       "url": "https://malik-khubiev.ru/programma.html",
       "image": "https://malik-khubiev.ru/img/hero.webp",
-      "description": "Семь дней индивидуальной работы: семь видеозанятий по 90 минут через Яндекс Телемост.",
+      "description": "Семь дней индивидуальной консультационной работы: семь видеозанятий по 90 минут через Яндекс Телемост. Не медицина, не психотерапия и не образовательная услуга.",
+      "serviceType": "Индивидуальная консультационная программа",
+      "category": "Консультационные услуги",
       "brand": {"@id": "https://malik-khubiev.ru/#org"},
       "provider": {"@id": "https://malik-khubiev.ru/#person"},
       "offers": {
@@ -232,12 +179,12 @@
   <p class="swipe-hint">Листай → и нажимай на день</p>
   <div class="reveal stagger daymap">
     <article class="dcard"><button type="button" class="dbtn" aria-expanded="false"><span class="dimg"><img src="img/day-1.webp" alt="" width="400" height="600" loading="lazy" decoding="async"><span class="dnum"><small>День</small><span>1</span></span></span><span class="dtxt"><h3>Желание</h3><span class="lead-b">Разберёмся, чего ты действительно хочешь и что мешает тебе двигаться к этому.</span></span><span class="dtoggle">Подробнее<i></i></span></button><div class="dmore"><div><p>Ты научишься отличать собственные желания от навязанных ожиданий и переводить намерения в конкретные действия.</p></div></div></article>
-    <article class="dcard"><button type="button" class="dbtn" aria-expanded="false"><span class="dimg"><img src="img/day-2.webp" alt="" width="400" height="600" loading="lazy" decoding="async"><span class="dnum"><small>День</small><span>2</span></span></span><span class="dtxt"><h3>Действие</h3><span class="lead-b">Научишься организовывать действия так, чтобы результат не требовал постоянной борьбы с собой.</span></span><span class="dtoggle">Подробнее<i></i></span></button><div class="dmore"><div><p>Разберём постановку задач, шаги, оценку сложности, планирование и формирование удобной системы.</p></div></div></article>
+    <article class="dcard"><button type="button" class="dbtn" aria-expanded="false"><span class="dimg"><img src="img/day-2.webp" alt="" width="400" height="600" loading="lazy" decoding="async"><span class="dnum"><small>День</small><span>2</span></span></span><span class="dtxt"><h3>Действие</h3><span class="lead-b">Разберём, как организовывать действия так, чтобы меньше бороться с собой.</span></span><span class="dtoggle">Подробнее<i></i></span></button><div class="dmore"><div><p>Разберём постановку задач, шаги, оценку сложности, планирование и формирование удобной системы.</p></div></div></article>
     <article class="dcard"><button type="button" class="dbtn" aria-expanded="false"><span class="dimg"><img src="img/day-3.webp" alt="" width="600" height="900" loading="lazy" decoding="async"><span class="dnum"><small>День</small><span>3</span></span></span><span class="dtxt"><h3>Биология</h3><span class="lead-b">Разберёшься, как физическое состояние влияет на энергию, поведение и самочувствие.</span></span><span class="dtoggle">Подробнее<i></i></span></button><div class="dmore"><div><p>Движение, восстановление, сон, питание и привычки, которые поддерживают или истощают.</p></div></div></article>
-    <article class="dcard"><button type="button" class="dbtn" aria-expanded="false"><span class="dimg"><img src="img/day-4.webp" alt="" width="400" height="600" loading="lazy" decoding="async"><span class="dnum"><small>День</small><span>4</span></span></span><span class="dtxt"><h3>Стресс</h3><span class="lead-b">Научишься иначе относиться к мыслям, переживаниям и сложным ситуациям.</span></span><span class="dtoggle">Подробнее<i></i></span></button><div class="dmore"><div><p>Избегание, влияние мыслей на решения и развитие устойчивости к дискомфорту.</p></div></div></article>
+    <article class="dcard"><button type="button" class="dbtn" aria-expanded="false"><span class="dimg"><img src="img/day-4.webp" alt="" width="400" height="600" loading="lazy" decoding="async"><span class="dnum"><small>День</small><span>4</span></span></span><span class="dtxt"><h3>Стресс</h3><span class="lead-b">Разберём, как иначе относиться к мыслям, переживаниям и сложным ситуациям.</span></span><span class="dtoggle">Подробнее<i></i></span></button><div class="dmore"><div><p>Избегание, влияние мыслей на решения и развитие устойчивости к дискомфорту.</p></div></div></article>
     <article class="dcard"><button type="button" class="dbtn" aria-expanded="false"><span class="dimg"><img src="img/day-5.webp" alt="" width="400" height="600" loading="lazy" decoding="async"><span class="dnum"><small>День</small><span>5</span></span></span><span class="dtxt"><h3>Окружение</h3><span class="lead-b">Поймёшь, как пространство, информация и люди влияют на твоё поведение.</span></span><span class="dtoggle">Подробнее<i></i></span></button><div class="dmore"><div><p>Физическое окружение, информационное потребление, телефон и общение с людьми.</p></div></div></article>
-    <article class="dcard"><button type="button" class="dbtn" aria-expanded="false"><span class="dimg"><img src="img/day-6.webp" alt="" width="400" height="600" loading="lazy" decoding="async"><span class="dnum"><small>День</small><span>6</span></span></span><span class="dtxt"><h3>Чувствительность</h3><span class="lead-b">Научишься внимательнее замечать ощущения и получать больше удовольствия от жизни.</span></span><span class="dtoggle">Подробнее<i></i></span></button><div class="dmore"><div><p>Восприятие, телесные ощущения, внимание к миру и осмысление впечатлений.</p></div></div></article>
-    <article class="dcard"><button type="button" class="dbtn" aria-expanded="false"><span class="dimg"><img src="img/day-7.webp" alt="" width="400" height="400" loading="lazy" decoding="async"><span class="dnum"><small>День</small><span>7</span></span></span><span class="dtxt"><h3>Авторство</h3><span class="lead-b">Научишься лучше понимать себя, ресурсы и то, на что хочешь опираться в жизни.</span></span><span class="dtoggle">Подробнее<i></i></span></button><div class="dmore"><div><p>Чужая оценка, реальные достижения и собственные ориентиры без постоянной подстройки под ожидания.</p></div></div></article>
+    <article class="dcard"><button type="button" class="dbtn" aria-expanded="false"><span class="dimg"><img src="img/day-6.webp" alt="" width="400" height="600" loading="lazy" decoding="async"><span class="dnum"><small>День</small><span>6</span></span></span><span class="dtxt"><h3>Чувствительность</h3><span class="lead-b">Потренируемся внимательнее замечать ощущения и находить больше удовольствия в повседневной жизни.</span></span><span class="dtoggle">Подробнее<i></i></span></button><div class="dmore"><div><p>Восприятие, телесные ощущения, внимание к миру и осмысление впечатлений.</p></div></div></article>
+    <article class="dcard"><button type="button" class="dbtn" aria-expanded="false"><span class="dimg"><img src="img/day-7.webp" alt="" width="400" height="400" loading="lazy" decoding="async"><span class="dnum"><small>День</small><span>7</span></span></span><span class="dtxt"><h3>Авторство</h3><span class="lead-b">Разберём, как лучше понимать себя, ресурсы и то, на что хочешь опираться в жизни.</span></span><span class="dtoggle">Подробнее<i></i></span></button><div class="dmore"><div><p>Чужая оценка, реальные достижения и собственные ориентиры без постоянной подстройки под ожидания.</p></div></div></article>
     <div class="daymap-quote">Это не семь лекций. Это семь встреч на твоей жизни.</div>
   </div>
   <p class="pull ink only-mob">Это не семь лекций. Это семь встреч на твоей жизни.</p>
@@ -245,15 +192,15 @@
 
 <section class="section" id="result">
   <div class="reveal center">
-    <div class="kicker">Результаты программы</div>
-    <h2 class="emotion">Что меняется за семь дней работы</h2>
+    <div class="kicker">Над чем работаем</div>
+    <h2 class="emotion">К чему обычно приходят<br>за семь дней участия</h2>
   </div>
   <div class="reveal stagger res res-4">
-    <div><b>Больше ясности</b><p>Ты лучше понимаешь желания, потребности и приоритеты.</p></div>
-    <div><b>Больше самостоятельности</b><p>Умеешь находить подходящие способы действовать, а не только искать совет.</p></div>
-    <div><b>Осознанность</b><p>Замечаешь мысли, эмоции, ощущения и реакции.</p></div>
+    <div><b>Больше ясности</b><p>Лучше видишь желания, потребности и приоритеты.</p></div>
+    <div><b>Больше самостоятельности</b><p>Получаешь практику искать подходящие способы действовать, а не только ждать совет.</p></div>
+    <div><b>Осознанность</b><p>Учишься замечать мысли, эмоции, ощущения и реакции.</p></div>
     <div><b>Нагрузка</b><p>Учитываешь возможности организма и потребность в восстановлении.</p></div>
-    <div><b>Внимание</b><p>Понимаешь, как окружение влияет на поведение.</p></div>
+    <div><b>Внимание</b><p>Видишь, как окружение влияет на поведение.</p></div>
     <div><b>Удовольствие</b><p>Учишься замечать впечатления, а не только выполнять задачи.</p></div>
     <div><b>Самооценка</b><p>Опираешься на реальные достижения, а не только на внешнюю оценку.</p></div>
     <div class="res-img" aria-hidden="true"><img src="img/result-1.webp" alt="" width="400" height="600" loading="lazy" decoding="async"></div>
@@ -286,7 +233,7 @@
 </nav>
 
 <footer>
-  <span>Верни себе себя · Малик Хубиев · ИП Хубиев М. М. · <a href="./offer.html">Оферта</a> · <a href="https://t.me/teacher_life_bot?start=site" rel="me noopener">Telegram</a></span>
+  <span>Верни себе себя · Малик Хубиев · ИП Хубиев М. М. · <a href="./offer.html">Оферта</a> · <a href="./privacy.html">Персональные данные</a> · <a href="https://t.me/teacher_life_bot?start=site" rel="me noopener">Telegram</a></span>
   <span>© 2026</span>
 </footer>
 
@@ -297,7 +244,7 @@ window.PAGE_SECTIONS = [
   {id:"top",key:"top",label:"Программа",headline:"1"},
   {id:"how",key:"how",label:"Формат",headline:"2"},
   {id:"study",key:"study",label:"Семь дней",headline:"3"},
-  {id:"result",key:"result",label:"Результаты",headline:"4"},
+  {id:"result",key:"result",label:"Эффекты",headline:"4"},
   {id:"price",key:"price",label:"Стоимость",headline:"5"}
 ];
 </script>

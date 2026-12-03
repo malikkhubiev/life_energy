@@ -311,12 +311,29 @@ function syncLeadField(field, opts){
   return ok;
 }
 
+function leadConsentsOk(form){
+  const boxes = form.querySelectorAll(".lead-check input[type=checkbox]");
+  if (!boxes.length) return true;
+  let ok = true;
+  boxes.forEach(box => {
+    const wrap = box.closest(".lead-check");
+    const checked = !!box.checked;
+    if (wrap) wrap.classList.toggle("is-invalid", !checked);
+    if (!checked) ok = false;
+  });
+  return ok;
+}
+
 function refreshLeadFormReady(form){
   const fields = form.querySelectorAll(".lead-field");
   let all = fields.length > 0;
   fields.forEach(field => {
     const input = field.querySelector("input");
     if (!leadFieldValid(input)) all = false;
+  });
+  const boxes = form.querySelectorAll(".lead-check input[type=checkbox]");
+  boxes.forEach(box => {
+    if (!box.checked) all = false;
   });
   form.classList.toggle("is-ready", all);
   return all;
@@ -352,6 +369,12 @@ async function submitLeadForm(form){
   if (((phone || "").replace(/\D/g, "")).length < 11) {
     showErr("Укажи телефон в формате +7 (900) 000-00-00");
     if (phoneInput) phoneInput.focus();
+    return;
+  }
+  if (!leadConsentsOk(form)) {
+    showErr("Нужно согласие на обработку персональных данных");
+    const first = form.querySelector(".lead-check input:not(:checked)");
+    if (first) first.focus();
     return;
   }
 
@@ -435,6 +458,17 @@ document.querySelectorAll("form.js-lead-form").forEach(form => {
       refreshLeadFormReady(form);
     });
   });
+
+  form.querySelectorAll(".lead-check input[type=checkbox]").forEach(box => {
+    box.addEventListener("change", () => {
+      if (errEl) errEl.hidden = true;
+      const wrap = box.closest(".lead-check");
+      if (wrap) wrap.classList.toggle("is-invalid", !box.checked);
+      refreshLeadFormReady(form);
+    });
+  });
+
+  refreshLeadFormReady(form);
 
   form.addEventListener("submit", e => {
     e.preventDefault();
