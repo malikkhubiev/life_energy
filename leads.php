@@ -56,22 +56,6 @@ if ($authed && $_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    if ($action === 'refresh_payment' && $id > 0) {
-        $payment = payments_get($id);
-        if (!$payment || empty($payment['yookassa_id'])) {
-            $flashErr = 'Платёж не найден';
-        } else {
-            $fetched = yookassa_get_payment((string)$payment['yookassa_id']);
-            if (empty($fetched['ok'])) {
-                $flashErr = $fetched['error'] ?? 'Не удалось запросить ЮKassa';
-            } else {
-                $applied = payments_apply_yookassa_status($payment, $fetched['data']);
-                $flash = !empty($applied['ok'])
-                    ? 'Статус обновлён: ' . ($applied['payment']['status'] ?? '')
-                    : ($applied['error'] ?? 'Ошибка обновления');
-            }
-        }
-    }
 }
 
 function h(?string $s): string
@@ -150,7 +134,6 @@ function money(int $n): string
   .actions form { display: inline; margin: 0; }
   .btn-ok { background: #1f6b3a; }
   .btn-del { background: #8a2f2f; }
-  .btn-ref { background: #3a4a5a; }
   .btn-gen { background: #6b4a1f; }
   .btn-copy { background: #2c4a6e; }
   .btn-ok:disabled, .btn-del:disabled { opacity: .4; cursor: default; }
@@ -213,7 +196,6 @@ function money(int $n): string
         <th>Клиент</th>
         <th>Сумма</th>
         <th>Статус</th>
-        <th></th>
       </tr>
     </thead>
     <tbody>
@@ -234,15 +216,6 @@ function money(int $n): string
           <span class="pill"><?= h((string)$p['status']) ?></span>
           <?php if (!empty($p['metrika_sent'])): ?><div class="meta">metrika ✓</div><?php endif; ?>
           <div class="meta"><?= h((string)$p['yookassa_id']) ?></div>
-        </td>
-        <td data-label="Действия">
-          <div class="actions">
-            <form method="post">
-              <input type="hidden" name="action" value="refresh_payment">
-              <input type="hidden" name="id" value="<?= (int)$p['id'] ?>">
-              <button class="act btn-ref" type="submit">↻</button>
-            </form>
-          </div>
         </td>
       </tr>
     <?php endforeach; ?>
