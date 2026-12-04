@@ -247,10 +247,6 @@ function money(int $n): string
       <div class="n"><?= (int)$traffic['form'] ?></div>
       <div class="l">Кликнули форму · <?= h((string)$traffic['form_pct']) ?>%</div>
     </div>
-    <div class="card">
-      <div class="n"><?= h((string)$traffic['form_pct_of_vstrecha']) ?>%</div>
-      <div class="l">Форма от встречи</div>
-    </div>
   </div>
 
   <h2>Продажи</h2>
