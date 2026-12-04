@@ -1,0 +1,219 @@
+<?php
+
+session_start();
+
+require_once __DIR__ . '/lib/storage.php';
+require_once __DIR__ . '/lib/metrika.php';
+
+$cfg = app_config();
+$password = (string)$cfg['admin_password'];
+$flash = '';
+$flashErr = '';
+
+if (isset($_GET['logout'])) {
+    $_SESSION = [];
+    session_destroy();
+    header('Location: leads.php');
+    exit;
+}
+
+if (isset($_POST['login_password'])) {
+    if (hash_equals($password, (string)$_POST['login_password'])) {
+        $_SESSION['leads_auth'] = true;
+        header('Location: leads.php');
+        exit;
+    }
+    $flashErr = 'Неверный пароль';
+}
+
+$authed = !empty($_SESSION['leads_auth']);
+
+if ($authed && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    $action = (string)($_POST['action'] ?? '');
+    $id = (int)($_POST['id'] ?? 0);
+
+    if ($action === 'delete' && $id > 0) {
+        leads_delete($id);
+        $flash = 'Заявка удалена';
+    }
+
+    if ($action === 'convert' && $id > 0) {
+        $lead = leads_get($id);
+        if (!$lead) {
+            $flashErr = 'Заявка не найдена';
+        } elseif (($lead['status'] ?? '') === 'converted') {
+            $flashErr = 'Конверсия уже отправлена';
+        } else {
+            $result = metrika_send_booked_meeting($lead);
+            if (!empty($result['ok'])) {
+                leads_mark_converted($id);
+                $flash = 'Офлайн-конверсия booked_meeting отправлена';
+            } else {
+                $flashErr = $result['error'] ?? 'Ошибка Метрики';
+            }
+        }
+    }
+}
+
+function h(?string $s): string
+{
+    return htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+function phone_tel(string $phone): string
+{
+    $d = preg_replace('/\D+/', '', $phone) ?: '';
+    if ($d === '') {
+        return '';
+    }
+    if ($d[0] === '8' && strlen($d) === 11) {
+        $d = '7' . substr($d, 1);
+    }
+    return '+' . $d;
+}
+
+?><!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Заявки — Верни себе себя</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Manrope, Segoe UI, sans-serif;
+    background: #f7f4ef;
+    color: #161411;
+    padding: 24px;
+  }
+  h1 { font-family: Georgia, "Cormorant Garamond", serif; font-weight: 500; margin: 0 0 8px; }
+  .top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+  .muted { color: #6a635a; font-size: 14px; }
+  .flash { padding: 12px 14px; margin-bottom: 14px; background: #e7f3e7; border: 1px solid #b7d7b7; }
+  .flash.err { background: #f8e8e6; border-color: #e0b4ae; }
+  .login {
+    max-width: 360px; margin: 12vh auto; background: #fff; padding: 28px;
+    border: 1px solid #e4ddd2;
+  }
+  .login input {
+    width: 100%; padding: 12px 14px; border: 1px solid #cfc6b8; font: inherit; margin: 12px 0 16px;
+  }
+  .login button, .act {
+    border: 0; background: #161411; color: #f7f1e8; padding: 10px 16px; font: inherit; cursor: pointer;
+  }
+  table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e4ddd2; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #efe9e0; vertical-align: top; font-size: 14px; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #6a635a; background: #faf8f4; }
+  tr.converted { opacity: .55; }
+  .actions { display: flex; gap: 8px; white-space: nowrap; }
+  .actions form { display: inline; margin: 0; }
+  .btn-ok { background: #1f6b3a; }
+  .btn-del { background: #8a2f2f; }
+  .btn-ok:disabled, .btn-del:disabled { opacity: .4; cursor: default; }
+  a.tel { color: #161411; font-weight: 600; }
+  .meta { font-size: 12px; color: #6a635a; line-height: 1.45; }
+  @media (max-width: 800px) {
+    table, thead, tbody, th, td, tr { display: block; }
+    thead { display: none; }
+    tr { border-bottom: 8px solid #f7f4ef; }
+    td { border: 0; padding: 6px 12px; }
+    td::before { content: attr(data-label); display: block; font-size: 11px; color: #6a635a; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 2px; }
+  }
+</style>
+</head>
+<body>
+<?php if (!$authed): ?>
+  <div class="login">
+    <h1>Заявки</h1>
+    <p class="muted">Вход в админку</p>
+    <?php if ($flashErr): ?><div class="flash err"><?= h($flashErr) ?></div><?php endif; ?>
+    <form method="post">
+      <input type="password" name="login_password" placeholder="Пароль" required autofocus>
+      <button type="submit">Войти</button>
+    </form>
+  </div>
+<?php else:
+    $rows = leads_list();
+?>
+  <div class="top">
+    <div>
+      <h1>Заявки</h1>
+      <p class="muted">✓ — офлайн booked_meeting в Метрику · ✗ — удалить</p>
+    </div>
+    <a class="muted" href="?logout=1">Выйти</a>
+  </div>
+
+  <?php if ($flash): ?><div class="flash"><?= h($flash) ?></div><?php endif; ?>
+  <?php if ($flashErr): ?><div class="flash err"><?= h($flashErr) ?></div><?php endif; ?>
+
+  <?php if (!$rows): ?>
+    <p class="muted">Пока нет заявок.</p>
+  <?php else: ?>
+  <table>
+    <thead>
+      <tr>
+        <th>Дата</th>
+        <th>Клиент</th>
+        <th>Телефон</th>
+        <th>Метки</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+    <?php foreach ($rows as $row):
+        $converted = ($row['status'] ?? '') === 'converted';
+        $tel = phone_tel((string)$row['phone']);
+        $utmBits = array_filter([
+            $row['utm_source'] ?? '',
+            $row['utm_campaign'] ?? '',
+            $row['utm_term'] ?? '',
+        ]);
+    ?>
+      <tr class="<?= $converted ? 'converted' : '' ?>">
+        <td data-label="Дата">
+          <?= h((string)$row['created_at']) ?>
+          <?php if ($converted): ?><div class="meta">converted <?= h((string)$row['converted_at']) ?></div><?php endif; ?>
+        </td>
+        <td data-label="Клиент">
+          <strong><?= h((string)$row['name']) ?></strong>
+          <div class="meta"><?= h((string)$row['email']) ?></div>
+        </td>
+        <td data-label="Телефон">
+          <?php if ($tel): ?>
+            <a class="tel" href="tel:<?= h($tel) ?>"><?= h((string)$row['phone']) ?></a>
+          <?php else: ?>
+            <?= h((string)$row['phone']) ?>
+          <?php endif; ?>
+        </td>
+        <td data-label="Метки">
+          <div class="meta">
+            <?php if ($utmBits): ?>utm: <?= h(implode(' / ', $utmBits)) ?><br><?php endif; ?>
+            <?php if (!empty($row['yclid'])): ?>yclid: <?= h((string)$row['yclid']) ?><br><?php endif; ?>
+            <?php if (!empty($row['client_id'])): ?>cid: <?= h((string)$row['client_id']) ?><?php endif; ?>
+          </div>
+        </td>
+        <td data-label="Действия">
+          <div class="actions">
+            <form method="post" onsubmit="return confirm('Отправить booked_meeting в Метрику?');">
+              <input type="hidden" name="action" value="convert">
+              <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
+              <button class="act btn-ok" type="submit" <?= $converted ? 'disabled' : '' ?> title="Конверсия">✓</button>
+            </form>
+            <form method="post" onsubmit="return confirm('Удалить заявку?');">
+              <input type="hidden" name="action" value="delete">
+              <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
+              <button class="act btn-del" type="submit" title="Удалить">✗</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+    <?php endforeach; ?>
+    </tbody>
+  </table>
+  <?php endif; ?>
+<?php endif; ?>
+</body>
+</html>

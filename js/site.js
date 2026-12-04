@@ -384,10 +384,10 @@ async function submitLeadForm(form){
   const snap = behavior.snapshot();
   if (btn) { btn.disabled = true; btn.textContent = "Отправляем…"; }
 
-  const testLead = isTestLead(name, email, phone);
-  let botUrl = "https://t.me/" + BOT_USER;
+  const botUrl = "https://t.me/" + BOT_USER;
   try {
-    const r = await fetch(api("/api/leads"), {
+    // Same-origin PHP на reg.ru → MySQL. booked_meeting только из админки (offline).
+    const r = await fetch("/api/submit.php", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify({
@@ -402,21 +402,15 @@ async function submitLeadForm(form){
         page_ms: snap.page_ms,
         sections: snap.sections
       }),
-      keepalive: true,
-      mode: "cors"
+      keepalive: true
     });
     const data = await r.json().catch(() => ({}));
-    if (!r.ok) {
-      // Ошибочная отправка: без цели Метрики и без markTelegramClick.
-      showErr(data.detail || data.message || "Не удалось отправить. Попробуй ещё раз.");
+    if (!r.ok || data.ok === false) {
+      showErr(data.message || data.detail || "Не удалось отправить. Попробуй ещё раз.");
       if (btn) { btn.disabled = false; btn.textContent = btnLabel; }
       return;
     }
-    // Цель и воронка — только после успешного ответа API.
     behavior.markTelegramClick();
-    if (!testLead) ymGoal("meeting_lead", 200);
-    if (data.bot_url) botUrl = data.bot_url;
-    else if (data.start) botUrl = "https://t.me/" + BOT_USER + "?start=" + encodeURIComponent(data.start);
   } catch {
     showErr("Нет связи с сервером. Проверь интернет и попробуй ещё раз.");
     if (btn) { btn.disabled = false; btn.textContent = btnLabel; }
