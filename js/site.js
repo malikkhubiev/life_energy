@@ -361,20 +361,28 @@ document.addEventListener("yacounter" + YM + "inited", async () => {
       landing: PAGE_LANDING
     }, extra || {});
     const body = JSON.stringify(payload);
-    try {
-      if (navigator.sendBeacon) {
-        navigator.sendBeacon("/api/track.php", new Blob([body], {type: "application/json"}));
-        return;
-      }
-    } catch {}
+    // fetch надёжнее sendBeacon на reg.ru (beacon часто уходит с пустым php://input).
     try {
       fetch("/api/track.php", {
         method: "POST",
         headers: {"Content-Type": "application/json"},
         body,
-        keepalive: true
-      }).catch(() => {});
-    } catch {}
+        keepalive: true,
+        credentials: "same-origin"
+      }).catch(() => {
+        try {
+          if (navigator.sendBeacon) {
+            navigator.sendBeacon("/api/track.php", new Blob([body], {type: "application/json"}));
+          }
+        } catch {}
+      });
+    } catch {
+      try {
+        if (navigator.sendBeacon) {
+          navigator.sendBeacon("/api/track.php", new Blob([body], {type: "application/json"}));
+        }
+      } catch {}
+    }
   }
 
   function maybeSendDwell(force){
