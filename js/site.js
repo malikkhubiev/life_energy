@@ -543,6 +543,114 @@ document.addEventListener("yacounter" + YM + "inited", async () => {
   }, 1200);
 })();
 
+/** Уникальные визиты: cookie + localStorage → /api/track.php */
+(function siteTraffic(){
+  const COOKIE = "vs_vid";
+  const LS = "vs_vid";
+  const YEAR = 365 * 24 * 60 * 60;
+
+  function readCookie(name){
+    try {
+      const m = document.cookie.match(new RegExp("(?:^|; )" + name.replace(/([.$?*|{}()[\]\\/+^])/g, "\\$1") + "=([^;]*)"));
+      return m ? decodeURIComponent(m[1]) : "";
+    } catch { return ""; }
+  }
+  function writeCookie(name, value){
+    try {
+      document.cookie = name + "=" + encodeURIComponent(value) + "; path=/; max-age=" + YEAR + "; SameSite=Lax";
+    } catch {}
+  }
+  function visitorId(){
+    let id = "";
+    try { id = localStorage.getItem(LS) || ""; } catch {}
+    if (!id) id = readCookie(COOKIE);
+    if (!id) {
+      id = "v" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    }
+    try { localStorage.setItem(LS, id); } catch {}
+    writeCookie(COOKIE, id);
+    return id;
+  }
+
+  const vid = visitorId();
+  let dwellSec = 0;
+  let visibleSince = document.hidden ? null : Date.now();
+  let lastSentDwell = 0;
+  let formTouched = false;
+  const hitVstrecha = PAGE_LANDING === "vstrecha";
+
+  function activeDwell(){
+    let sec = dwellSec;
+    if (visibleSince != null) {
+      sec += Math.floor((Date.now() - visibleSince) / 1000);
+    }
+    return sec;
+  }
+
+  function send(extra){
+    const payload = Object.assign({
+      visitor_key: vid,
+      dwell_sec: activeDwell(),
+      hit_vstrecha: hitVstrecha ? 1 : 0,
+      touched_form: formTouched ? 1 : 0,
+      landing: PAGE_LANDING
+    }, extra || {});
+    const body = JSON.stringify(payload);
+    try {
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon("/api/track.php", new Blob([body], {type: "application/json"}));
+        return;
+      }
+    } catch {}
+    try {
+      fetch("/api/track.php", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body,
+        keepalive: true
+      }).catch(() => {});
+    } catch {}
+  }
+
+  function maybeSendDwell(force){
+    const sec = activeDwell();
+    if (!force && sec - lastSentDwell < 5 && sec < 10) return;
+    if (!force && sec < 10 && lastSentDwell > 0 && sec - lastSentDwell < 10) return;
+    // шлём на 0, 10, 60 и дальше каждые ~15с
+    const crossed10 = lastSentDwell < 10 && sec >= 10;
+    const crossed60 = lastSentDwell < 60 && sec >= 60;
+    if (!force && !crossed10 && !crossed60 && sec - lastSentDwell < 15) return;
+    lastSentDwell = sec;
+    send({dwell_sec: sec});
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      if (visibleSince != null) {
+        dwellSec += Math.floor((Date.now() - visibleSince) / 1000);
+        visibleSince = null;
+      }
+      maybeSendDwell(true);
+    } else {
+      visibleSince = Date.now();
+    }
+  });
+  window.addEventListener("pagehide", () => maybeSendDwell(true));
+
+  send(); // первый ping
+  setInterval(() => maybeSendDwell(false), 5000);
+
+  function markFormTouch(){
+    if (formTouched) return;
+    formTouched = true;
+    send({touched_form: 1});
+  }
+  document.querySelectorAll("form.js-lead-form").forEach(form => {
+    form.addEventListener("pointerdown", markFormTouch, {passive: true, once: true});
+    form.addEventListener("focusin", markFormTouch, {once: true});
+  });
+})();
+
 (function interactions(){
   document.querySelectorAll(".stagger").forEach(group => {
     Array.prototype.forEach.call(group.children, (el, i) => el.style.setProperty("--i", i));

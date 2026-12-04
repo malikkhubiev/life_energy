@@ -54,6 +54,17 @@ $clientId = trim((string)(
 ));
 
 try {
+    $existing = leads_find_duplicate($email, $phone);
+    if ($existing) {
+        // Дубликат email/телефона — новую строку не создаём, клиенту всё равно «ок».
+        echo json_encode([
+            'ok' => true,
+            'id' => (int)$existing['id'],
+            'duplicate' => true,
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
     $id = leads_create([
         'name' => $name,
         'email' => $email,

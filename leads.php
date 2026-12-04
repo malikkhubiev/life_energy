@@ -6,6 +6,7 @@ require_once __DIR__ . '/lib/storage.php';
 require_once __DIR__ . '/lib/payments.php';
 require_once __DIR__ . '/lib/metrika.php';
 require_once __DIR__ . '/lib/yookassa.php';
+require_once __DIR__ . '/lib/visitors.php';
 
 $cfg = app_config();
 $password = (string)$cfg['admin_password'];
@@ -63,7 +64,7 @@ if ($authed && $_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             try {
                 db_wipe_all();
-                $flash = 'База очищена: leads и payments';
+                $flash = 'База очищена: leads, payments, visitors';
             } catch (Throwable $e) {
                 $flashErr = 'Не удалось очистить БД';
             }
@@ -193,6 +194,7 @@ function money(int $n): string
   </div>
 <?php else:
     $stats = funnel_stats();
+    $traffic = traffic_stats();
     $rows = leads_list();
     $pays = payments_list();
 ?>
@@ -210,7 +212,7 @@ function money(int $n): string
   <div class="modal-backdrop" id="wipe-modal" role="dialog" aria-modal="true" aria-labelledby="wipe-title">
     <div class="modal">
       <h3 id="wipe-title">Очистить базу?</h3>
-      <p>Будут удалены <strong>все</strong> заявки и оплаты (<code>leads</code>, <code>payments</code>). Это необратимо.</p>
+      <p>Будут удалены <strong>все</strong> заявки, оплаты и визиты (<code>leads</code>, <code>payments</code>, <code>visitors</code>). Это необратимо.</p>
       <p>Для подтверждения введите <strong>ОЧИСТИТЬ</strong>:</p>
       <form method="post" id="wipe-form">
         <input type="hidden" name="action" value="wipe_db">
@@ -226,6 +228,32 @@ function money(int $n): string
   <?php if ($flash): ?><div class="flash"><?= h($flash) ?></div><?php endif; ?>
   <?php if ($flashErr): ?><div class="flash err"><?= h($flashErr) ?></div><?php endif; ?>
 
+  <h2>Трафик (уникальные)</h2>
+  <div class="funnel">
+    <div class="card"><div class="n"><?= (int)$traffic['unique'] ?></div><div class="l">Зашли на сайт</div></div>
+    <div class="card">
+      <div class="n"><?= (int)$traffic['dwell_10'] ?></div>
+      <div class="l">&gt; 10 сек · <?= h((string)$traffic['dwell_10_pct']) ?>%</div>
+    </div>
+    <div class="card">
+      <div class="n"><?= (int)$traffic['dwell_60'] ?></div>
+      <div class="l">&gt; 60 сек · <?= h((string)$traffic['dwell_60_pct']) ?>%</div>
+    </div>
+    <div class="card">
+      <div class="n"><?= (int)$traffic['vstrecha'] ?></div>
+      <div class="l">Личная встреча · <?= h((string)$traffic['vstrecha_pct']) ?>%</div>
+    </div>
+    <div class="card">
+      <div class="n"><?= (int)$traffic['form'] ?></div>
+      <div class="l">Кликнули форму · <?= h((string)$traffic['form_pct']) ?>%</div>
+    </div>
+    <div class="card">
+      <div class="n"><?= h((string)$traffic['form_pct_of_vstrecha']) ?>%</div>
+      <div class="l">Форма от встречи</div>
+    </div>
+  </div>
+
+  <h2>Продажи</h2>
   <div class="funnel">
     <div class="card"><div class="n"><?= (int)$stats['leads_total'] ?></div><div class="l">Заявки</div></div>
     <div class="card"><div class="n"><?= (int)$stats['leads_new'] ?></div><div class="l">Новые</div></div>

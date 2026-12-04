@@ -34,6 +34,7 @@ function db(): PDO
     ]);
     ensure_leads_table($pdo);
     ensure_payments_table($pdo);
+    ensure_visitors_table($pdo);
     return $pdo;
 }
 
@@ -130,6 +131,28 @@ function ensure_payments_table(PDO $pdo): void
             KEY idx_status_created (status, created_at),
             KEY idx_lead (lead_id),
             KEY idx_email (email)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    );
+}
+
+function ensure_visitors_table(PDO $pdo): void
+{
+    $pdo->exec(
+        "CREATE TABLE IF NOT EXISTS visitors (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            visitor_key VARCHAR(64) NOT NULL,
+            first_seen DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            last_seen DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            max_dwell_sec INT UNSIGNED NOT NULL DEFAULT 0,
+            hit_vstrecha TINYINT(1) NOT NULL DEFAULT 0,
+            touched_form TINYINT(1) NOT NULL DEFAULT 0,
+            first_landing VARCHAR(64) NOT NULL DEFAULT '',
+            last_landing VARCHAR(64) NOT NULL DEFAULT '',
+            PRIMARY KEY (id),
+            UNIQUE KEY uq_visitor_key (visitor_key),
+            KEY idx_dwell (max_dwell_sec),
+            KEY idx_vstrecha (hit_vstrecha),
+            KEY idx_form (touched_form)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
     );
 }

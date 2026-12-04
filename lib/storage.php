@@ -65,13 +65,18 @@ function leads_ensure_pay_token(array $lead): string
     return $token;
 }
 
-/** Полная очистка всех таблиц приложения (leads, payments). */
+/** Полная очистка всех таблиц приложения (leads, payments, visitors). */
 function db_wipe_all(): void
 {
     $pdo = db();
     $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
     $pdo->exec('TRUNCATE TABLE payments');
     $pdo->exec('TRUNCATE TABLE leads');
+    try {
+        $pdo->exec('TRUNCATE TABLE visitors');
+    } catch (Throwable $e) {
+        // таблица может ещё не существовать на старом деплое
+    }
     $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
 }
 
@@ -111,9 +116,23 @@ function leads_mark_converted(int $id): void
     $stmt->execute([':id' => $id]);
 }
 
+function leads_normalize_email(string $email): string
+{
+    return mb_strtolower(trim($email));
+}
+
+function leads_normalize_phone(string $phone): string
+{
+    $d = preg_replace('/\D+/', '', $phone) ?: '';
+    if ($d !== '' && $d[0] === '8' && strlen($d) === 11) {
+        $d = '7' . substr($d, 1);
+    }
+    return $d;
+}
+
 function leads_find_by_email(string $email): ?array
 {
-    $email = mb_strtolower(trim($email));
+    $email = leads_normalize_email($email);
     if ($email === '') {
         return null;
     }
@@ -121,4 +140,33 @@ function leads_find_by_email(string $email): ?array
     $stmt->execute([':email' => $email]);
     $row = $stmt->fetch();
     return $row ?: null;
+}
+
+function leads_find_by_phone(string $phone): ?array
+{
+    $digits = leads_normalize_phone($phone);
+    if (strlen($digits) < 10) {
+        return null;
+    }
+    $last10 = substr($digits, -10);
+    // +7 (900)… и 8 900… считаем одним номером (по последним 10 цифрам).
+    $expr = "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phone,'+',''),' ',''),'-',''),'(',''),')',''),'.','')";
+    $sql = "SELECT * FROM leads
+            WHERE RIGHT({$expr}, 10) = :last10
+            ORDER BY id DESC
+            LIMIT 1";
+    $stmt = db()->prepare($sql);
+    $stmt->execute([':last10' => $last10]);
+    $row = $stmt->fetch();
+    return $row ?: null;
+}
+
+/** Есть ли уже заявка с таким email или телефоном. */
+function leads_find_duplicate(string $email, string $phone): ?array
+{
+    $byEmail = leads_find_by_email($email);
+    if ($byEmail) {
+        return $byEmail;
+    }
+    return leads_find_by_phone($phone);
 }
