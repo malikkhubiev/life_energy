@@ -24,28 +24,54 @@ function visitors_track(array $data): void
     $touchedForm = !empty($data['touched_form']) ? 1 : 0;
     $landing = mb_substr(trim((string)($data['landing'] ?? '')), 0, 64);
 
-    $sql = 'INSERT INTO visitors (
-        visitor_key, first_seen, last_seen, max_dwell_sec,
-        hit_vstrecha, touched_form, first_landing, last_landing
-    ) VALUES (
-        :k, NOW(), NOW(), :dwell,
-        :vstrecha, :form, :landing, :landing
-    )
-    ON DUPLICATE KEY UPDATE
-        last_seen = NOW(),
-        max_dwell_sec = GREATEST(max_dwell_sec, VALUES(max_dwell_sec)),
-        hit_vstrecha = GREATEST(hit_vstrecha, VALUES(hit_vstrecha)),
-        touched_form = GREATEST(touched_form, VALUES(touched_form)),
-        last_landing = IF(VALUES(last_landing) = \'\', last_landing, VALUES(last_landing)),
-        first_landing = IF(first_landing = \'\' AND VALUES(first_landing) != \'\', VALUES(first_landing), first_landing)';
+    $pdo = db();
+    $sel = $pdo->prepare(
+        'SELECT id, max_dwell_sec, hit_vstrecha, touched_form, first_landing, last_landing
+         FROM visitors WHERE visitor_key = :k LIMIT 1'
+    );
+    $sel->execute([':k' => $key]);
+    $row = $sel->fetch();
 
-    $stmt = db()->prepare($sql);
-    $stmt->execute([
-        ':k' => $key,
-        ':dwell' => $dwell,
-        ':vstrecha' => $hitVstrecha,
-        ':form' => $touchedForm,
-        ':landing' => $landing,
+    if (!$row) {
+        $ins = $pdo->prepare(
+            'INSERT INTO visitors (
+                visitor_key, first_seen, last_seen, max_dwell_sec,
+                hit_vstrecha, touched_form, first_landing, last_landing
+            ) VALUES (
+                :k, NOW(), NOW(), :dwell,
+                :vstrecha, :form, :first_landing, :last_landing
+            )'
+        );
+        $ins->execute([
+            ':k' => $key,
+            ':dwell' => $dwell,
+            ':vstrecha' => $hitVstrecha,
+            ':form' => $touchedForm,
+            ':first_landing' => $landing,
+            ':last_landing' => $landing,
+        ]);
+        return;
+    }
+
+    $upd = $pdo->prepare(
+        'UPDATE visitors SET
+            last_seen = NOW(),
+            max_dwell_sec = :dwell,
+            hit_vstrecha = :vstrecha,
+            touched_form = :form,
+            last_landing = :last_landing,
+            first_landing = :first_landing
+         WHERE id = :id'
+    );
+    $upd->execute([
+        ':dwell' => max((int)$row['max_dwell_sec'], $dwell),
+        ':vstrecha' => max((int)$row['hit_vstrecha'], $hitVstrecha),
+        ':form' => max((int)$row['touched_form'], $touchedForm),
+        ':last_landing' => $landing !== '' ? $landing : (string)$row['last_landing'],
+        ':first_landing' => ((string)$row['first_landing'] === '' && $landing !== '')
+            ? $landing
+            : (string)$row['first_landing'],
+        ':id' => (int)$row['id'],
     ]);
 }
 

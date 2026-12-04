@@ -1,14 +1,15 @@
 ﻿const YM = 114593555;
 const BOT_USER = "teacher_life_bot";
-// Прод: задайте window.LIFE_API = "https://ваш-vps-домен" до подключения этого файла.
-const LIFE_API = (window.LIFE_API || "http://127.0.0.1:8000").replace(/\/$/, "");
+// VPS больше не нужен. LIFE_API задавайте только если сознательно шлёте behavior/dates на бэкенд.
+const LIFE_API = String(window.LIFE_API || "").replace(/\/$/, "");
 let PRICE_RUBLES = 65000;
 
 const SECTIONS = Array.isArray(window.PAGE_SECTIONS) ? window.PAGE_SECTIONS : [];
 const PAGE_LANDING = window.PAGE_LANDING || "home";
 
 function api(path){
-  return LIFE_API ? LIFE_API + path : path;
+  if (!LIFE_API) return "";
+  return LIFE_API + path;
 }
 
 function qsUtm(){
@@ -181,12 +182,13 @@ const behavior = (function(){
   }
 
   function send(force){
+    const url = api("/api/behavior");
+    if (!url) return; // без VPS behavior не шлём — трафик идёт в /api/track.php
     const payload = snapshot();
     const t = now();
     if (!force && t - lastSent < 2500) return;
     lastSent = t;
     const body = JSON.stringify(payload);
-    const url = api("/api/behavior");
     fetch(url, {
       method: "POST",
       headers: {"Content-Type": "application/json"},
@@ -499,10 +501,13 @@ document.querySelectorAll("form.js-lead-form").forEach(form => {
       }
     } catch {}
   }
-  fetch(api("/api/dates"))
-    .then(r => r.ok ? r.json() : null)
-    .then(data => { if (data && data.ok) applyPrice(data); })
-    .catch(() => {});
+  const datesUrl = api("/api/dates");
+  if (datesUrl) {
+    fetch(datesUrl)
+      .then(r => r.ok ? r.json() : null)
+      .then(data => { if (data && data.ok) applyPrice(data); })
+      .catch(() => {});
+  }
 })();
 
 document.addEventListener("yacounter" + YM + "inited", async () => {
