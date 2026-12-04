@@ -384,9 +384,8 @@ async function submitLeadForm(form){
   const snap = behavior.snapshot();
   if (btn) { btn.disabled = true; btn.textContent = "Отправляем…"; }
 
-  const botUrl = "https://t.me/" + BOT_USER;
   try {
-    // Same-origin PHP на reg.ru → MySQL. booked_meeting только из админки (offline).
+    // Same-origin PHP → MySQL. Без редиректа в Telegram.
     const r = await fetch("/api/submit.php", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
@@ -410,13 +409,18 @@ async function submitLeadForm(form){
       if (btn) { btn.disabled = false; btn.textContent = btnLabel; }
       return;
     }
-    behavior.markTelegramClick();
   } catch {
     showErr("Нет связи с сервером. Проверь интернет и попробуй ещё раз.");
     if (btn) { btn.disabled = false; btn.textContent = btnLabel; }
     return;
   }
-  location.href = botUrl;
+
+  // Сообщение вместо редиректа: скоро свяжемся и обсудим встречу.
+  form.innerHTML =
+    '<div class="lead-thanks">' +
+      '<p class="lead-thanks-title">Заявка принята</p>' +
+      '<p class="lead-thanks-text">Скоро свяжемся и обсудим встречу.</p>' +
+    '</div>';
 }
 
 document.querySelectorAll("form.js-lead-form").forEach(form => {

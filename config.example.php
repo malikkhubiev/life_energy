@@ -12,9 +12,24 @@ return [
         'charset' => 'utf8mb4',
     ],
     'admin_password' => 'CHANGE_ME',
+    'site_url' => 'https://malik-khubiev.ru',
+    'product' => [
+        'title' => 'Верни себе себя',
+        'price_rubles' => 65000,
+        'description' => 'Программа «Верни себе себя»',
+    ],
     'metrika' => [
         'counter_id' => 114593555,
         'goal' => 'booked_meeting',
         'oauth_token' => 'CHANGE_ME',
+    ],
+    'yookassa' => [
+        'shop_id' => 'CHANGE_ME',
+        'secret_key' => 'CHANGE_ME',
+        'capture' => true,
+        'vat_code' => 1,
+        'tax_system_code' => 2,
+        'receipt_description' => 'Лицензия на цифровые материалы',
+        'payment_subject' => 'intellectual_activity',
     ],
 ];

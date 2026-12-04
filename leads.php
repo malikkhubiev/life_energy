@@ -3,7 +3,9 @@
 session_start();
 
 require_once __DIR__ . '/lib/storage.php';
+require_once __DIR__ . '/lib/payments.php';
 require_once __DIR__ . '/lib/metrika.php';
+require_once __DIR__ . '/lib/yookassa.php';
 
 $cfg = app_config();
 $password = (string)$cfg['admin_password'];
@@ -53,6 +55,23 @@ if ($authed && $_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     }
+
+    if ($action === 'refresh_payment' && $id > 0) {
+        $payment = payments_get($id);
+        if (!$payment || empty($payment['yookassa_id'])) {
+            $flashErr = 'Платёж не найден';
+        } else {
+            $fetched = yookassa_get_payment((string)$payment['yookassa_id']);
+            if (empty($fetched['ok'])) {
+                $flashErr = $fetched['error'] ?? 'Не удалось запросить ЮKassa';
+            } else {
+                $applied = payments_apply_yookassa_status($payment, $fetched['data']);
+                $flash = !empty($applied['ok'])
+                    ? 'Статус обновлён: ' . ($applied['payment']['status'] ?? '')
+                    : ($applied['error'] ?? 'Ошибка обновления');
+            }
+        }
+    }
 }
 
 function h(?string $s): string
@@ -72,13 +91,18 @@ function phone_tel(string $phone): string
     return '+' . $d;
 }
 
+function money(int $n): string
+{
+    return number_format($n, 0, '', ' ') . ' ₽';
+}
+
 ?><!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Заявки — Верни себе себя</title>
+<title>Воронка — Верни себе себя</title>
 <style>
   :root { color-scheme: light; }
   * { box-sizing: border-box; }
@@ -90,6 +114,7 @@ function phone_tel(string $phone): string
     padding: 24px;
   }
   h1 { font-family: Georgia, "Cormorant Garamond", serif; font-weight: 500; margin: 0 0 8px; }
+  h2 { font-size: 18px; margin: 28px 0 12px; }
   .top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
   .muted { color: #6a635a; font-size: 14px; }
   .flash { padding: 12px 14px; margin-bottom: 14px; background: #e7f3e7; border: 1px solid #b7d7b7; }
@@ -104,17 +129,34 @@ function phone_tel(string $phone): string
   .login button, .act {
     border: 0; background: #161411; color: #f7f1e8; padding: 10px 16px; font: inherit; cursor: pointer;
   }
+  .funnel {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .funnel .card {
+    background: #fff;
+    border: 1px solid #e4ddd2;
+    padding: 14px 16px;
+  }
+  .funnel .n { font-size: 28px; font-weight: 600; line-height: 1.1; }
+  .funnel .l { font-size: 12px; color: #6a635a; text-transform: uppercase; letter-spacing: .06em; margin-top: 6px; }
   table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e4ddd2; }
   th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #efe9e0; vertical-align: top; font-size: 14px; }
   th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #6a635a; background: #faf8f4; }
-  tr.converted { opacity: .55; }
-  .actions { display: flex; gap: 8px; white-space: nowrap; }
+  tr.converted, tr.succeeded { opacity: .7; }
+  .actions { display: flex; gap: 8px; white-space: nowrap; flex-wrap: wrap; }
   .actions form { display: inline; margin: 0; }
   .btn-ok { background: #1f6b3a; }
   .btn-del { background: #8a2f2f; }
+  .btn-ref { background: #3a4a5a; }
+  .btn-gen { background: #6b4a1f; }
+  .btn-copy { background: #2c4a6e; }
   .btn-ok:disabled, .btn-del:disabled { opacity: .4; cursor: default; }
   a.tel { color: #161411; font-weight: 600; }
   .meta { font-size: 12px; color: #6a635a; line-height: 1.45; }
+  .pill { display: inline-block; padding: 2px 8px; border: 1px solid #d9d0c3; font-size: 12px; }
   @media (max-width: 800px) {
     table, thead, tbody, th, td, tr { display: block; }
     thead { display: none; }
@@ -127,8 +169,8 @@ function phone_tel(string $phone): string
 <body>
 <?php if (!$authed): ?>
   <div class="login">
-    <h1>Заявки</h1>
-    <p class="muted">Вход в админку</p>
+    <h1>Воронка</h1>
+    <p class="muted">Заявки и оплаты</p>
     <?php if ($flashErr): ?><div class="flash err"><?= h($flashErr) ?></div><?php endif; ?>
     <form method="post">
       <input type="password" name="login_password" placeholder="Пароль" required autofocus>
@@ -136,12 +178,14 @@ function phone_tel(string $phone): string
     </form>
   </div>
 <?php else:
+    $stats = funnel_stats();
     $rows = leads_list();
+    $pays = payments_list();
 ?>
   <div class="top">
     <div>
-      <h1>Заявки</h1>
-      <p class="muted">✓ — офлайн booked_meeting в Метрику · ✗ — удалить</p>
+      <h1>Воронка</h1>
+      <p class="muted">⚡ сгенерировать ссылку ЮKassa → 📋 скопировать → она платит → Метрика</p>
     </div>
     <a class="muted" href="?logout=1">Выйти</a>
   </div>
@@ -149,6 +193,65 @@ function phone_tel(string $phone): string
   <?php if ($flash): ?><div class="flash"><?= h($flash) ?></div><?php endif; ?>
   <?php if ($flashErr): ?><div class="flash err"><?= h($flashErr) ?></div><?php endif; ?>
 
+  <div class="funnel">
+    <div class="card"><div class="n"><?= (int)$stats['leads_total'] ?></div><div class="l">Заявки</div></div>
+    <div class="card"><div class="n"><?= (int)$stats['leads_new'] ?></div><div class="l">Новые</div></div>
+    <div class="card"><div class="n"><?= (int)$stats['pay_pending'] ?></div><div class="l">Ждут оплату</div></div>
+    <div class="card"><div class="n"><?= (int)$stats['pay_succeeded'] ?></div><div class="l">Оплачено</div></div>
+    <div class="card"><div class="n"><?= h(money((int)$stats['revenue'])) ?></div><div class="l">Выручка</div></div>
+    <div class="card"><div class="n"><?= (int)$stats['metrika_sent'] ?></div><div class="l">В Метрику</div></div>
+  </div>
+
+  <h2>Оплаты</h2>
+  <?php if (!$pays): ?>
+    <p class="muted">Пока нет платежей.</p>
+  <?php else: ?>
+  <table>
+    <thead>
+      <tr>
+        <th>Дата</th>
+        <th>Клиент</th>
+        <th>Сумма</th>
+        <th>Статус</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+    <?php foreach ($pays as $p):
+        $succeeded = ($p['status'] ?? '') === 'succeeded';
+    ?>
+      <tr class="<?= $succeeded ? 'succeeded' : '' ?>">
+        <td data-label="Дата">
+          <?= h((string)$p['created_at']) ?>
+          <?php if (!empty($p['paid_at'])): ?><div class="meta">paid <?= h((string)$p['paid_at']) ?></div><?php endif; ?>
+        </td>
+        <td data-label="Клиент">
+          <strong><?= h((string)$p['name']) ?></strong>
+          <div class="meta"><?= h((string)$p['email']) ?><br><?= h((string)$p['phone']) ?></div>
+        </td>
+        <td data-label="Сумма"><?= h(money((int)$p['amount_rubles'])) ?></td>
+        <td data-label="Статус">
+          <span class="pill"><?= h((string)$p['status']) ?></span>
+          <?php if (!empty($p['metrika_sent'])): ?><div class="meta">metrika ✓</div><?php endif; ?>
+          <div class="meta"><?= h((string)$p['yookassa_id']) ?></div>
+        </td>
+        <td data-label="Действия">
+          <div class="actions">
+            <form method="post">
+              <input type="hidden" name="action" value="refresh_payment">
+              <input type="hidden" name="id" value="<?= (int)$p['id'] ?>">
+              <button class="act btn-ref" type="submit">↻</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+    <?php endforeach; ?>
+    </tbody>
+  </table>
+  <?php endif; ?>
+
+  <h2>Заявки</h2>
+  <p class="muted">⚡ сгенерировать ссылку ЮKassa · 📋 скопировать · ✓ Метрика · ✗ удалить</p>
   <?php if (!$rows): ?>
     <p class="muted">Пока нет заявок.</p>
   <?php else: ?>
@@ -166,6 +269,12 @@ function phone_tel(string $phone): string
     <?php foreach ($rows as $row):
         $converted = ($row['status'] ?? '') === 'converted';
         $tel = phone_tel((string)$row['phone']);
+        $pay = payments_latest_for_lead((int)$row['id']);
+        $hasLink = $pay
+            && !empty($pay['confirmation_url'])
+            && (string)$pay['status'] !== 'canceled'
+            && (string)$pay['status'] !== 'cancelled';
+        $paid = $pay && (string)($pay['status'] ?? '') === 'succeeded';
         $utmBits = array_filter([
             $row['utm_source'] ?? '',
             $row['utm_campaign'] ?? '',
@@ -176,6 +285,7 @@ function phone_tel(string $phone): string
         <td data-label="Дата">
           <?= h((string)$row['created_at']) ?>
           <?php if ($converted): ?><div class="meta">converted <?= h((string)$row['converted_at']) ?></div><?php endif; ?>
+          <?php if ($paid): ?><div class="meta">paid</div><?php endif; ?>
         </td>
         <td data-label="Клиент">
           <strong><?= h((string)$row['name']) ?></strong>
@@ -196,7 +306,14 @@ function phone_tel(string $phone): string
           </div>
         </td>
         <td data-label="Действия">
-          <div class="actions">
+          <div class="actions" data-lead-id="<?= (int)$row['id'] ?>">
+            <?php if ($paid): ?>
+              <span class="pill">оплачено</span>
+            <?php elseif ($hasLink): ?>
+              <button type="button" class="act btn-copy" data-copy="<?= h((string)$pay['confirmation_url']) ?>" title="Скопировать ссылку ЮKassa">📋</button>
+            <?php else: ?>
+              <button type="button" class="act btn-gen" title="Сгенерировать ссылку ЮKassa">⚡</button>
+            <?php endif; ?>
             <form method="post" onsubmit="return confirm('Отправить booked_meeting в Метрику?');">
               <input type="hidden" name="action" value="convert">
               <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
@@ -215,5 +332,67 @@ function phone_tel(string $phone): string
   </table>
   <?php endif; ?>
 <?php endif; ?>
+<script>
+async function copyText(url) {
+  try {
+    await navigator.clipboard.writeText(url);
+    return true;
+  } catch {
+    window.prompt("Скопируйте ссылку:", url);
+    return false;
+  }
+}
+
+document.querySelectorAll(".btn-copy").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    const url = btn.getAttribute("data-copy") || "";
+    await copyText(url);
+    const prev = btn.textContent;
+    btn.textContent = "✓";
+    setTimeout(() => { btn.textContent = prev; }, 1000);
+  });
+});
+
+document.querySelectorAll(".btn-gen").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    const wrap = btn.closest("[data-lead-id]");
+    const leadId = Number(wrap && wrap.getAttribute("data-lead-id"));
+    if (!leadId) return;
+    btn.disabled = true;
+    btn.textContent = "…";
+    try {
+      const r = await fetch("/api/admin_pay_link.php", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ lead_id: leadId })
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok || !data.ok || !data.confirmation_url) {
+        alert(data.message || "Не удалось создать ссылку");
+        btn.disabled = false;
+        btn.textContent = "⚡";
+        return;
+      }
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "act btn-copy";
+      copyBtn.title = "Скопировать ссылку ЮKassa";
+      copyBtn.textContent = "📋";
+      copyBtn.setAttribute("data-copy", data.confirmation_url);
+      copyBtn.addEventListener("click", async () => {
+        await copyText(data.confirmation_url);
+        const prev = copyBtn.textContent;
+        copyBtn.textContent = "✓";
+        setTimeout(() => { copyBtn.textContent = prev; }, 1000);
+      });
+      btn.replaceWith(copyBtn);
+    } catch {
+      alert("Нет связи с сервером");
+      btn.disabled = false;
+      btn.textContent = "⚡";
+    }
+  });
+});
+</script>
 </body>
 </html>

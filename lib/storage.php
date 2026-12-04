@@ -2,16 +2,25 @@
 
 require_once __DIR__ . '/db.php';
 
+function leads_new_pay_token(): string
+{
+    return bin2hex(random_bytes(16));
+}
+
 function leads_create(array $data): int
 {
+    $token = trim((string)($data['pay_token'] ?? ''));
+    if ($token === '') {
+        $token = leads_new_pay_token();
+    }
     $sql = 'INSERT INTO leads (
         name, email, phone, yclid, client_id,
         utm_source, utm_medium, utm_campaign, utm_content, utm_term,
-        landing_url, referrer
+        landing_url, referrer, pay_token
     ) VALUES (
         :name, :email, :phone, :yclid, :client_id,
         :utm_source, :utm_medium, :utm_campaign, :utm_content, :utm_term,
-        :landing_url, :referrer
+        :landing_url, :referrer, :pay_token
     )';
     $stmt = db()->prepare($sql);
     $stmt->execute([
@@ -27,8 +36,33 @@ function leads_create(array $data): int
         ':utm_term' => mb_substr(trim((string)($data['utm_term'] ?? '')), 0, 191),
         ':landing_url' => trim((string)($data['landing_url'] ?? '')),
         ':referrer' => trim((string)($data['referrer'] ?? '')),
+        ':pay_token' => mb_substr($token, 0, 64),
     ]);
     return (int)db()->lastInsertId();
+}
+
+function leads_get_by_pay_token(string $token): ?array
+{
+    $token = trim($token);
+    if ($token === '') {
+        return null;
+    }
+    $stmt = db()->prepare('SELECT * FROM leads WHERE pay_token = :t LIMIT 1');
+    $stmt->execute([':t' => $token]);
+    $row = $stmt->fetch();
+    return $row ?: null;
+}
+
+function leads_ensure_pay_token(array $lead): string
+{
+    $token = trim((string)($lead['pay_token'] ?? ''));
+    if ($token !== '') {
+        return $token;
+    }
+    $token = leads_new_pay_token();
+    $stmt = db()->prepare('UPDATE leads SET pay_token = :t WHERE id = :id AND (pay_token = \'\' OR pay_token IS NULL)');
+    $stmt->execute([':t' => $token, ':id' => (int)$lead['id']]);
+    return $token;
 }
 
 function leads_list(): array
@@ -65,4 +99,16 @@ function leads_mark_converted(int $id): void
          WHERE id = :id AND status = 'new'"
     );
     $stmt->execute([':id' => $id]);
+}
+
+function leads_find_by_email(string $email): ?array
+{
+    $email = mb_strtolower(trim($email));
+    if ($email === '') {
+        return null;
+    }
+    $stmt = db()->prepare('SELECT * FROM leads WHERE LOWER(email) = :email ORDER BY id DESC LIMIT 1');
+    $stmt->execute([':email' => $email]);
+    $row = $stmt->fetch();
+    return $row ?: null;
 }

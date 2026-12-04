@@ -33,7 +33,18 @@ function db(): PDO
         PDO::ATTR_EMULATE_PREPARES => false,
     ]);
     ensure_leads_table($pdo);
+    ensure_payments_table($pdo);
     return $pdo;
+}
+
+function db_has_column(PDO $pdo, string $table, string $column): bool
+{
+    $stmt = $pdo->prepare(
+        'SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :t AND COLUMN_NAME = :c'
+    );
+    $stmt->execute([':t' => $table, ':c' => $column]);
+    return (int)$stmt->fetchColumn() > 0;
 }
 
 function ensure_leads_table(PDO $pdo): void
@@ -54,11 +65,71 @@ function ensure_leads_table(PDO $pdo): void
             utm_term VARCHAR(191) NOT NULL DEFAULT '',
             landing_url TEXT NULL,
             referrer TEXT NULL,
+            pay_token VARCHAR(64) NULL DEFAULT NULL,
             status ENUM('new','converted') NOT NULL DEFAULT 'new',
             converted_at DATETIME NULL DEFAULT NULL,
             PRIMARY KEY (id),
             KEY idx_status_created (status, created_at),
-            KEY idx_created (created_at)
+            KEY idx_created (created_at),
+            KEY idx_email (email),
+            UNIQUE KEY uq_pay_token (pay_token)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    );
+
+    if (!db_has_column($pdo, 'leads', 'pay_token')) {
+        $pdo->exec('ALTER TABLE leads ADD COLUMN pay_token VARCHAR(64) NULL DEFAULT NULL AFTER referrer');
+        try {
+            $pdo->exec('ALTER TABLE leads ADD UNIQUE KEY uq_pay_token (pay_token)');
+        } catch (Throwable $e) {
+            // индекс уже есть
+        }
+    }
+
+    // Старым заявкам без токена — выдать уникальный.
+    $missing = $pdo->query(
+        "SELECT id FROM leads WHERE pay_token IS NULL OR pay_token = ''"
+    )->fetchAll();
+    foreach ($missing as $row) {
+        $tok = bin2hex(random_bytes(16));
+        $upd = $pdo->prepare('UPDATE leads SET pay_token = :t WHERE id = :id');
+        $upd->execute([':t' => $tok, ':id' => (int)$row['id']]);
+    }
+}
+
+function lead_pay_url(string $token): string
+{
+    $base = rtrim((string)(app_config()['site_url'] ?? ''), '/');
+    return $base . '/oplata.php?t=' . rawurlencode($token);
+}
+
+function ensure_payments_table(PDO $pdo): void
+{
+    $pdo->exec(
+        "CREATE TABLE IF NOT EXISTS payments (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            lead_id INT UNSIGNED NULL DEFAULT NULL,
+            yookassa_id VARCHAR(64) NOT NULL DEFAULT '',
+            status VARCHAR(32) NOT NULL DEFAULT 'pending',
+            amount_rubles INT UNSIGNED NOT NULL DEFAULT 0,
+            name VARCHAR(191) NOT NULL DEFAULT '',
+            email VARCHAR(191) NOT NULL DEFAULT '',
+            phone VARCHAR(64) NOT NULL DEFAULT '',
+            yclid VARCHAR(128) NOT NULL DEFAULT '',
+            client_id VARCHAR(64) NOT NULL DEFAULT '',
+            utm_source VARCHAR(191) NOT NULL DEFAULT '',
+            utm_medium VARCHAR(191) NOT NULL DEFAULT '',
+            utm_campaign VARCHAR(191) NOT NULL DEFAULT '',
+            confirmation_url TEXT NULL,
+            paid_at DATETIME NULL DEFAULT NULL,
+            metrika_sent TINYINT(1) NOT NULL DEFAULT 0,
+            raw_json MEDIUMTEXT NULL,
+            PRIMARY KEY (id),
+            UNIQUE KEY uq_yookassa_id (yookassa_id),
+            KEY idx_status_created (status, created_at),
+            KEY idx_lead (lead_id),
+            KEY idx_email (email)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
     );
 }
