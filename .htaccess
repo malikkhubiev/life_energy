@@ -1,12 +1,8 @@
-# SEO for reg.ru hosting. If Server is pure nginx and this is ignored,
-# set 301 www → https://malik-khubiev.ru in the hosting panel (critical for SEO).
+# SEO for reg.ru: HTTPS делает nginx/панель хостинга.
+# Не форсировать HTTPS здесь через %{HTTPS} — за nginx Apache часто
+# всегда видит HTTP → бесконечный 301 на себя.
 Options -MultiViews
 RewriteEngine On
-
-# HTTPS (skip ACME challenge)
-RewriteCond %{HTTPS} !=on
-RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge/
-RewriteRule ^ https://malik-khubiev.ru%{REQUEST_URI} [R=301,L]
 
 # www → apex (one canonical host)
 RewriteCond %{HTTP_HOST} ^www\.malik-khubiev\.ru$ [NC]
