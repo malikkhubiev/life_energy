@@ -56,6 +56,19 @@ if ($authed && $_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    if ($action === 'wipe_db') {
+        $confirm = trim((string)($_POST['confirm_text'] ?? ''));
+        if ($confirm !== 'ОЧИСТИТЬ') {
+            $flashErr = 'Для очистки введите ОЧИСТИТЬ в модалке';
+        } else {
+            try {
+                db_wipe_all();
+                $flash = 'База очищена: leads и payments';
+            } catch (Throwable $e) {
+                $flashErr = 'Не удалось очистить БД';
+            }
+        }
+    }
 }
 
 function h(?string $s): string
@@ -136,7 +149,25 @@ function money(int $n): string
   .btn-del { background: #8a2f2f; }
   .btn-gen { background: #6b4a1f; }
   .btn-copy { background: #2c4a6e; }
+  .btn-wipe { background: transparent; color: #8a2f2f; border: 1px solid #e0b4ae; padding: 8px 12px; font: inherit; cursor: pointer; }
+  .top-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
   .btn-ok:disabled, .btn-del:disabled { opacity: .4; cursor: default; }
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(22,20,17,.45);
+    display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50;
+  }
+  .modal-backdrop.is-open { display: flex; }
+  .modal {
+    width: 100%; max-width: 420px; background: #fff; border: 1px solid #e4ddd2; padding: 22px;
+  }
+  .modal h3 { margin: 0 0 10px; font-family: Georgia, "Cormorant Garamond", serif; font-weight: 500; font-size: 26px; }
+  .modal p { color: #6a635a; font-size: 14px; line-height: 1.55; margin: 0 0 14px; }
+  .modal input {
+    width: 100%; padding: 12px 14px; border: 1px solid #cfc6b8; font: inherit; margin-bottom: 14px;
+  }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+  .modal-actions .cancel { background: #efe9e0; color: #161411; border: 0; padding: 10px 16px; font: inherit; cursor: pointer; }
+  .modal-actions .danger { background: #8a2f2f; color: #fff; border: 0; padding: 10px 16px; font: inherit; cursor: pointer; }
   a.tel { color: #161411; font-weight: 600; }
   .meta { font-size: 12px; color: #6a635a; line-height: 1.45; }
   .pill { display: inline-block; padding: 2px 8px; border: 1px solid #d9d0c3; font-size: 12px; }
@@ -170,7 +201,26 @@ function money(int $n): string
       <h1>Воронка</h1>
       <p class="muted">⚡ сгенерировать ссылку ЮKassa → 📋 скопировать → она платит → Метрика</p>
     </div>
-    <a class="muted" href="?logout=1">Выйти</a>
+    <div class="top-actions">
+      <button type="button" class="btn-wipe" id="wipe-open">Очистить БД</button>
+      <a class="muted" href="?logout=1">Выйти</a>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="wipe-modal" role="dialog" aria-modal="true" aria-labelledby="wipe-title">
+    <div class="modal">
+      <h3 id="wipe-title">Очистить базу?</h3>
+      <p>Будут удалены <strong>все</strong> заявки и оплаты (<code>leads</code>, <code>payments</code>). Это необратимо.</p>
+      <p>Для подтверждения введите <strong>ОЧИСТИТЬ</strong>:</p>
+      <form method="post" id="wipe-form">
+        <input type="hidden" name="action" value="wipe_db">
+        <input type="text" name="confirm_text" id="wipe-confirm" autocomplete="off" placeholder="ОЧИСТИТЬ">
+        <div class="modal-actions">
+          <button type="button" class="cancel" id="wipe-cancel">Отмена</button>
+          <button type="submit" class="danger" id="wipe-submit" disabled>Очистить всё</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <?php if ($flash): ?><div class="flash"><?= h($flash) ?></div><?php endif; ?>
@@ -366,6 +416,44 @@ document.querySelectorAll(".btn-gen").forEach(btn => {
     }
   });
 });
+
+(function wipeModal(){
+  const openBtn = document.getElementById("wipe-open");
+  const modal = document.getElementById("wipe-modal");
+  const cancel = document.getElementById("wipe-cancel");
+  const input = document.getElementById("wipe-confirm");
+  const submit = document.getElementById("wipe-submit");
+  const form = document.getElementById("wipe-form");
+  if (!openBtn || !modal || !input || !submit || !form) return;
+
+  function open(){
+    modal.classList.add("is-open");
+    input.value = "";
+    submit.disabled = true;
+    setTimeout(() => input.focus(), 50);
+  }
+  function close(){
+    modal.classList.remove("is-open");
+  }
+  function sync(){
+    submit.disabled = input.value.trim() !== "ОЧИСТИТЬ";
+  }
+
+  openBtn.addEventListener("click", open);
+  cancel.addEventListener("click", close);
+  modal.addEventListener("click", e => { if (e.target === modal) close(); });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && modal.classList.contains("is-open")) close();
+  });
+  input.addEventListener("input", sync);
+  form.addEventListener("submit", () => {
+    if (input.value.trim() !== "ОЧИСТИТЬ") {
+      return false;
+    }
+    submit.disabled = true;
+    submit.textContent = "Очищаем…";
+  });
+})();
 </script>
 </body>
 </html>

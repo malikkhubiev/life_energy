@@ -65,6 +65,16 @@ function leads_ensure_pay_token(array $lead): string
     return $token;
 }
 
+/** Полная очистка всех таблиц приложения (leads, payments). */
+function db_wipe_all(): void
+{
+    $pdo = db();
+    $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
+    $pdo->exec('TRUNCATE TABLE payments');
+    $pdo->exec('TRUNCATE TABLE leads');
+    $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
+}
+
 function leads_list(): array
 {
     $stmt = db()->query(
