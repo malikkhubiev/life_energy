@@ -64,12 +64,19 @@ if ($authed && $_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             try {
                 db_wipe_all();
-                $flash = 'База очищена: leads, payments, visitors';
+                $_SESSION['leads_flash'] = 'База очищена: leads, payments, visitors';
+                header('Location: leads.php');
+                exit;
             } catch (Throwable $e) {
                 $flashErr = 'Не удалось очистить БД';
             }
         }
     }
+}
+
+if ($authed && !empty($_SESSION['leads_flash'])) {
+    $flash = (string)$_SESSION['leads_flash'];
+    unset($_SESSION['leads_flash']);
 }
 
 function h(?string $s): string
@@ -193,10 +200,48 @@ function money(int $n): string
     </form>
   </div>
 <?php else:
-    $stats = funnel_stats();
-    $traffic = traffic_stats();
-    $rows = leads_list();
-    $pays = payments_list();
+    $stats = [
+        'leads_total' => 0,
+        'leads_new' => 0,
+        'pay_pending' => 0,
+        'pay_succeeded' => 0,
+        'revenue' => 0,
+        'metrika_sent' => 0,
+    ];
+    $traffic = [
+        'unique' => 0,
+        'dwell_10' => 0,
+        'dwell_60' => 0,
+        'vstrecha' => 0,
+        'vstrecha_pct' => 0,
+        'form' => 0,
+        'form_pct' => 0,
+        'dwell_10_pct' => 0,
+        'dwell_60_pct' => 0,
+    ];
+    $rows = [];
+    $pays = [];
+    try {
+        $stats = array_merge($stats, funnel_stats());
+    } catch (Throwable $e) {
+        $flashErr = trim($flashErr . ' Ошибка статистики продаж.');
+    }
+    try {
+        $traffic = array_merge($traffic, traffic_stats());
+    } catch (Throwable $e) {
+        $flashErr = trim($flashErr . ' Ошибка статистики трафика.');
+    }
+    try {
+        $rows = leads_list();
+    } catch (Throwable $e) {
+        $flashErr = trim($flashErr . ' Не удалось загрузить заявки.');
+        $rows = [];
+    }
+    try {
+        $pays = payments_list();
+    } catch (Throwable $e) {
+        $pays = [];
+    }
 ?>
   <div class="top">
     <div>
@@ -297,10 +342,10 @@ function money(int $n): string
   </table>
   <?php endif; ?>
 
-  <h2>Заявки</h2>
+  <h2>Заявки (<?= count($rows) ?>)</h2>
   <p class="muted">⚡ сгенерировать ссылку ЮKassa · 📋 скопировать · ✓ Метрика · ✗ удалить</p>
   <?php if (!$rows): ?>
-    <p class="muted">Пока нет заявок.</p>
+    <p class="muted">Пока нет заявок. Если только что отправили форму — обновите страницу (после «Очистить БД» старые заявки удалены).</p>
   <?php else: ?>
   <table>
     <thead>

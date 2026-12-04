@@ -82,5 +82,9 @@ try {
     echo json_encode(['ok' => true, 'id' => $id], JSON_UNESCAPED_UNICODE);
 } catch (Throwable $e) {
     http_response_code(500);
-    echo json_encode(['ok' => false, 'message' => 'Не удалось сохранить заявку'], JSON_UNESCAPED_UNICODE);
+    echo json_encode([
+        'ok' => false,
+        'message' => 'Не удалось сохранить заявку',
+        'hint' => 'submit',
+    ], JSON_UNESCAPED_UNICODE);
 }

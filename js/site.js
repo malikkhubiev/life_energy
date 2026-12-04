@@ -164,6 +164,9 @@ async function submitLeadForm(form){
 
   const utm = qsUtm();
   const cid = await getClientID();
+  if (typeof window.__vsTrackTouchForm === "function") {
+    window.__vsTrackTouchForm();
+  }
   if (btn) { btn.disabled = true; btn.textContent = "Отправляем…"; }
 
   try {
@@ -355,35 +358,29 @@ document.addEventListener("yacounter" + YM + "inited", async () => {
     writeStoredDwell(sec);
     const payload = Object.assign({
       visitor_key: vid,
-      dwell_sec: sec,
-      hit_vstrecha: hitVstrecha ? 1 : 0,
-      touched_form: formTouched ? 1 : 0,
+      dwell_sec: String(sec),
+      hit_vstrecha: hitVstrecha ? "1" : "0",
+      touched_form: formTouched ? "1" : "0",
       landing: PAGE_LANDING
     }, extra || {});
-    const body = JSON.stringify(payload);
-    // fetch надёжнее sendBeacon на reg.ru (beacon часто уходит с пустым php://input).
+    // x-www-form-urlencoded — стабильно на reg.ru (JSON body иногда теряется).
+    const body = new URLSearchParams(payload).toString();
     try {
       fetch("/api/track.php", {
         method: "POST",
-        headers: {"Content-Type": "application/json"},
+        headers: {"Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"},
         body,
         keepalive: true,
         credentials: "same-origin"
-      }).catch(() => {
-        try {
-          if (navigator.sendBeacon) {
-            navigator.sendBeacon("/api/track.php", new Blob([body], {type: "application/json"}));
-          }
-        } catch {}
-      });
-    } catch {
-      try {
-        if (navigator.sendBeacon) {
-          navigator.sendBeacon("/api/track.php", new Blob([body], {type: "application/json"}));
-        }
-      } catch {}
-    }
+      }).catch(() => {});
+    } catch {}
   }
+
+  // Наружу — чтобы форма заявки тоже пнула трек.
+  window.__vsTrackTouchForm = function(){
+    formTouched = true;
+    send({touched_form: "1"});
+  };
 
   function maybeSendDwell(force){
     const sec = activeDwell();

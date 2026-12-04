@@ -12,11 +12,14 @@ require_once __DIR__ . '/db.php';
  *   landing?:string
  * } $data
  */
-function visitors_track(array $data): void
+/**
+ * @return array{id:int,dwell:int}|null
+ */
+function visitors_track(array $data): ?array
 {
     $key = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($data['visitor_key'] ?? '')) ?: '';
     if ($key === '' || strlen($key) > 64) {
-        return;
+        return null;
     }
 
     $dwell = max(0, (int)($data['dwell_sec'] ?? 0));
@@ -50,9 +53,10 @@ function visitors_track(array $data): void
             ':first_landing' => $landing,
             ':last_landing' => $landing,
         ]);
-        return;
+        return ['id' => (int)$pdo->lastInsertId(), 'dwell' => $dwell];
     }
 
+    $newDwell = max((int)$row['max_dwell_sec'], $dwell);
     $upd = $pdo->prepare(
         'UPDATE visitors SET
             last_seen = NOW(),
@@ -64,7 +68,7 @@ function visitors_track(array $data): void
          WHERE id = :id'
     );
     $upd->execute([
-        ':dwell' => max((int)$row['max_dwell_sec'], $dwell),
+        ':dwell' => $newDwell,
         ':vstrecha' => max((int)$row['hit_vstrecha'], $hitVstrecha),
         ':form' => max((int)$row['touched_form'], $touchedForm),
         ':last_landing' => $landing !== '' ? $landing : (string)$row['last_landing'],
@@ -73,6 +77,7 @@ function visitors_track(array $data): void
             : (string)$row['first_landing'],
         ':id' => (int)$row['id'],
     ]);
+    return ['id' => (int)$row['id'], 'dwell' => $newDwell];
 }
 
 function traffic_stats(): array
