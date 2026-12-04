@@ -68,7 +68,7 @@ function metrika_send_booked_meeting(array $lead): array
     $errno = curl_errno($ch);
     $err = curl_error($ch);
     $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
+    unset($ch);
     @unlink($tmp);
 
     if ($errno) {
