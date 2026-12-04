@@ -548,10 +548,12 @@ document.addEventListener("yacounter" + YM + "inited", async () => {
   }, 1200);
 })();
 
-/** Уникальные визиты: cookie + localStorage → /api/track.php */
+/** Уникальные визиты: cookie + localStorage → /api/track.php
+ *  Время на сайте суммируется между страницами через localStorage. */
 (function siteTraffic(){
   const COOKIE = "vs_vid";
-  const LS = "vs_vid";
+  const LS_VID = "vs_vid";
+  const LS_DWELL = "vs_dwell_sec";
   const YEAR = 365 * 24 * 60 * 60;
 
   function readCookie(name){
@@ -565,37 +567,61 @@ document.addEventListener("yacounter" + YM + "inited", async () => {
       document.cookie = name + "=" + encodeURIComponent(value) + "; path=/; max-age=" + YEAR + "; SameSite=Lax";
     } catch {}
   }
+  function readStoredDwell(){
+    try {
+      return Math.max(0, parseInt(localStorage.getItem(LS_DWELL) || "0", 10) || 0);
+    } catch { return 0; }
+  }
+  function writeStoredDwell(sec){
+    try {
+      localStorage.setItem(LS_DWELL, String(Math.max(0, Math.floor(sec))));
+    } catch {}
+  }
   function visitorId(){
     let id = "";
-    try { id = localStorage.getItem(LS) || ""; } catch {}
+    try { id = localStorage.getItem(LS_VID) || ""; } catch {}
     if (!id) id = readCookie(COOKIE);
     if (!id) {
       id = "v" + Math.random().toString(36).slice(2) + Date.now().toString(36);
     }
-    try { localStorage.setItem(LS, id); } catch {}
+    try { localStorage.setItem(LS_VID, id); } catch {}
     writeCookie(COOKIE, id);
     return id;
   }
 
   const vid = visitorId();
-  let dwellSec = 0;
+  // Уже накопленное время с прошлых страниц сайта.
+  let baseDwell = readStoredDwell();
+  let pageDwellSec = 0;
   let visibleSince = document.hidden ? null : Date.now();
-  let lastSentDwell = 0;
+  let lastSentDwell = baseDwell;
   let formTouched = false;
   const hitVstrecha = PAGE_LANDING === "vstrecha";
 
+  function pageLiveSec(){
+    if (visibleSince == null) return 0;
+    return Math.max(0, Math.floor((Date.now() - visibleSince) / 1000));
+  }
   function activeDwell(){
-    let sec = dwellSec;
+    return baseDwell + pageDwellSec + pageLiveSec();
+  }
+  /** Закрыть текущий тик видимости и сохранить сумму в localStorage. */
+  function flushToStorage(){
     if (visibleSince != null) {
-      sec += Math.floor((Date.now() - visibleSince) / 1000);
+      pageDwellSec += pageLiveSec();
+      visibleSince = null;
     }
-    return sec;
+    baseDwell += pageDwellSec;
+    pageDwellSec = 0;
+    writeStoredDwell(baseDwell);
   }
 
   function send(extra){
+    const sec = activeDwell();
+    writeStoredDwell(sec); // на лету тоже пишем, чтобы переход не потерял секунды
     const payload = Object.assign({
       visitor_key: vid,
-      dwell_sec: activeDwell(),
+      dwell_sec: sec,
       hit_vstrecha: hitVstrecha ? 1 : 0,
       touched_form: formTouched ? 1 : 0,
       landing: PAGE_LANDING
@@ -619,9 +645,7 @@ document.addEventListener("yacounter" + YM + "inited", async () => {
 
   function maybeSendDwell(force){
     const sec = activeDwell();
-    if (!force && sec - lastSentDwell < 5 && sec < 10) return;
-    if (!force && sec < 10 && lastSentDwell > 0 && sec - lastSentDwell < 10) return;
-    // шлём на 0, 10, 60 и дальше каждые ~15с
+    writeStoredDwell(sec);
     const crossed10 = lastSentDwell < 10 && sec >= 10;
     const crossed60 = lastSentDwell < 60 && sec >= 60;
     if (!force && !crossed10 && !crossed60 && sec - lastSentDwell < 15) return;
@@ -631,18 +655,20 @@ document.addEventListener("yacounter" + YM + "inited", async () => {
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
-      if (visibleSince != null) {
-        dwellSec += Math.floor((Date.now() - visibleSince) / 1000);
-        visibleSince = null;
-      }
+      flushToStorage();
       maybeSendDwell(true);
     } else {
       visibleSince = Date.now();
+      baseDwell = readStoredDwell(); // на случай другой вкладки
+      pageDwellSec = 0;
     }
   });
-  window.addEventListener("pagehide", () => maybeSendDwell(true));
+  window.addEventListener("pagehide", () => {
+    flushToStorage();
+    maybeSendDwell(true);
+  });
 
-  send(); // первый ping
+  send(); // первый ping с уже накопленным временем
   setInterval(() => maybeSendDwell(false), 5000);
 
   function markFormTouch(){
