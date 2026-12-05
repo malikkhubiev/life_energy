@@ -310,7 +310,7 @@ function admin_render_styles(): void
   }
   .btn-ok { background: none; border: 1px solid black; }
   .btn-del { background: none; border: 1px solid black; }
-  .btn-gen { background: #6b4a1f; }
+  .btn-gen { background: none; border: 1px solid black; }
   .btn-copy { background: #2c4a6e; }
   .btn-join { background: none; border: 1px solid black; }
   .btn-edit { background: none; border: 1px solid black; }
