@@ -218,9 +218,9 @@ function admin_export_bounds(): array
 function admin_nav_items(): array
 {
     return [
-        'traffic.php' => 'Трафик',
         'leads.php' => 'Заявки',
         'sales.php' => 'Продажи',
+        'traffic.php' => 'Трафик',
     ];
 }
 
@@ -239,15 +239,28 @@ function admin_render_styles(): void
   }
   h1 { font-family: Georgia, "Cormorant Garamond", serif; font-weight: 500; margin: 0 0 8px; }
   h2 { font-size: 18px; margin: 28px 0 12px; }
-  .top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 12px; flex-wrap: wrap; }
+  .top {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .top-brand { justify-self: start; min-width: 0; }
+  .top-actions { justify-self: end; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
   .nav {
-    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;
+    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
   }
   .nav a {
     text-decoration: none; color: #161411; padding: 8px 14px;
     border: 1px solid #cfc6b8; background: #fff; font-size: 14px;
   }
   .nav a.is-active { background: #161411; color: #f7f1e8; border-color: #161411; }
+  @media (max-width: 900px) {
+    .top { grid-template-columns: 1fr; }
+    .top-brand, .top-actions, .nav { justify-self: stretch; }
+    .top-actions { justify-content: flex-start; }
+  }
   .muted { color: #6a635a; font-size: 14px; }
   .flash { padding: 12px 14px; margin-bottom: 14px; background: #e7f3e7; border: 1px solid #b7d7b7; }
   .flash.err { background: #f8e8e6; border-color: #e0b4ae; }
@@ -290,7 +303,6 @@ function admin_render_styles(): void
   .btn-copy { background: #2c4a6e; }
   .btn-wipe { background: transparent; color: #8a2f2f; border: 1px solid #e0b4ae; padding: 8px 12px; font: inherit; cursor: pointer; }
   .btn-export { background: transparent; color: #161411; border: 1px solid #cfc6b8; padding: 8px 12px; font: inherit; cursor: pointer; }
-  .top-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
   .btn-ok:disabled, .btn-del:disabled { opacity: .4; cursor: default; }
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(22,20,17,.45);
@@ -374,22 +386,21 @@ function admin_render_shell_start(string $activePage, string $subtitle, string $
     }
     ?>
   <div class="top">
-    <div>
+    <div class="top-brand">
       <h1>Воронка</h1>
       <p class="muted"><?= h($subtitle) ?></p>
     </div>
+    <nav class="nav" aria-label="Разделы">
+      <?php foreach (admin_nav_items() as $href => $label): ?>
+        <a href="<?= h($href) ?>" class="<?= $href === $activePage ? 'is-active' : '' ?>"><?= h($label) ?></a>
+      <?php endforeach; ?>
+    </nav>
     <div class="top-actions">
       <button type="button" class="btn-export" id="export-open">Скачать CSV</button>
       <button type="button" class="btn-wipe" id="wipe-open">Очистить БД</button>
       <a class="muted" href="?logout=1">Выйти</a>
     </div>
   </div>
-
-  <nav class="nav" aria-label="Разделы">
-    <?php foreach (admin_nav_items() as $href => $label): ?>
-      <a href="<?= h($href) ?>" class="<?= $href === $activePage ? 'is-active' : '' ?>"><?= h($label) ?></a>
-    <?php endforeach; ?>
-  </nav>
 
   <div class="modal-backdrop" id="export-modal" role="dialog" aria-modal="true" aria-labelledby="export-title">
     <div class="modal">
