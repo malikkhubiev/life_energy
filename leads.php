@@ -167,7 +167,7 @@ admin_render_shell_start($page, '', $flash, $flashErr, $exportBounds);
             <?php elseif ($hasLink): ?>
               <button type="button" class="act btn-sq btn-copy" data-copy="<?= h((string)$pay['confirmation_url']) ?>" title="Скопировать ссылку ЮKassa"><span>📋</span></button>
             <?php else: ?>
-              <button type="button" class="act btn-sq btn-gen" title="Сгенерировать ссылку ЮKassa"><span>⚡</span></button>
+              <button type="button" class="act btn-sq btn-gen" title="Сгенерировать ссылку ЮKassa"><span>💎</span></button>
             <?php endif; ?>
             <?php if (!$converted): ?>
               <form method="post" onsubmit="return confirm('Отправить booked_meeting в Метрику?');">

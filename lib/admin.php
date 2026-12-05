@@ -579,7 +579,7 @@ document.querySelectorAll(".btn-gen").forEach(btn => {
       if (!r.ok || !data.ok || !data.confirmation_url) {
         alert(data.message || "Не удалось создать ссылку");
         btn.disabled = false;
-        setBtnIcon(btn, "⚡");
+        setBtnIcon(btn, "💎");
         return;
       }
       const copyBtn = document.createElement("button");
@@ -593,7 +593,7 @@ document.querySelectorAll(".btn-gen").forEach(btn => {
     } catch {
       alert("Нет связи с сервером");
       btn.disabled = false;
-      setBtnIcon(btn, "⚡");
+      setBtnIcon(btn, "💎");
     }
   });
 });
