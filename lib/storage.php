@@ -80,6 +80,46 @@ function leads_set_admin_comment(int $id, string $comment): bool
     return true;
 }
 
+/** @return array{ok:bool,url:?string} */
+function leads_normalize_telemost_url(string $url): array
+{
+    $url = trim($url);
+    if ($url === '') {
+        return ['ok' => true, 'url' => null];
+    }
+    if (!preg_match('#^https?://#i', $url)) {
+        $url = 'https://' . $url;
+    }
+    if (!filter_var($url, FILTER_VALIDATE_URL)) {
+        return ['ok' => false, 'url' => null];
+    }
+    $scheme = strtolower((string)parse_url($url, PHP_URL_SCHEME));
+    if ($scheme !== 'http' && $scheme !== 'https') {
+        return ['ok' => false, 'url' => null];
+    }
+    if (mb_strlen($url) > 512) {
+        $url = mb_substr($url, 0, 512);
+    }
+    return ['ok' => true, 'url' => $url];
+}
+
+function leads_set_telemost_url(int $id, string $url): bool
+{
+    if ($id <= 0) {
+        return false;
+    }
+    $normalized = leads_normalize_telemost_url($url);
+    if (!$normalized['ok']) {
+        return false;
+    }
+    if (!leads_get($id)) {
+        return false;
+    }
+    $stmt = db()->prepare('UPDATE leads SET telemost_url = :u WHERE id = :id');
+    $stmt->execute([':u' => $normalized['url'], ':id' => $id]);
+    return true;
+}
+
 function leads_get_by_pay_token(string $token): ?array
 {
     $token = trim($token);

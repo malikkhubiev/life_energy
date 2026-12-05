@@ -27,6 +27,16 @@ if ($authed && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $flashErr = 'Не удалось сохранить комментарий';
     }
 
+    if ($action === 'save_telemost' && $id > 0) {
+        $url = (string)($_POST['telemost_url'] ?? '');
+        if (leads_set_telemost_url($id, $url)) {
+            $_SESSION['leads_flash'] = trim($url) === '' ? 'Ссылка Телемоста удалена' : 'Ссылка Телемоста сохранена';
+            header('Location: leads.php#lead-' . $id);
+            exit;
+        }
+        $flashErr = 'Некорректная ссылка Телемоста';
+    }
+
     if ($action === 'convert' && $id > 0) {
         $lead = leads_get($id);
         if (!$lead) {
@@ -75,6 +85,7 @@ admin_render_shell_start($page, '', $flash, $flashErr, $exportBounds);
         <th>Дата</th>
         <th>Клиент</th>
         <th>Телефон</th>
+        <th>Телемост</th>
         <th>Метки</th>
         <th>Комментарий</th>
         <th></th>
@@ -96,6 +107,7 @@ admin_render_shell_start($page, '', $flash, $flashErr, $exportBounds);
             $row['utm_term'] ?? '',
         ]);
         $comment = (string)($row['admin_comment'] ?? '');
+        $telemost = trim((string)($row['telemost_url'] ?? ''));
     ?>
       <tr class="<?= $converted ? 'converted' : '' ?>" id="lead-<?= (int)$row['id'] ?>">
         <td data-label="Дата">
@@ -114,6 +126,24 @@ admin_render_shell_start($page, '', $flash, $flashErr, $exportBounds);
             <?= h((string)$row['phone']) ?>
           <?php endif; ?>
         </td>
+        <td data-label="Телемост">
+          <div class="telemost-box<?= $telemost === '' ? ' is-editing' : '' ?>">
+            <?php if ($telemost !== ''): ?>
+              <div class="telemost-view">
+                <a class="act btn-sq btn-join" href="<?= h($telemost) ?>" target="_blank" rel="noopener noreferrer" title="Открыть Телемост"><span>📹</span></a>
+                <button type="button" class="act btn-sq btn-edit telemost-edit" title="Изменить ссылку"><span>✎</span></button>
+              </div>
+            <?php endif; ?>
+            <form method="post" class="telemost-form<?= $telemost !== '' ? ' is-edit-only' : '' ?>">
+              <input type="hidden" name="action" value="save_telemost">
+              <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
+              <input type="url" name="telemost_url" value="<?= h($telemost) ?>"
+                placeholder="https://telemost.yandex.ru/j/…" maxlength="512"
+                <?= $telemost === '' ? 'required' : '' ?>>
+              <button type="submit" class="act btn-sq btn-save" title="Сохранить ссылку"><span>😊</span></button>
+            </form>
+          </div>
+        </td>
         <td data-label="Метки">
           <div class="meta">
             <?php if ($utmBits): ?>utm: <?= h(implode(' / ', $utmBits)) ?><br><?php endif; ?>
@@ -127,7 +157,7 @@ admin_render_shell_start($page, '', $flash, $flashErr, $exportBounds);
             <input type="hidden" name="action" value="save_comment">
             <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
             <textarea name="admin_comment" placeholder="Почему не идём дальше…" maxlength="4000"><?= h($comment) ?></textarea>
-            <button type="submit" class="btn-save" title="Сохранить комментарий">😊</button>
+            <button type="submit" class="act btn-sq btn-save" title="Сохранить комментарий"><span>😊</span></button>
           </form>
         </td>
         <td data-label="Действия">
@@ -135,19 +165,21 @@ admin_render_shell_start($page, '', $flash, $flashErr, $exportBounds);
             <?php if ($paid): ?>
               <span class="paid-mark" title="Оплачено">💵</span>
             <?php elseif ($hasLink): ?>
-              <button type="button" class="act btn-copy" data-copy="<?= h((string)$pay['confirmation_url']) ?>" title="Скопировать ссылку ЮKassa">📋</button>
+              <button type="button" class="act btn-sq btn-copy" data-copy="<?= h((string)$pay['confirmation_url']) ?>" title="Скопировать ссылку ЮKassa"><span>📋</span></button>
             <?php else: ?>
-              <button type="button" class="act btn-gen" title="Сгенерировать ссылку ЮKassa">⚡</button>
+              <button type="button" class="act btn-sq btn-gen" title="Сгенерировать ссылку ЮKassa"><span>⚡</span></button>
             <?php endif; ?>
-            <form method="post" onsubmit="return confirm('Отправить booked_meeting в Метрику?');">
-              <input type="hidden" name="action" value="convert">
-              <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
-              <button class="act btn-ok" type="submit" <?= $converted ? 'disabled' : '' ?> title="Конверсия">✓</button>
-            </form>
+            <?php if (!$converted): ?>
+              <form method="post" onsubmit="return confirm('Отправить booked_meeting в Метрику?');">
+                <input type="hidden" name="action" value="convert">
+                <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
+                <button class="act btn-sq btn-ok" type="submit" title="Конверсия"><span>✓</span></button>
+              </form>
+            <?php endif; ?>
             <form method="post" onsubmit="return confirm('Удалить заявку?');">
               <input type="hidden" name="action" value="delete">
               <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
-              <button class="act btn-del" type="submit" title="Удалить">✗</button>
+              <button class="act btn-sq btn-del" type="submit" title="Удалить"><span>✗</span></button>
             </form>
           </div>
         </td>

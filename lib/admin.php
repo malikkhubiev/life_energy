@@ -295,12 +295,26 @@ function admin_render_styles(): void
   th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #efe9e0; vertical-align: top; font-size: 14px; }
   th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #6a635a; background: #faf8f4; }
   tr.converted, tr.succeeded { opacity: .7; }
-  .actions { display: flex; gap: 8px; white-space: nowrap; flex-wrap: wrap; }
+  .actions { display: flex; gap: 8px; white-space: nowrap; flex-wrap: wrap; align-items: flex-start; }
   .actions form { display: inline; margin: 0; }
+  .act.btn-sq {
+    position: relative;
+    width: 42px; height: 42px; padding: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    line-height: 1; font-size: 18px; text-decoration: none;
+  }
+  .act.btn-sq > span {
+    position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    line-height: 1;
+  }
   .btn-ok { background: #1f6b3a; }
   .btn-del { background: #8a2f2f; }
   .btn-gen { background: #6b4a1f; }
   .btn-copy { background: #2c4a6e; }
+  .btn-join { background: #2c4a6e; }
+  .btn-edit { background: #6b4a1f; }
+  .btn-save { background: #4a5a3a; }
   .btn-wipe { background: transparent; color: #8a2f2f; border: 1px solid #e0b4ae; padding: 8px 12px; font: inherit; cursor: pointer; }
   .btn-export { background: transparent; color: #161411; border: 1px solid #cfc6b8; padding: 8px 12px; font: inherit; cursor: pointer; }
   .btn-ok:disabled, .btn-del:disabled { opacity: .4; cursor: default; }
@@ -326,17 +340,22 @@ function admin_render_styles(): void
   .export-fields { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
   .export-fields label { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 140px; font-size: 12px; color: #6a635a; text-transform: uppercase; letter-spacing: .06em; }
   .export-fields input[type=date] { padding: 10px 12px; border: 1px solid #cfc6b8; font: inherit; color: #161411; }
-  .comment-form { margin-top: 0; display: flex; flex-direction: row; align-items: flex-start; gap: 6px; max-width: 360px; }
+  .comment-form, .telemost-form {
+    margin-top: 0; display: flex; flex-direction: row; align-items: flex-start; gap: 6px; max-width: 360px;
+  }
   .comment-form textarea {
     flex: 1; min-width: 0; min-height: 56px; resize: vertical; padding: 8px 10px;
     border: 1px solid #cfc6b8; font: inherit; font-size: 13px;
   }
-  .btn-save {
-    flex-shrink: 0; background: transparent; color: #161411; border: 0;
-    padding: 4px 6px; font: inherit; font-size: 18px; line-height: 1; cursor: pointer;
+  .telemost-form input[type=url] {
+    flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid #cfc6b8;
+    font: inherit; font-size: 13px; height: 42px;
   }
-  .btn-save:hover { opacity: .7; }
-  .paid-mark { font-size: 18px; line-height: 1; }
+  .telemost-box { display: flex; flex-direction: column; gap: 6px; min-width: 180px; max-width: 320px; }
+  .telemost-view { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .telemost-box.is-editing .telemost-view { display: none; }
+  .telemost-box:not(.is-editing) .telemost-form.is-edit-only { display: none; }
+  .paid-mark { font-size: 18px; line-height: 1; display: inline-flex; width: 42px; height: 42px; align-items: center; justify-content: center; }
   @media (max-width: 800px) {
     table, thead, tbody, th, td, tr { display: block; }
     thead { display: none; }
@@ -518,15 +537,26 @@ async function copyText(url) {
   }
 }
 
-document.querySelectorAll(".btn-copy").forEach(btn => {
+function setBtnIcon(btn, icon) {
+  let span = btn.querySelector("span");
+  if (!span) {
+    span = document.createElement("span");
+    btn.textContent = "";
+    btn.appendChild(span);
+  }
+  span.textContent = icon;
+}
+
+function bindCopyBtn(btn) {
   btn.addEventListener("click", async () => {
     const url = btn.getAttribute("data-copy") || "";
     await copyText(url);
-    const prev = btn.textContent;
-    btn.textContent = "✓";
-    setTimeout(() => { btn.textContent = prev; }, 1000);
+    setBtnIcon(btn, "✓");
+    setTimeout(() => setBtnIcon(btn, "📋"), 1000);
   });
-});
+}
+
+document.querySelectorAll(".btn-copy").forEach(bindCopyBtn);
 
 document.querySelectorAll(".btn-gen").forEach(btn => {
   btn.addEventListener("click", async () => {
@@ -534,7 +564,7 @@ document.querySelectorAll(".btn-gen").forEach(btn => {
     const leadId = Number(wrap && wrap.getAttribute("data-lead-id"));
     if (!leadId) return;
     btn.disabled = true;
-    btn.textContent = "…";
+    setBtnIcon(btn, "…");
     try {
       const r = await fetch("/api/admin_pay_link.php", {
         method: "POST",
@@ -545,26 +575,34 @@ document.querySelectorAll(".btn-gen").forEach(btn => {
       if (!r.ok || !data.ok || !data.confirmation_url) {
         alert(data.message || "Не удалось создать ссылку");
         btn.disabled = false;
-        btn.textContent = "⚡";
+        setBtnIcon(btn, "⚡");
         return;
       }
       const copyBtn = document.createElement("button");
       copyBtn.type = "button";
-      copyBtn.className = "act btn-copy";
+      copyBtn.className = "act btn-sq btn-copy";
       copyBtn.title = "Скопировать ссылку ЮKassa";
-      copyBtn.textContent = "📋";
+      copyBtn.innerHTML = "<span>📋</span>";
       copyBtn.setAttribute("data-copy", data.confirmation_url);
-      copyBtn.addEventListener("click", async () => {
-        await copyText(data.confirmation_url);
-        const prev = copyBtn.textContent;
-        copyBtn.textContent = "✓";
-        setTimeout(() => { copyBtn.textContent = prev; }, 1000);
-      });
+      bindCopyBtn(copyBtn);
       btn.replaceWith(copyBtn);
     } catch {
       alert("Нет связи с сервером");
       btn.disabled = false;
-      btn.textContent = "⚡";
+      setBtnIcon(btn, "⚡");
+    }
+  });
+});
+
+document.querySelectorAll(".telemost-edit").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const box = btn.closest(".telemost-box");
+    if (!box) return;
+    box.classList.add("is-editing");
+    const input = box.querySelector('input[name="telemost_url"]');
+    if (input) {
+      input.focus();
+      input.select();
     }
   });
 });

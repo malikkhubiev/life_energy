@@ -103,6 +103,12 @@ function ensure_leads_table(PDO $pdo): void
         );
     }
 
+    if (!db_has_column($pdo, 'leads', 'telemost_url')) {
+        $pdo->exec(
+            'ALTER TABLE leads ADD COLUMN telemost_url VARCHAR(512) NULL DEFAULT NULL AFTER admin_comment'
+        );
+    }
+
     // Старым заявкам без токена — выдать уникальный.
     $missing = $pdo->query(
         "SELECT id FROM leads WHERE pay_token IS NULL OR pay_token = ''"
