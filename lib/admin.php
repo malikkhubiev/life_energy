@@ -1,0 +1,565 @@
+<?php
+
+require_once __DIR__ . '/storage.php';
+require_once __DIR__ . '/payments.php';
+require_once __DIR__ . '/metrika.php';
+require_once __DIR__ . '/yookassa.php';
+require_once __DIR__ . '/visitors.php';
+
+function admin_boot(string $selfPage): array
+{
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        session_start();
+    }
+
+    $cfg = app_config();
+    $password = (string)$cfg['admin_password'];
+    $flash = '';
+    $flashErr = '';
+
+    if (isset($_GET['logout'])) {
+        $_SESSION = [];
+        session_destroy();
+        header('Location: ' . $selfPage);
+        exit;
+    }
+
+    if (isset($_POST['login_password'])) {
+        if (hash_equals($password, (string)$_POST['login_password'])) {
+            $_SESSION['leads_auth'] = true;
+            header('Location: ' . $selfPage);
+            exit;
+        }
+        $flashErr = 'Неверный пароль';
+    }
+
+    $authed = !empty($_SESSION['leads_auth']);
+
+    if ($authed && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        $action = (string)($_POST['action'] ?? '');
+        if ($action === 'wipe_db') {
+            $confirm = trim((string)($_POST['confirm_text'] ?? ''));
+            if ($confirm !== 'ОЧИСТИТЬ') {
+                $flashErr = 'Для очистки введите ОЧИСТИТЬ в модалке';
+            } else {
+                try {
+                    db_wipe_all();
+                    $_SESSION['leads_flash'] = 'База очищена: leads, payments, visitors';
+                    header('Location: ' . $selfPage);
+                    exit;
+                } catch (Throwable $e) {
+                    $flashErr = 'Не удалось очистить БД';
+                }
+            }
+        }
+    }
+
+    if ($authed && isset($_GET['export']) && (string)$_GET['export'] === 'csv') {
+        admin_export_csv();
+    }
+
+    if ($authed && !empty($_SESSION['leads_flash'])) {
+        $flash = (string)$_SESSION['leads_flash'];
+        unset($_SESSION['leads_flash']);
+    }
+
+    return [
+        'authed' => $authed,
+        'flash' => $flash,
+        'flashErr' => $flashErr,
+        'self' => $selfPage,
+    ];
+}
+
+function admin_export_csv(): void
+{
+    $bounds = visitors_export_date_bounds();
+    $from = (string)($_GET['from'] ?? $bounds['min']);
+    $to = (string)($_GET['to'] ?? $bounds['max']);
+    if ($from < $bounds['min']) {
+        $from = $bounds['min'];
+    }
+    if ($to > $bounds['max']) {
+        $to = $bounds['max'];
+    }
+    if ($from > $to) {
+        $tmp = $from;
+        $from = $to;
+        $to = $tmp;
+    }
+
+    $rows = visitors_export_rows($from, $to);
+    $filename = 'funnel_' . $from . '_' . $to . '.csv';
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="' . $filename . '"');
+    header('Cache-Control: no-store');
+
+    $out = fopen('php://output', 'w');
+    fwrite($out, "\xEF\xBB\xBF");
+    fputcsv($out, [
+        'visitor_key',
+        'first_seen',
+        'last_seen',
+        'dwell_sec',
+        'first_landing',
+        'last_landing',
+        'hit_programma',
+        'hit_komu',
+        'hit_faq',
+        'hit_offer',
+        'hit_privacy',
+        'hit_consent',
+        'scroll_principle_at',
+        'scroll_problem_at',
+        'scroll_invite_at',
+        'scroll_stages_at',
+        'scroll_format_at',
+        'scroll_book_at',
+        'hit_vstrecha',
+        'touched_form',
+        'lead_id',
+        'lead_at',
+        'name',
+        'email',
+        'phone',
+        'status',
+        'paid',
+        'paid_at',
+        'amount',
+        'admin_comment',
+        'utm_source',
+        'utm_medium',
+        'utm_campaign',
+        'utm_content',
+        'utm_term',
+    ], ';');
+    foreach ($rows as $r) {
+        $paid = (($r['pay_status'] ?? '') === 'succeeded') ? 1 : 0;
+        fputcsv($out, [
+            $r['visitor_key'] ?? '',
+            $r['first_seen'] ?? '',
+            $r['last_seen'] ?? '',
+            (int)($r['max_dwell_sec'] ?? 0),
+            $r['first_landing'] ?? '',
+            $r['last_landing'] ?? '',
+            (int)($r['hit_programma'] ?? 0),
+            (int)($r['hit_komu'] ?? 0),
+            (int)($r['hit_faq'] ?? 0),
+            (int)($r['hit_offer'] ?? 0),
+            (int)($r['hit_privacy'] ?? 0),
+            (int)($r['hit_consent'] ?? 0),
+            $r['scroll_principle_at'] ?? '',
+            $r['scroll_problem_at'] ?? '',
+            $r['scroll_invite_at'] ?? '',
+            $r['scroll_stages_at'] ?? '',
+            $r['scroll_format_at'] ?? '',
+            $r['scroll_book_at'] ?? '',
+            (int)($r['hit_vstrecha'] ?? 0),
+            (int)($r['touched_form'] ?? 0),
+            $r['lead_id'] ?? '',
+            $r['lead_at'] ?? '',
+            $r['lead_name'] ?? '',
+            $r['lead_email'] ?? '',
+            $r['lead_phone'] ?? '',
+            $r['lead_status'] ?? '',
+            $paid,
+            $r['paid_at'] ?? '',
+            $paid ? (int)($r['amount_rubles'] ?? 0) : '',
+            $r['admin_comment'] ?? '',
+            $r['utm_source'] ?? '',
+            $r['utm_medium'] ?? '',
+            $r['utm_campaign'] ?? '',
+            $r['utm_content'] ?? '',
+            $r['utm_term'] ?? '',
+        ], ';');
+    }
+    fclose($out);
+    exit;
+}
+
+if (!function_exists('h')) {
+    function h(?string $s): string
+    {
+        return htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    }
+}
+
+function phone_tel(string $phone): string
+{
+    $d = preg_replace('/\D+/', '', $phone) ?: '';
+    if ($d === '') {
+        return '';
+    }
+    if ($d[0] === '8' && strlen($d) === 11) {
+        $d = '7' . substr($d, 1);
+    }
+    return '+' . $d;
+}
+
+function money($n): string
+{
+    $v = (float)$n;
+    if (abs($v - round($v)) < 0.001) {
+        return number_format((int)round($v), 0, '', ' ') . ' ₽';
+    }
+    return number_format($v, 2, ',', ' ') . ' ₽';
+}
+
+function admin_export_bounds(): array
+{
+    try {
+        return visitors_export_date_bounds();
+    } catch (Throwable $e) {
+        $today = date('Y-m-d');
+        return ['min' => $today, 'max' => $today];
+    }
+}
+
+function admin_nav_items(): array
+{
+    return [
+        'traffic.php' => 'Трафик',
+        'leads.php' => 'Заявки',
+        'sales.php' => 'Продажи',
+    ];
+}
+
+function admin_render_styles(): void
+{
+    ?>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Manrope, Segoe UI, sans-serif;
+    background: #f7f4ef;
+    color: #161411;
+    padding: 24px;
+  }
+  h1 { font-family: Georgia, "Cormorant Garamond", serif; font-weight: 500; margin: 0 0 8px; }
+  h2 { font-size: 18px; margin: 28px 0 12px; }
+  .top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 12px; flex-wrap: wrap; }
+  .nav {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;
+  }
+  .nav a {
+    text-decoration: none; color: #161411; padding: 8px 14px;
+    border: 1px solid #cfc6b8; background: #fff; font-size: 14px;
+  }
+  .nav a.is-active { background: #161411; color: #f7f1e8; border-color: #161411; }
+  .muted { color: #6a635a; font-size: 14px; }
+  .flash { padding: 12px 14px; margin-bottom: 14px; background: #e7f3e7; border: 1px solid #b7d7b7; }
+  .flash.err { background: #f8e8e6; border-color: #e0b4ae; }
+  .login {
+    max-width: 360px; margin: 12vh auto; background: #fff; padding: 28px;
+    border: 1px solid #e4ddd2;
+  }
+  .login input {
+    width: 100%; padding: 12px 14px; border: 1px solid #cfc6b8; font: inherit; margin: 12px 0 16px;
+  }
+  .login button, .act {
+    border: 0; background: #161411; color: #f7f1e8; padding: 10px 16px; font: inherit; cursor: pointer;
+  }
+  .funnel {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .funnel-row-title {
+    font-size: 12px; color: #6a635a; text-transform: uppercase; letter-spacing: .06em;
+    margin: 0 0 8px;
+  }
+  .funnel .card {
+    background: #fff;
+    border: 1px solid #e4ddd2;
+    padding: 14px 16px;
+  }
+  .funnel .n { font-size: 28px; font-weight: 600; line-height: 1.1; }
+  .funnel .l { font-size: 12px; color: #6a635a; text-transform: uppercase; letter-spacing: .06em; margin-top: 6px; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e4ddd2; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #efe9e0; vertical-align: top; font-size: 14px; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #6a635a; background: #faf8f4; }
+  tr.converted, tr.succeeded { opacity: .7; }
+  .actions { display: flex; gap: 8px; white-space: nowrap; flex-wrap: wrap; }
+  .actions form { display: inline; margin: 0; }
+  .btn-ok { background: #1f6b3a; }
+  .btn-del { background: #8a2f2f; }
+  .btn-gen { background: #6b4a1f; }
+  .btn-copy { background: #2c4a6e; }
+  .btn-wipe { background: transparent; color: #8a2f2f; border: 1px solid #e0b4ae; padding: 8px 12px; font: inherit; cursor: pointer; }
+  .btn-export { background: transparent; color: #161411; border: 1px solid #cfc6b8; padding: 8px 12px; font: inherit; cursor: pointer; }
+  .top-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .btn-ok:disabled, .btn-del:disabled { opacity: .4; cursor: default; }
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(22,20,17,.45);
+    display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50;
+  }
+  .modal-backdrop.is-open { display: flex; }
+  .modal {
+    width: 100%; max-width: 420px; background: #fff; border: 1px solid #e4ddd2; padding: 22px;
+  }
+  .modal h3 { margin: 0 0 10px; font-family: Georgia, "Cormorant Garamond", serif; font-weight: 500; font-size: 26px; }
+  .modal p { color: #6a635a; font-size: 14px; line-height: 1.55; margin: 0 0 14px; }
+  .modal input {
+    width: 100%; padding: 12px 14px; border: 1px solid #cfc6b8; font: inherit; margin-bottom: 14px;
+  }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+  .modal-actions .cancel { background: #efe9e0; color: #161411; border: 0; padding: 10px 16px; font: inherit; cursor: pointer; }
+  .modal-actions .danger { background: #8a2f2f; color: #fff; border: 0; padding: 10px 16px; font: inherit; cursor: pointer; }
+  a.tel { color: #161411; font-weight: 600; }
+  .meta { font-size: 12px; color: #6a635a; line-height: 1.45; }
+  .pill { display: inline-block; padding: 2px 8px; border: 1px solid #d9d0c3; font-size: 12px; }
+  .export-fields { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+  .export-fields label { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 140px; font-size: 12px; color: #6a635a; text-transform: uppercase; letter-spacing: .06em; }
+  .export-fields input[type=date] { padding: 10px 12px; border: 1px solid #cfc6b8; font: inherit; color: #161411; }
+  .comment-form { margin-top: 0; display: flex; flex-direction: row; align-items: flex-start; gap: 6px; max-width: 360px; }
+  .comment-form textarea {
+    flex: 1; min-width: 0; min-height: 56px; resize: vertical; padding: 8px 10px;
+    border: 1px solid #cfc6b8; font: inherit; font-size: 13px;
+  }
+  .btn-save {
+    flex-shrink: 0; background: transparent; color: #161411; border: 0;
+    padding: 4px 6px; font: inherit; font-size: 18px; line-height: 1; cursor: pointer;
+  }
+  .btn-save:hover { opacity: .7; }
+  .paid-mark { font-size: 18px; line-height: 1; }
+  @media (max-width: 800px) {
+    table, thead, tbody, th, td, tr { display: block; }
+    thead { display: none; }
+    tr { border-bottom: 8px solid #f7f4ef; }
+    td { border: 0; padding: 6px 12px; }
+    td::before { content: attr(data-label); display: block; font-size: 11px; color: #6a635a; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 2px; }
+  }
+</style>
+    <?php
+}
+
+function admin_render_head(string $title): void
+{
+    ?>
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title><?= h($title) ?> — Верни себе себя</title>
+    <?php admin_render_styles(); ?>
+</head>
+<body>
+    <?php
+}
+
+function admin_render_login(string $flashErr, string $subtitle = 'Заявки и оплаты'): void
+{
+    ?>
+  <div class="login">
+    <h1>Воронка</h1>
+    <p class="muted"><?= h($subtitle) ?></p>
+    <?php if ($flashErr): ?><div class="flash err"><?= h($flashErr) ?></div><?php endif; ?>
+    <form method="post">
+      <input type="password" name="login_password" placeholder="Пароль" required autofocus>
+      <button type="submit">Войти</button>
+    </form>
+  </div>
+    <?php
+}
+
+function admin_render_shell_start(string $activePage, string $subtitle, string $flash, string $flashErr, ?array $exportBounds = null): void
+{
+    if ($exportBounds === null) {
+        $exportBounds = admin_export_bounds();
+    }
+    ?>
+  <div class="top">
+    <div>
+      <h1>Воронка</h1>
+      <p class="muted"><?= h($subtitle) ?></p>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn-export" id="export-open">Скачать CSV</button>
+      <button type="button" class="btn-wipe" id="wipe-open">Очистить БД</button>
+      <a class="muted" href="?logout=1">Выйти</a>
+    </div>
+  </div>
+
+  <nav class="nav" aria-label="Разделы">
+    <?php foreach (admin_nav_items() as $href => $label): ?>
+      <a href="<?= h($href) ?>" class="<?= $href === $activePage ? 'is-active' : '' ?>"><?= h($label) ?></a>
+    <?php endforeach; ?>
+  </nav>
+
+  <div class="modal-backdrop" id="export-modal" role="dialog" aria-modal="true" aria-labelledby="export-title">
+    <div class="modal">
+      <h3 id="export-title">Скачать CSV</h3>
+      <p>Одна строка на человека: скроллы, страницы, заявка, оплата, комментарий. Диапазон — по дате первого визита.</p>
+      <form method="get" action="<?= h($activePage) ?>" id="export-form">
+        <input type="hidden" name="export" value="csv">
+        <div class="export-fields">
+          <label>С
+            <input type="date" name="from" required
+              min="<?= h($exportBounds['min']) ?>"
+              max="<?= h($exportBounds['max']) ?>"
+              value="<?= h($exportBounds['min']) ?>">
+          </label>
+          <label>По
+            <input type="date" name="to" required
+              min="<?= h($exportBounds['min']) ?>"
+              max="<?= h($exportBounds['max']) ?>"
+              value="<?= h($exportBounds['max']) ?>">
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="cancel" id="export-cancel">Отмена</button>
+          <button type="submit" class="act">Скачать</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="wipe-modal" role="dialog" aria-modal="true" aria-labelledby="wipe-title">
+    <div class="modal">
+      <h3 id="wipe-title">Очистить базу?</h3>
+      <p>Будут удалены <strong>все</strong> заявки, оплаты и визиты (<code>leads</code>, <code>payments</code>, <code>visitors</code>). Это необратимо.</p>
+      <p>Для подтверждения введите <strong>ОЧИСТИТЬ</strong>:</p>
+      <form method="post" id="wipe-form">
+        <input type="hidden" name="action" value="wipe_db">
+        <input type="text" name="confirm_text" id="wipe-confirm" autocomplete="off" placeholder="ОЧИСТИТЬ">
+        <div class="modal-actions">
+          <button type="button" class="cancel" id="wipe-cancel">Отмена</button>
+          <button type="submit" class="danger" id="wipe-submit" disabled>Очистить всё</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <?php if ($flash): ?><div class="flash"><?= h($flash) ?></div><?php endif; ?>
+  <?php if ($flashErr): ?><div class="flash err"><?= h($flashErr) ?></div><?php endif; ?>
+    <?php
+}
+
+function admin_render_footer(bool $withLeadsJs = false): void
+{
+    ?>
+<script>
+(function exportModal(){
+  const openBtn = document.getElementById("export-open");
+  const modal = document.getElementById("export-modal");
+  const cancel = document.getElementById("export-cancel");
+  if (!openBtn || !modal) return;
+  function open(){ modal.classList.add("is-open"); }
+  function close(){ modal.classList.remove("is-open"); }
+  openBtn.addEventListener("click", open);
+  if (cancel) cancel.addEventListener("click", close);
+  modal.addEventListener("click", e => { if (e.target === modal) close(); });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && modal.classList.contains("is-open")) close();
+  });
+})();
+
+(function wipeModal(){
+  const openBtn = document.getElementById("wipe-open");
+  const modal = document.getElementById("wipe-modal");
+  const cancel = document.getElementById("wipe-cancel");
+  const input = document.getElementById("wipe-confirm");
+  const submit = document.getElementById("wipe-submit");
+  const form = document.getElementById("wipe-form");
+  if (!openBtn || !modal || !input || !submit || !form) return;
+
+  function open(){
+    modal.classList.add("is-open");
+    input.value = "";
+    submit.disabled = true;
+    setTimeout(() => input.focus(), 50);
+  }
+  function close(){
+    modal.classList.remove("is-open");
+  }
+  function sync(){
+    submit.disabled = input.value.trim() !== "ОЧИСТИТЬ";
+  }
+
+  openBtn.addEventListener("click", open);
+  cancel.addEventListener("click", close);
+  modal.addEventListener("click", e => { if (e.target === modal) close(); });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && modal.classList.contains("is-open")) close();
+  });
+  input.addEventListener("input", sync);
+  form.addEventListener("submit", () => {
+    if (input.value.trim() !== "ОЧИСТИТЬ") {
+      return false;
+    }
+    submit.disabled = true;
+    submit.textContent = "Очищаем…";
+  });
+})();
+<?php if ($withLeadsJs): ?>
+async function copyText(url) {
+  try {
+    await navigator.clipboard.writeText(url);
+    return true;
+  } catch {
+    window.prompt("Скопируйте ссылку:", url);
+    return false;
+  }
+}
+
+document.querySelectorAll(".btn-copy").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    const url = btn.getAttribute("data-copy") || "";
+    await copyText(url);
+    const prev = btn.textContent;
+    btn.textContent = "✓";
+    setTimeout(() => { btn.textContent = prev; }, 1000);
+  });
+});
+
+document.querySelectorAll(".btn-gen").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    const wrap = btn.closest("[data-lead-id]");
+    const leadId = Number(wrap && wrap.getAttribute("data-lead-id"));
+    if (!leadId) return;
+    btn.disabled = true;
+    btn.textContent = "…";
+    try {
+      const r = await fetch("/api/admin_pay_link.php", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ lead_id: leadId })
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok || !data.ok || !data.confirmation_url) {
+        alert(data.message || "Не удалось создать ссылку");
+        btn.disabled = false;
+        btn.textContent = "⚡";
+        return;
+      }
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "act btn-copy";
+      copyBtn.title = "Скопировать ссылку ЮKassa";
+      copyBtn.textContent = "📋";
+      copyBtn.setAttribute("data-copy", data.confirmation_url);
+      copyBtn.addEventListener("click", async () => {
+        await copyText(data.confirmation_url);
+        const prev = copyBtn.textContent;
+        copyBtn.textContent = "✓";
+        setTimeout(() => { copyBtn.textContent = prev; }, 1000);
+      });
+      btn.replaceWith(copyBtn);
+    } catch {
+      alert("Нет связи с сервером");
+      btn.disabled = false;
+      btn.textContent = "⚡";
+    }
+  });
+});
+<?php endif; ?>
+</script>
+</body>
+</html>
+    <?php
+}
