@@ -9,6 +9,11 @@ require_once __DIR__ . '/db.php';
  *   dwell_sec?:int,
  *   hit_vstrecha?:bool,
  *   hit_programma?:bool,
+ *   hit_komu?:bool,
+ *   hit_faq?:bool,
+ *   hit_offer?:bool,
+ *   hit_privacy?:bool,
+ *   hit_consent?:bool,
  *   touched_form?:bool,
  *   landing?:string,
  *   sections?:string[]
@@ -23,12 +28,17 @@ function visitors_track(array $data): ?array
     }
 
     $dwell = max(0, (int)($data['dwell_sec'] ?? 0));
-    $hitVstrecha = !empty($data['hit_vstrecha']) ? 1 : 0;
-    $hitProgramma = !empty($data['hit_programma']) ? 1 : 0;
     $touchedForm = !empty($data['touched_form']) ? 1 : 0;
     $landing = mb_substr(trim((string)($data['landing'] ?? '')), 0, 64);
-    if ($landing === 'programma') {
-        $hitProgramma = 1;
+
+    $pageHits = visitor_page_hit_map();
+    $hits = [];
+    foreach ($pageHits as $page => $col) {
+        $flagKey = $col; // hit_vstrecha etc — same as request keys
+        $hits[$col] = !empty($data[$flagKey]) && $data[$flagKey] !== '0' ? 1 : 0;
+    }
+    if ($landing !== '' && isset($pageHits[$landing])) {
+        $hits[$pageHits[$landing]] = 1;
     }
 
     $scrollMap = visitor_scroll_key_map();
@@ -46,13 +56,16 @@ function visitors_track(array $data): ?array
         }
     }
 
+    $hitCols = array_values($pageHits);
+    $selectCols = array_merge(
+        ['id', 'max_dwell_sec', 'touched_form', 'first_landing', 'last_landing'],
+        $hitCols,
+        visitor_scroll_columns()
+    );
+
     $pdo = db();
     $sel = $pdo->prepare(
-        'SELECT id, max_dwell_sec, hit_vstrecha, hit_programma, touched_form,
-                first_landing, last_landing,
-                scroll_principle_at, scroll_problem_at, scroll_invite_at,
-                scroll_stages_at, scroll_format_at, scroll_book_at
-         FROM visitors WHERE visitor_key = :k LIMIT 1'
+        'SELECT ' . implode(', ', $selectCols) . ' FROM visitors WHERE visitor_key = :k LIMIT 1'
     );
     $sel->execute([':k' => $key]);
     $row = $sel->fetch();
@@ -60,23 +73,25 @@ function visitors_track(array $data): ?array
     if (!$row) {
         $cols = [
             'visitor_key', 'first_seen', 'last_seen', 'max_dwell_sec',
-            'hit_vstrecha', 'hit_programma', 'touched_form',
-            'first_landing', 'last_landing',
+            'touched_form', 'first_landing', 'last_landing',
         ];
         $vals = [
             ':k', 'NOW()', 'NOW()', ':dwell',
-            ':vstrecha', ':programma', ':form',
-            ':first_landing', ':last_landing',
+            ':form', ':first_landing', ':last_landing',
         ];
         $params = [
             ':k' => $key,
             ':dwell' => $dwell,
-            ':vstrecha' => $hitVstrecha,
-            ':programma' => $hitProgramma,
             ':form' => $touchedForm,
             ':first_landing' => $landing,
             ':last_landing' => $landing,
         ];
+        foreach ($hitCols as $col) {
+            $cols[] = $col;
+            $param = ':' . $col;
+            $vals[] = $param;
+            $params[$param] = (int)($hits[$col] ?? 0);
+        }
         foreach (array_keys($reached) as $col) {
             $cols[] = $col;
             $vals[] = 'NOW()';
@@ -91,16 +106,12 @@ function visitors_track(array $data): ?array
     $set = [
         'last_seen = NOW()',
         'max_dwell_sec = :dwell',
-        'hit_vstrecha = :vstrecha',
-        'hit_programma = :programma',
         'touched_form = :form',
         'last_landing = :last_landing',
         'first_landing = :first_landing',
     ];
     $params = [
         ':dwell' => $newDwell,
-        ':vstrecha' => max((int)$row['hit_vstrecha'], $hitVstrecha),
-        ':programma' => max((int)($row['hit_programma'] ?? 0), $hitProgramma),
         ':form' => max((int)$row['touched_form'], $touchedForm),
         ':last_landing' => $landing !== '' ? $landing : (string)$row['last_landing'],
         ':first_landing' => ((string)$row['first_landing'] === '' && $landing !== '')
@@ -108,6 +119,11 @@ function visitors_track(array $data): ?array
             : (string)$row['first_landing'],
         ':id' => (int)$row['id'],
     ];
+    foreach ($hitCols as $col) {
+        $param = ':' . $col;
+        $set[] = "{$col} = {$param}";
+        $params[$param] = max((int)($row[$col] ?? 0), (int)($hits[$col] ?? 0));
+    }
     foreach (array_keys($reached) as $col) {
         if (empty($row[$col])) {
             $set[] = "{$col} = COALESCE({$col}, NOW())";
@@ -128,14 +144,6 @@ function traffic_stats(): array
     $d60 = (int)$pdo->query('SELECT COUNT(*) FROM visitors WHERE max_dwell_sec >= 60')->fetchColumn();
     $vstrecha = (int)$pdo->query('SELECT COUNT(*) FROM visitors WHERE hit_vstrecha = 1')->fetchColumn();
     $form = (int)$pdo->query('SELECT COUNT(*) FROM visitors WHERE touched_form = 1')->fetchColumn();
-    $programma = (int)$pdo->query('SELECT COUNT(*) FROM visitors WHERE hit_programma = 1')->fetchColumn();
-
-    $scrollCounts = [];
-    foreach (visitor_scroll_columns() as $col) {
-        $scrollCounts[$col] = (int)$pdo->query(
-            "SELECT COUNT(*) FROM visitors WHERE {$col} IS NOT NULL"
-        )->fetchColumn();
-    }
 
     $pct = static function (int $part, int $whole): float {
         if ($whole <= 0) {
@@ -144,7 +152,7 @@ function traffic_stats(): array
         return round($part * 1000 / $whole) / 10;
     };
 
-    return [
+    $out = [
         'unique' => $unique,
         'dwell_10' => $d10,
         'dwell_60' => $d60,
@@ -155,21 +163,31 @@ function traffic_stats(): array
         'form_pct_of_vstrecha' => $pct($form, $vstrecha),
         'dwell_10_pct' => $pct($d10, $unique),
         'dwell_60_pct' => $pct($d60, $unique),
-        'programma' => $programma,
-        'programma_pct' => $pct($programma, $unique),
-        'scroll_principle' => $scrollCounts['scroll_principle_at'],
-        'scroll_principle_pct' => $pct($scrollCounts['scroll_principle_at'], $unique),
-        'scroll_problem' => $scrollCounts['scroll_problem_at'],
-        'scroll_problem_pct' => $pct($scrollCounts['scroll_problem_at'], $unique),
-        'scroll_invite' => $scrollCounts['scroll_invite_at'],
-        'scroll_invite_pct' => $pct($scrollCounts['scroll_invite_at'], $unique),
-        'scroll_stages' => $scrollCounts['scroll_stages_at'],
-        'scroll_stages_pct' => $pct($scrollCounts['scroll_stages_at'], $unique),
-        'scroll_format' => $scrollCounts['scroll_format_at'],
-        'scroll_format_pct' => $pct($scrollCounts['scroll_format_at'], $unique),
-        'scroll_book' => $scrollCounts['scroll_book_at'],
-        'scroll_book_pct' => $pct($scrollCounts['scroll_book_at'], $unique),
     ];
+
+    foreach (visitor_extra_page_columns() as $col) {
+        $key = substr($col, 4); // programma, komu, faq, offer
+        try {
+            $n = (int)$pdo->query("SELECT COUNT(*) FROM visitors WHERE {$col} = 1")->fetchColumn();
+        } catch (Throwable $e) {
+            $n = 0;
+        }
+        $out[$key] = $n;
+        $out[$key . '_pct'] = $pct($n, $unique);
+    }
+
+    foreach (visitor_scroll_columns() as $col) {
+        $short = preg_replace('/^scroll_/', '', preg_replace('/_at$/', '', $col)) ?: $col;
+        try {
+            $n = (int)$pdo->query("SELECT COUNT(*) FROM visitors WHERE {$col} IS NOT NULL")->fetchColumn();
+        } catch (Throwable $e) {
+            $n = 0;
+        }
+        $out['scroll_' . $short] = $n;
+        $out['scroll_' . $short . '_pct'] = $pct($n, $unique);
+    }
+
+    return $out;
 }
 
 /** Самая ранняя дата среди визитов и заявок (Y-m-d), либо сегодня. */
@@ -214,6 +232,11 @@ function visitors_export_rows(string $from, string $to): array
             v.first_landing,
             v.last_landing,
             v.hit_programma,
+            v.hit_komu,
+            v.hit_faq,
+            v.hit_offer,
+            v.hit_privacy,
+            v.hit_consent,
             v.hit_vstrecha,
             v.touched_form,
             v.scroll_principle_at,

@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
@@ -166,21 +166,8 @@ a{color:#b07a3a}
 <!-- /Yandex.Metrika counter -->
 
 <script>
-(function(){
-  var LIFE_API = (window.LIFE_API || "http://127.0.0.1:8000").replace(/\/$/, "");
-  function applyPrice(display){
-    if (!display) return;
-    document.querySelectorAll(".js-price-text").forEach(function(el){
-      el.textContent = display;
-    });
-  }
-  fetch(LIFE_API + "/api/dates")
-    .then(function(r){ return r.ok ? r.json() : null; })
-    .then(function(data){
-      if (data && data.ok && data.price_display) applyPrice(data.price_display);
-    })
-    .catch(function(){});
-})();
+window.PAGE_LANDING = 'offer';
 </script>
+<script src="./js/site.js?v=20260305funnel3" defer></script>
 </body>
 </html>

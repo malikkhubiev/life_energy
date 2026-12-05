@@ -338,7 +338,9 @@ document.addEventListener("yacounter" + YM + "inited", async () => {
   let lastSentDwell = baseDwell;
   let formTouched = false;
   const hitVstrecha = PAGE_LANDING === "vstrecha";
-  const hitProgramma = PAGE_LANDING === "programma";
+  const PAGE_HIT_LANDINGS = {
+    programma:1, komu:1, faq:1, offer:1, privacy:1, consent:1, vstrecha:1
+  };
   const TRACK_SCROLL_KEYS = {
     principle: 1, problem: 1, invite: 1,
     stages: 1, format: 1, book: 1
@@ -370,10 +372,12 @@ document.addEventListener("yacounter" + YM + "inited", async () => {
       visitor_key: vid,
       dwell_sec: String(sec),
       hit_vstrecha: hitVstrecha ? "1" : "0",
-      hit_programma: hitProgramma ? "1" : "0",
       touched_form: formTouched ? "1" : "0",
       landing: PAGE_LANDING
     }, extra || {});
+    if (PAGE_HIT_LANDINGS[PAGE_LANDING]) {
+      payload["hit_" + PAGE_LANDING] = "1";
+    }
     if (pendingSections.length) {
       payload.sections = pendingSections.join(",");
       pendingSections = [];

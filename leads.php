@@ -116,6 +116,11 @@ if ($authed && isset($_GET['export']) && (string)$_GET['export'] === 'csv') {
         'first_landing',
         'last_landing',
         'hit_programma',
+        'hit_komu',
+        'hit_faq',
+        'hit_offer',
+        'hit_privacy',
+        'hit_consent',
         'scroll_principle_at',
         'scroll_problem_at',
         'scroll_invite_at',
@@ -150,6 +155,11 @@ if ($authed && isset($_GET['export']) && (string)$_GET['export'] === 'csv') {
             $r['first_landing'] ?? '',
             $r['last_landing'] ?? '',
             (int)($r['hit_programma'] ?? 0),
+            (int)($r['hit_komu'] ?? 0),
+            (int)($r['hit_faq'] ?? 0),
+            (int)($r['hit_offer'] ?? 0),
+            (int)($r['hit_privacy'] ?? 0),
+            (int)($r['hit_consent'] ?? 0),
             $r['scroll_principle_at'] ?? '',
             $r['scroll_problem_at'] ?? '',
             $r['scroll_invite_at'] ?? '',
@@ -243,7 +253,11 @@ function money(int $n): string
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
     gap: 10px;
-    margin-bottom: 8px;
+    margin-bottom: 18px;
+  }
+  .funnel-row-title {
+    font-size: 12px; color: #6a635a; text-transform: uppercase; letter-spacing: .06em;
+    margin: 0 0 8px;
   }
   .funnel .card {
     background: #fff;
@@ -263,6 +277,7 @@ function money(int $n): string
   .btn-gen { background: #6b4a1f; }
   .btn-copy { background: #2c4a6e; }
   .btn-wipe { background: transparent; color: #8a2f2f; border: 1px solid #e0b4ae; padding: 8px 12px; font: inherit; cursor: pointer; }
+  .btn-export { background: transparent; color: #161411; border: 1px solid #cfc6b8; padding: 8px 12px; font: inherit; cursor: pointer; }
   .top-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
   .btn-ok:disabled, .btn-del:disabled { opacity: .4; cursor: default; }
   .modal-backdrop {
@@ -284,12 +299,9 @@ function money(int $n): string
   a.tel { color: #161411; font-weight: 600; }
   .meta { font-size: 12px; color: #6a635a; line-height: 1.45; }
   .pill { display: inline-block; padding: 2px 8px; border: 1px solid #d9d0c3; font-size: 12px; }
-  .export {
-    display: flex; flex-wrap: wrap; gap: 12px; align-items: end;
-    background: #fff; border: 1px solid #e4ddd2; padding: 14px 16px; margin-bottom: 8px;
-  }
-  .export label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #6a635a; text-transform: uppercase; letter-spacing: .06em; }
-  .export input[type=date] { padding: 10px 12px; border: 1px solid #cfc6b8; font: inherit; color: #161411; }
+  .export-fields { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+  .export-fields label { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 140px; font-size: 12px; color: #6a635a; text-transform: uppercase; letter-spacing: .06em; }
+  .export-fields input[type=date] { padding: 10px 12px; border: 1px solid #cfc6b8; font: inherit; color: #161411; }
   .comment-form { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; max-width: 320px; }
   .comment-form textarea {
     width: 100%; min-height: 56px; resize: vertical; padding: 8px 10px;
@@ -338,6 +350,16 @@ function money(int $n): string
         'dwell_60_pct' => 0,
         'programma' => 0,
         'programma_pct' => 0,
+        'komu' => 0,
+        'komu_pct' => 0,
+        'faq' => 0,
+        'faq_pct' => 0,
+        'offer' => 0,
+        'offer_pct' => 0,
+        'privacy' => 0,
+        'privacy_pct' => 0,
+        'consent' => 0,
+        'consent_pct' => 0,
         'scroll_principle' => 0,
         'scroll_principle_pct' => 0,
         'scroll_problem' => 0,
@@ -386,8 +408,37 @@ function money(int $n): string
       <p class="muted">⚡ сгенерировать ссылку ЮKassa → 📋 скопировать → она платит → Метрика</p>
     </div>
     <div class="top-actions">
+      <button type="button" class="btn-export" id="export-open">Скачать CSV</button>
       <button type="button" class="btn-wipe" id="wipe-open">Очистить БД</button>
       <a class="muted" href="?logout=1">Выйти</a>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="export-modal" role="dialog" aria-modal="true" aria-labelledby="export-title">
+    <div class="modal">
+      <h3 id="export-title">Скачать CSV</h3>
+      <p>Одна строка на человека: скроллы, страницы, заявка, оплата, комментарий. Диапазон — по дате первого визита.</p>
+      <form method="get" action="leads.php" id="export-form">
+        <input type="hidden" name="export" value="csv">
+        <div class="export-fields">
+          <label>С
+            <input type="date" name="from" required
+              min="<?= h($exportBounds['min']) ?>"
+              max="<?= h($exportBounds['max']) ?>"
+              value="<?= h($exportBounds['min']) ?>">
+          </label>
+          <label>По
+            <input type="date" name="to" required
+              min="<?= h($exportBounds['min']) ?>"
+              max="<?= h($exportBounds['max']) ?>"
+              value="<?= h($exportBounds['max']) ?>">
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="cancel" id="export-cancel">Отмена</button>
+          <button type="submit" class="act">Скачать</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -411,6 +462,7 @@ function money(int $n): string
   <?php if ($flashErr): ?><div class="flash err"><?= h($flashErr) ?></div><?php endif; ?>
 
   <h2>Трафик (уникальные)</h2>
+  <p class="funnel-row-title">Внимание</p>
   <div class="funnel">
     <div class="card"><div class="n"><?= (int)$traffic['unique'] ?></div><div class="l">Зашли на сайт</div></div>
     <div class="card">
@@ -421,6 +473,10 @@ function money(int $n): string
       <div class="n"><?= (int)$traffic['dwell_60'] ?></div>
       <div class="l">&gt; 60 сек · <?= h((string)$traffic['dwell_60_pct']) ?>%</div>
     </div>
+  </div>
+
+  <p class="funnel-row-title">Скроллы и воронка</p>
+  <div class="funnel">
     <div class="card">
       <div class="n"><?= (int)$traffic['scroll_principle'] ?></div>
       <div class="l">Почему советы не работают · <?= h((string)$traffic['scroll_principle_pct']) ?>%</div>
@@ -453,30 +509,35 @@ function money(int $n): string
       <div class="n"><?= (int)$traffic['form'] ?></div>
       <div class="l">Кликнули форму · <?= h((string)$traffic['form_pct']) ?>%</div>
     </div>
+  </div>
+
+  <p class="funnel-row-title">Доп. страницы</p>
+  <div class="funnel">
     <div class="card">
       <div class="n"><?= (int)$traffic['programma'] ?></div>
       <div class="l">Программа · <?= h((string)$traffic['programma_pct']) ?>%</div>
     </div>
+    <div class="card">
+      <div class="n"><?= (int)$traffic['komu'] ?></div>
+      <div class="l">Кому подходит · <?= h((string)$traffic['komu_pct']) ?>%</div>
+    </div>
+    <div class="card">
+      <div class="n"><?= (int)$traffic['faq'] ?></div>
+      <div class="l">FAQ · <?= h((string)$traffic['faq_pct']) ?>%</div>
+    </div>
+    <div class="card">
+      <div class="n"><?= (int)$traffic['offer'] ?></div>
+      <div class="l">Оферта · <?= h((string)$traffic['offer_pct']) ?>%</div>
+    </div>
+    <div class="card">
+      <div class="n"><?= (int)$traffic['privacy'] ?></div>
+      <div class="l">Политика ПДн · <?= h((string)$traffic['privacy_pct']) ?>%</div>
+    </div>
+    <div class="card">
+      <div class="n"><?= (int)$traffic['consent'] ?></div>
+      <div class="l">Согласие на обработку · <?= h((string)$traffic['consent_pct']) ?>%</div>
+    </div>
   </div>
-
-  <h2>Выгрузка</h2>
-  <form class="export" method="get" action="leads.php">
-    <input type="hidden" name="export" value="csv">
-    <label>С
-      <input type="date" name="from" required
-        min="<?= h($exportBounds['min']) ?>"
-        max="<?= h($exportBounds['max']) ?>"
-        value="<?= h($exportBounds['min']) ?>">
-    </label>
-    <label>По
-      <input type="date" name="to" required
-        min="<?= h($exportBounds['min']) ?>"
-        max="<?= h($exportBounds['max']) ?>"
-        value="<?= h($exportBounds['max']) ?>">
-    </label>
-    <button type="submit" class="act">Скачать CSV</button>
-  </form>
-  <p class="muted">Одна строка на человека: скроллы, заявка, оплата, комментарий. Диапазон по дате первого визита.</p>
 
   <h2>Продажи</h2>
   <div class="funnel">
@@ -680,6 +741,21 @@ document.querySelectorAll(".btn-gen").forEach(btn => {
     }
   });
 });
+
+(function exportModal(){
+  const openBtn = document.getElementById("export-open");
+  const modal = document.getElementById("export-modal");
+  const cancel = document.getElementById("export-cancel");
+  if (!openBtn || !modal) return;
+  function open(){ modal.classList.add("is-open"); }
+  function close(){ modal.classList.remove("is-open"); }
+  openBtn.addEventListener("click", open);
+  if (cancel) cancel.addEventListener("click", close);
+  modal.addEventListener("click", e => { if (e.target === modal) close(); });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && modal.classList.contains("is-open")) close();
+  });
+})();
 
 (function wipeModal(){
   const openBtn = document.getElementById("wipe-open");

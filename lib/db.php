@@ -177,6 +177,32 @@ function visitor_scroll_key_map(): array
     ];
 }
 
+/** PAGE_LANDING → колонка hit_* (кроме home) */
+function visitor_page_hit_map(): array
+{
+    return [
+        'vstrecha' => 'hit_vstrecha',
+        'programma' => 'hit_programma',
+        'komu' => 'hit_komu',
+        'faq' => 'hit_faq',
+        'offer' => 'hit_offer',
+        'privacy' => 'hit_privacy',
+        'consent' => 'hit_consent',
+    ];
+}
+
+function visitor_extra_page_columns(): array
+{
+    return [
+        'hit_programma',
+        'hit_komu',
+        'hit_faq',
+        'hit_offer',
+        'hit_privacy',
+        'hit_consent',
+    ];
+}
+
 function ensure_visitors_table(PDO $pdo): void
 {
     $pdo->exec(
@@ -188,6 +214,11 @@ function ensure_visitors_table(PDO $pdo): void
             max_dwell_sec INT UNSIGNED NOT NULL DEFAULT 0,
             hit_vstrecha TINYINT(1) NOT NULL DEFAULT 0,
             hit_programma TINYINT(1) NOT NULL DEFAULT 0,
+            hit_komu TINYINT(1) NOT NULL DEFAULT 0,
+            hit_faq TINYINT(1) NOT NULL DEFAULT 0,
+            hit_offer TINYINT(1) NOT NULL DEFAULT 0,
+            hit_privacy TINYINT(1) NOT NULL DEFAULT 0,
+            hit_consent TINYINT(1) NOT NULL DEFAULT 0,
             touched_form TINYINT(1) NOT NULL DEFAULT 0,
             first_landing VARCHAR(64) NOT NULL DEFAULT '',
             last_landing VARCHAR(64) NOT NULL DEFAULT '',
@@ -207,20 +238,40 @@ function ensure_visitors_table(PDO $pdo): void
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
     );
 
-    if (!db_has_column($pdo, 'visitors', 'hit_programma')) {
-        $pdo->exec(
-            'ALTER TABLE visitors ADD COLUMN hit_programma TINYINT(1) NOT NULL DEFAULT 0 AFTER hit_vstrecha'
-        );
-        try {
-            $pdo->exec('ALTER TABLE visitors ADD KEY idx_programma (hit_programma)');
-        } catch (Throwable $e) {
-            // индекс уже есть
+    $after = 'hit_vstrecha';
+    $addedPageCols = [];
+    foreach (visitor_extra_page_columns() as $col) {
+        if (!db_has_column($pdo, 'visitors', $col)) {
+            $pdo->exec(
+                "ALTER TABLE visitors ADD COLUMN {$col} TINYINT(1) NOT NULL DEFAULT 0 AFTER {$after}"
+            );
+            $addedPageCols[] = $col;
         }
+        $after = $col;
     }
 
     foreach (visitor_scroll_columns() as $col) {
         if (!db_has_column($pdo, 'visitors', $col)) {
             $pdo->exec("ALTER TABLE visitors ADD COLUMN {$col} DATETIME NULL DEFAULT NULL");
+        }
+    }
+
+    // Один раз после ADD COLUMN — подтянуть флаги из уже сохранённых landing.
+    if ($addedPageCols) {
+        $pageByCol = array_flip(visitor_page_hit_map());
+        foreach ($addedPageCols as $col) {
+            $page = $pageByCol[$col] ?? '';
+            if ($page === '') {
+                continue;
+            }
+            try {
+                $pdo->exec(
+                    "UPDATE visitors SET {$col} = 1
+                     WHERE {$col} = 0 AND (first_landing = " . $pdo->quote($page) . "
+                        OR last_landing = " . $pdo->quote($page) . ")"
+                );
+            } catch (Throwable $e) {
+            }
         }
     }
 
