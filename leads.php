@@ -306,13 +306,17 @@ function money($n): string
   .export-fields { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
   .export-fields label { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 140px; font-size: 12px; color: #6a635a; text-transform: uppercase; letter-spacing: .06em; }
   .export-fields input[type=date] { padding: 10px 12px; border: 1px solid #cfc6b8; font: inherit; color: #161411; }
-  .comment-form { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; max-width: 320px; }
+  .comment-form { margin-top: 0; display: flex; flex-direction: row; align-items: flex-start; gap: 6px; max-width: 360px; }
   .comment-form textarea {
-    width: 100%; min-height: 56px; resize: vertical; padding: 8px 10px;
+    flex: 1; min-width: 0; min-height: 56px; resize: vertical; padding: 8px 10px;
     border: 1px solid #cfc6b8; font: inherit; font-size: 13px;
   }
-  .comment-form button { align-self: flex-start; }
-  .btn-save { background: #4a5a3a; }
+  .btn-save {
+    flex-shrink: 0; background: transparent; color: #161411; border: 0;
+    padding: 4px 6px; font: inherit; font-size: 18px; line-height: 1; cursor: pointer;
+  }
+  .btn-save:hover { opacity: .7; }
+  .paid-mark { font-size: 18px; line-height: 1; }
   @media (max-width: 800px) {
     table, thead, tbody, th, td, tr { display: block; }
     thead { display: none; }
@@ -618,7 +622,6 @@ function money($n): string
   <?php endif; ?>
 
   <h2>Заявки (<?= count($rows) ?>)</h2>
-  <p class="muted">⚡ сгенерировать ссылку ЮKassa · 📋 скопировать · ✓ Метрика · ✗ удалить</p>
   <?php if (!$rows): ?>
     <p class="muted">Пока нет заявок. Если только что отправили форму — обновите страницу (после «Очистить БД» старые заявки удалены).</p>
   <?php else: ?>
@@ -671,8 +674,8 @@ function money($n): string
           <div class="meta">
             <?php if ($utmBits): ?>utm: <?= h(implode(' / ', $utmBits)) ?><br><?php endif; ?>
             <?php if (!empty($row['yclid'])): ?>yclid: <?= h((string)$row['yclid']) ?><br><?php endif; ?>
-            <?php if (!empty($row['client_id'])): ?>cid: <?= h((string)$row['client_id']) ?><br><?php endif; ?>
-            <?php if (!empty($row['visitor_key'])): ?>vid: <?= h((string)$row['visitor_key']) ?><?php endif; ?>
+            <?php if (!empty($row['client_id'])): ?>(Метрика) cid: <?= h((string)$row['client_id']) ?><br><?php endif; ?>
+            <?php if (!empty($row['visitor_key'])): ?>(Внутренний) vid: <?= h((string)$row['visitor_key']) ?><?php endif; ?>
           </div>
         </td>
         <td data-label="Комментарий">
@@ -680,13 +683,13 @@ function money($n): string
             <input type="hidden" name="action" value="save_comment">
             <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
             <textarea name="admin_comment" placeholder="Почему не идём дальше…" maxlength="4000"><?= h($comment) ?></textarea>
-            <button type="submit" class="act btn-save">Сохранить</button>
+            <button type="submit" class="btn-save" title="Сохранить комментарий">😊</button>
           </form>
         </td>
         <td data-label="Действия">
           <div class="actions" data-lead-id="<?= (int)$row['id'] ?>">
             <?php if ($paid): ?>
-              <span class="pill">оплачено</span>
+              <span class="paid-mark" title="Оплачено">💵</span>
             <?php elseif ($hasLink): ?>
               <button type="button" class="act btn-copy" data-copy="<?= h((string)$pay['confirmation_url']) ?>" title="Скопировать ссылку ЮKassa">📋</button>
             <?php else: ?>
