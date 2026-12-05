@@ -31,5 +31,9 @@ return [
         'tax_system_code' => 2,
         'receipt_description' => 'Лицензия на цифровые материалы',
         'payment_subject' => 'intellectual_activity',
+        // «Чеки от ЮKassa»: +1% (не СБП) / +1.5% (СБП), минимум 0.65 ₽
+        'receipt_fee_pct' => 1.0,
+        'receipt_fee_pct_sbp' => 1.5,
+        'receipt_fee_min' => 0.65,
     ],
 ];

@@ -67,6 +67,24 @@ if ($authed && $_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    if ($action === 'sync_fees') {
+        try {
+            $sync = payments_sync_fees_from_yookassa(50);
+            $msg = 'Комиссии ЮKassa: обновлено ' . (int)$sync['updated'];
+            if (!empty($sync['skipped'])) {
+                $msg .= ', пропущено ' . (int)$sync['skipped'];
+            }
+            if (!empty($sync['errors'])) {
+                $msg .= '. ' . implode('; ', array_slice($sync['errors'], 0, 3));
+            }
+            $_SESSION['leads_flash'] = $msg;
+            header('Location: leads.php');
+            exit;
+        } catch (Throwable $e) {
+            $flashErr = 'Не удалось синхронизировать комиссии с ЮKassa';
+        }
+    }
+
     if ($action === 'wipe_db') {
         $confirm = trim((string)($_POST['confirm_text'] ?? ''));
         if ($confirm !== 'ОЧИСТИТЬ') {
@@ -211,9 +229,13 @@ function phone_tel(string $phone): string
     return '+' . $d;
 }
 
-function money(int $n): string
+function money($n): string
 {
-    return number_format($n, 0, '', ' ') . ' ₽';
+    $v = (float)$n;
+    if (abs($v - round($v)) < 0.001) {
+        return number_format((int)round($v), 0, '', ' ') . ' ₽';
+    }
+    return number_format($v, 2, ',', ' ') . ' ₽';
 }
 
 ?><!doctype html>
@@ -336,6 +358,11 @@ function money(int $n): string
         'pay_pending' => 0,
         'pay_succeeded' => 0,
         'revenue' => 0,
+        'income' => 0,
+        'fees' => 0,
+        'receipt_fees' => 0,
+        'profit' => 0,
+        'fees_known' => 0,
         'metrika_sent' => 0,
     ];
     $traffic = [
@@ -545,9 +572,27 @@ function money(int $n): string
     <div class="card"><div class="n"><?= (int)$stats['leads_new'] ?></div><div class="l">Новые</div></div>
     <div class="card"><div class="n"><?= (int)$stats['pay_pending'] ?></div><div class="l">Ждут оплату</div></div>
     <div class="card"><div class="n"><?= (int)$stats['pay_succeeded'] ?></div><div class="l">Оплачено</div></div>
-    <div class="card"><div class="n"><?= h(money((int)$stats['revenue'])) ?></div><div class="l">Выручка</div></div>
     <div class="card"><div class="n"><?= (int)$stats['metrika_sent'] ?></div><div class="l">В Метрику</div></div>
   </div>
+
+  <p class="funnel-row-title">Деньги (ЮKassa)</p>
+  <div class="funnel">
+    <div class="card"><div class="n"><?= h(money($stats['revenue'])) ?></div><div class="l">Выручка (оплатили)</div></div>
+    <div class="card"><div class="n"><?= h(money($stats['fees'])) ?></div><div class="l">Эквайринг + НДС</div></div>
+    <div class="card"><div class="n"><?= h(money($stats['receipt_fees'])) ?></div><div class="l">Чеки ~1% (СБП 1,5%)</div></div>
+    <div class="card"><div class="n"><?= h(money($stats['income'])) ?></div><div class="l">После эквайринга</div></div>
+    <div class="card"><div class="n"><?= h(money($stats['profit'])) ?></div><div class="l">Прибыль − чеки</div></div>
+  </div>
+  <p class="muted">
+    Эквайринг = <code>amount − income_amount</code>. Чеки — оценка по тарифу ЮKassa (1% / 1,5% СБП, мин. 0,65 ₽); в API точной цифры нет.
+    <?php if ((int)$stats['pay_succeeded'] > (int)$stats['fees_known']): ?>
+      У <?= (int)$stats['pay_succeeded'] - (int)$stats['fees_known'] ?> оплат ещё нет income —
+    <?php endif; ?>
+    <form method="post" style="display:inline">
+      <input type="hidden" name="action" value="sync_fees">
+      <button type="submit" class="act" style="padding:4px 10px;font-size:13px">Подтянуть из ЮKassa</button>
+    </form>
+  </p>
 
   <h2>Оплаты</h2>
   <?php if (!$pays): ?>
@@ -559,12 +604,22 @@ function money(int $n): string
         <th>Дата</th>
         <th>Клиент</th>
         <th>Сумма</th>
+        <th>Эквайринг</th>
+        <th>Чек</th>
+        <th>Прибыль</th>
         <th>Статус</th>
       </tr>
     </thead>
     <tbody>
     <?php foreach ($pays as $p):
         $succeeded = ($p['status'] ?? '') === 'succeeded';
+        $hasIncome = isset($p['income_rubles']) && $p['income_rubles'] !== null && $p['income_rubles'] !== '';
+        $hasFee = isset($p['fee_rubles']) && $p['fee_rubles'] !== null && $p['fee_rubles'] !== '';
+        $hasReceipt = isset($p['receipt_fee_rubles']) && $p['receipt_fee_rubles'] !== null && $p['receipt_fee_rubles'] !== '';
+        $rowProfit = null;
+        if ($hasIncome) {
+            $rowProfit = (float)$p['income_rubles'] - ($hasReceipt ? (float)$p['receipt_fee_rubles'] : 0.0);
+        }
     ?>
       <tr class="<?= $succeeded ? 'succeeded' : '' ?>">
         <td data-label="Дата">
@@ -576,6 +631,9 @@ function money(int $n): string
           <div class="meta"><?= h((string)$p['email']) ?><br><?= h((string)$p['phone']) ?></div>
         </td>
         <td data-label="Сумма"><?= h(money((int)$p['amount_rubles'])) ?></td>
+        <td data-label="Эквайринг"><?= $hasFee ? h(money($p['fee_rubles'])) : '—' ?></td>
+        <td data-label="Чек"><?= $hasReceipt ? h(money($p['receipt_fee_rubles'])) : '—' ?></td>
+        <td data-label="Прибыль"><?= $rowProfit !== null ? h(money($rowProfit)) : '—' ?></td>
         <td data-label="Статус">
           <span class="pill"><?= h((string)$p['status']) ?></span>
           <?php if (!empty($p['metrika_sent'])): ?><div class="meta">metrika ✓</div><?php endif; ?>

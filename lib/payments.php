@@ -168,10 +168,68 @@ function payments_generate_yookassa_link(array $lead): array
     ];
 }
 
+/**
+ * Комиссия ЮKassa из объекта платежа: amount − income_amount.
+ * В income_amount с 2026 уже вычтены эквайринг и НДС с комиссии.
+ * Комиссия за чеки в API не приходит — считаем по тарифу «Чеки от ЮKassa».
+ * @return array{amount:?float,income:?float,fee:?float,receipt_fee:?float,method:?string}
+ */
+function payments_extract_yookassa_money(array $ykPayment): array
+{
+    $amount = null;
+    if (isset($ykPayment['amount']['value'])) {
+        $amount = round((float)$ykPayment['amount']['value'], 2);
+    }
+    $income = null;
+    if (isset($ykPayment['income_amount']['value'])) {
+        $income = round((float)$ykPayment['income_amount']['value'], 2);
+    }
+    $fee = null;
+    if ($amount !== null && $income !== null) {
+        $fee = round(max(0, $amount - $income), 2);
+    }
+    $method = null;
+    if (!empty($ykPayment['payment_method']['type'])) {
+        $method = (string)$ykPayment['payment_method']['type'];
+    } elseif (!empty($ykPayment['payment_method']['card']['card_type'])) {
+        $method = 'bank_card';
+    }
+    $receiptFee = null;
+    if ($amount !== null && $amount > 0) {
+        $receiptFee = payments_estimate_receipt_fee($amount, $method);
+    }
+    return [
+        'amount' => $amount,
+        'income' => $income,
+        'fee' => $fee,
+        'receipt_fee' => $receiptFee,
+        'method' => $method,
+    ];
+}
+
+/** Тариф «Чеки от ЮKassa»: 1% (мин. 0.65), СБП — 1.5%. */
+function payments_estimate_receipt_fee(float $amount, ?string $methodType = null): float
+{
+    $y = app_config()['yookassa'] ?? [];
+    $isSbp = strtolower((string)$methodType) === 'sbp';
+    $pct = $isSbp
+        ? (float)($y['receipt_fee_pct_sbp'] ?? 1.5)
+        : (float)($y['receipt_fee_pct'] ?? 1.0);
+    $min = (float)($y['receipt_fee_min'] ?? 0.65);
+    if ($pct < 0) {
+        $pct = 0;
+    }
+    if ($min < 0) {
+        $min = 0;
+    }
+    return round(max($min, $amount * $pct / 100.0), 2);
+}
+
 function payments_apply_yookassa_status(array $paymentRow, array $ykPayment): array
 {
     $status = (string)($ykPayment['status'] ?? $paymentRow['status']);
     $raw = json_encode($ykPayment, JSON_UNESCAPED_UNICODE);
+    $money = payments_extract_yookassa_money($ykPayment);
     $paidAt = null;
     if ($status === 'succeeded') {
         $paidAt = date('Y-m-d H:i:s');
@@ -187,6 +245,22 @@ function payments_apply_yookassa_status(array $paymentRow, array $ykPayment): ar
         'UPDATE payments
          SET status = :status,
              raw_json = :raw_json,
+             amount_rubles = CASE
+                 WHEN :amount_set = 1 THEN :amount_rubles
+                 ELSE amount_rubles
+             END,
+             income_rubles = CASE
+                 WHEN :income_set = 1 THEN :income_rubles
+                 ELSE income_rubles
+             END,
+             fee_rubles = CASE
+                 WHEN :fee_set = 1 THEN :fee_rubles
+                 ELSE fee_rubles
+             END,
+             receipt_fee_rubles = CASE
+                 WHEN :receipt_set = 1 THEN :receipt_fee_rubles
+                 ELSE receipt_fee_rubles
+             END,
              paid_at = CASE
                  WHEN :status_paid = \'succeeded\' THEN COALESCE(paid_at, :paid_at)
                  ELSE paid_at
@@ -196,6 +270,14 @@ function payments_apply_yookassa_status(array $paymentRow, array $ykPayment): ar
     $stmt->execute([
         ':status' => mb_substr($status, 0, 32),
         ':raw_json' => $raw,
+        ':amount_set' => $money['amount'] !== null ? 1 : 0,
+        ':amount_rubles' => $money['amount'] !== null ? (int)round($money['amount']) : 0,
+        ':income_set' => $money['income'] !== null ? 1 : 0,
+        ':income_rubles' => $money['income'],
+        ':fee_set' => $money['fee'] !== null ? 1 : 0,
+        ':fee_rubles' => $money['fee'],
+        ':receipt_set' => $money['receipt_fee'] !== null ? 1 : 0,
+        ':receipt_fee_rubles' => $money['receipt_fee'],
         ':status_paid' => $status,
         ':paid_at' => $paidAt ?: date('Y-m-d H:i:s'),
         ':id' => (int)$paymentRow['id'],
@@ -246,7 +328,29 @@ function funnel_stats(): array
     $payPending = (int)db()->query("SELECT COUNT(*) FROM payments WHERE status IN ('pending','waiting_for_capture')")->fetchColumn();
     $paySucceeded = (int)db()->query("SELECT COUNT(*) FROM payments WHERE status = 'succeeded'")->fetchColumn();
     $payCanceled = (int)db()->query("SELECT COUNT(*) FROM payments WHERE status IN ('canceled','cancelled')")->fetchColumn();
-    $revenue = (int)db()->query("SELECT COALESCE(SUM(amount_rubles),0) FROM payments WHERE status = 'succeeded'")->fetchColumn();
+    $revenue = (float)db()->query(
+        "SELECT COALESCE(SUM(amount_rubles),0) FROM payments WHERE status = 'succeeded'"
+    )->fetchColumn();
+    $income = (float)db()->query(
+        "SELECT COALESCE(SUM(income_rubles),0) FROM payments
+         WHERE status = 'succeeded' AND income_rubles IS NOT NULL"
+    )->fetchColumn();
+    $fees = (float)db()->query(
+        "SELECT COALESCE(SUM(fee_rubles),0) FROM payments
+         WHERE status = 'succeeded' AND fee_rubles IS NOT NULL"
+    )->fetchColumn();
+    $receiptFees = (float)db()->query(
+        "SELECT COALESCE(SUM(receipt_fee_rubles),0) FROM payments
+         WHERE status = 'succeeded' AND receipt_fee_rubles IS NOT NULL"
+    )->fetchColumn();
+    $withIncome = (int)db()->query(
+        "SELECT COUNT(*) FROM payments
+         WHERE status = 'succeeded' AND income_rubles IS NOT NULL"
+    )->fetchColumn();
+    $profit = null;
+    if ($withIncome > 0) {
+        $profit = round($income - $receiptFees, 2);
+    }
     $metrikaFromPay = (int)db()->query('SELECT COUNT(*) FROM payments WHERE metrika_sent = 1')->fetchColumn();
 
     return [
@@ -257,6 +361,91 @@ function funnel_stats(): array
         'pay_succeeded' => $paySucceeded,
         'pay_canceled' => $payCanceled,
         'revenue' => $revenue,
+        'income' => $income,
+        'fees' => $fees,
+        'receipt_fees' => $receiptFees,
+        'profit' => $profit ?? 0.0,
+        'fees_known' => $withIncome,
         'metrika_sent' => $metrikaFromPay,
+    ];
+}
+
+/**
+ * Подтянуть income_amount / комиссию: сначала из raw_json, иначе из API.
+ * @return array{ok:bool,updated:int,skipped:int,errors:list<string>}
+ */
+function payments_sync_fees_from_yookassa(int $limit = 50): array
+{
+    require_once __DIR__ . '/yookassa.php';
+
+    $limit = max(1, min(100, $limit));
+    $stmt = db()->query(
+        "SELECT id, yookassa_id, raw_json, amount_rubles FROM payments
+         WHERE status = 'succeeded'
+           AND yookassa_id <> ''
+           AND yookassa_id NOT LIKE 'tmp_%'
+           AND (
+             income_rubles IS NULL
+             OR fee_rubles IS NULL
+             OR receipt_fee_rubles IS NULL
+           )
+         ORDER BY id DESC
+         LIMIT {$limit}"
+    );
+    $rows = $stmt->fetchAll();
+    $updated = 0;
+    $skipped = 0;
+    $errors = [];
+
+    foreach ($rows as $row) {
+        $payment = payments_get((int)$row['id']);
+        if (!$payment) {
+            $skipped++;
+            continue;
+        }
+
+        $ykPayment = null;
+        $cached = json_decode((string)($row['raw_json'] ?? ''), true);
+        if (is_array($cached) && (
+            isset($cached['income_amount']['value'])
+            || isset($cached['amount']['value'])
+            || !empty($cached['payment_method']['type'])
+        )) {
+            $ykPayment = $cached;
+        }
+
+        $needsApi = !is_array($ykPayment) || !isset($ykPayment['income_amount']['value']);
+        if ($needsApi) {
+            $ykId = (string)$row['yookassa_id'];
+            $fetched = yookassa_get_payment($ykId);
+            if (empty($fetched['ok']) || empty($fetched['data'])) {
+                // Хотя бы чек посчитать от локальной суммы.
+                if ((float)($payment['receipt_fee_rubles'] ?? 0) <= 0 && (int)$row['amount_rubles'] > 0) {
+                    $rf = payments_estimate_receipt_fee((float)$row['amount_rubles'], null);
+                    $u = db()->prepare('UPDATE payments SET receipt_fee_rubles = :r WHERE id = :id');
+                    $u->execute([':r' => $rf, ':id' => (int)$row['id']]);
+                    $updated++;
+                    continue;
+                }
+                $errors[] = $ykId . ': ' . (string)($fetched['error'] ?? 'ошибка');
+                $skipped++;
+                continue;
+            }
+            $ykPayment = $fetched['data'];
+        }
+
+        $result = payments_apply_yookassa_status($payment, $ykPayment);
+        if (!empty($result['ok'])) {
+            $updated++;
+        } else {
+            $skipped++;
+        }
+    }
+
+    return [
+        'ok' => true,
+        'updated' => $updated,
+        'skipped' => $skipped,
+        'errors' => $errors,
     ];
 }

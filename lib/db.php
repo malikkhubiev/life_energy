@@ -131,6 +131,9 @@ function ensure_payments_table(PDO $pdo): void
             yookassa_id VARCHAR(64) NOT NULL DEFAULT '',
             status VARCHAR(32) NOT NULL DEFAULT 'pending',
             amount_rubles INT UNSIGNED NOT NULL DEFAULT 0,
+            income_rubles DECIMAL(12,2) NULL DEFAULT NULL,
+            fee_rubles DECIMAL(12,2) NULL DEFAULT NULL,
+            receipt_fee_rubles DECIMAL(12,2) NULL DEFAULT NULL,
             name VARCHAR(191) NOT NULL DEFAULT '',
             email VARCHAR(191) NOT NULL DEFAULT '',
             phone VARCHAR(64) NOT NULL DEFAULT '',
@@ -150,6 +153,22 @@ function ensure_payments_table(PDO $pdo): void
             KEY idx_email (email)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
     );
+
+    if (!db_has_column($pdo, 'payments', 'income_rubles')) {
+        $pdo->exec(
+            'ALTER TABLE payments ADD COLUMN income_rubles DECIMAL(12,2) NULL DEFAULT NULL AFTER amount_rubles'
+        );
+    }
+    if (!db_has_column($pdo, 'payments', 'fee_rubles')) {
+        $pdo->exec(
+            'ALTER TABLE payments ADD COLUMN fee_rubles DECIMAL(12,2) NULL DEFAULT NULL AFTER income_rubles'
+        );
+    }
+    if (!db_has_column($pdo, 'payments', 'receipt_fee_rubles')) {
+        $pdo->exec(
+            'ALTER TABLE payments ADD COLUMN receipt_fee_rubles DECIMAL(12,2) NULL DEFAULT NULL AFTER fee_rubles'
+        );
+    }
 }
 
 function visitor_scroll_columns(): array
