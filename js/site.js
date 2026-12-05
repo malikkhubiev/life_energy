@@ -433,16 +433,22 @@ document.addEventListener("yacounter" + YM + "inited", async () => {
       targets.forEach(t => markSection(t.key));
       return;
     }
+    // Высокие секции (напр. #stages) почти никогда не дают intersectionRatio ≥ 0.35.
+    // Смотрим на «шапку» секции и засчитываем, когда она вошла в верхние ~65% экрана.
     const io = new IntersectionObserver(entries => {
       entries.forEach(e => {
-        if (!e.isIntersecting || e.intersectionRatio < 0.35) return;
-        const hit = targets.find(t => t.el === e.target);
+        if (!e.isIntersecting) return;
+        const hit = targets.find(t => t.probe === e.target || t.el === e.target);
         if (!hit) return;
         markSection(hit.key);
         io.unobserve(e.target);
       });
-    }, {threshold: [0.35]});
-    targets.forEach(t => io.observe(t.el));
+    }, { threshold: 0, rootMargin: "0px 0px -35% 0px" });
+    targets.forEach(t => {
+      const probe = t.el.querySelector(".kicker, h1, h2, .emotion") || t.el;
+      t.probe = probe;
+      io.observe(probe);
+    });
   })();
 
   document.addEventListener("visibilitychange", () => {
