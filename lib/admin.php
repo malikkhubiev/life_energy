@@ -314,7 +314,7 @@ function admin_render_styles(): void
   .btn-copy { background: #2c4a6e; }
   .btn-join { background: #2c4a6e; }
   .btn-edit { background: #6b4a1f; }
-  .btn-save { background: #4a5a3a; }
+  .btn-save { background: none; border: 1px solid black; }
   .btn-wipe { background: transparent; color: #8a2f2f; border: 1px solid #e0b4ae; padding: 8px 12px; font: inherit; cursor: pointer; }
   .btn-export { background: transparent; color: #161411; border: 1px solid #cfc6b8; padding: 8px 12px; font: inherit; cursor: pointer; }
   .btn-ok:disabled, .btn-del:disabled { opacity: .4; cursor: default; }
