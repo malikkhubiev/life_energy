@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__ . '/lib/admin.php';
+require_once __DIR__ . '/../lib/admin.php';
 
 $page = 'sales.php';
 $admin = admin_boot($page);

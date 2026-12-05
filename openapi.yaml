@@ -16,7 +16,7 @@ info:
     Полный текстовый бриф: https://malik-khubiev.ru/llms.txt
   contact:
     name: Малик Хубиев
-    url: https://t.me/teacher_life_bot?start=site
+    url: https://malik-khubiev.ru/vstrecha.html
   license:
     name: Proprietary
     url: https://malik-khubiev.ru/offer.html
@@ -61,8 +61,8 @@ paths:
       tags: [program]
       summary: Как записаться
       description: |
-        Единственный рабочий канал записи — Telegram-бот. Основной CTA —
-        бесплатная предварительная личная встреча.
+        Единственный рабочий канал записи — форма на /vstrecha.html.
+        Основной CTA — бесплатная предварительная личная встреча.
       responses:
         "200":
           description: Contact channels
@@ -183,15 +183,17 @@ components:
           format: uri
     Contact:
       type: object
-      required: [telegram_bot, start_param, url]
+      required: [booking_url, url, channel]
       properties:
-        telegram_bot:
+        booking_url:
           type: string
-        start_param:
-          type: string
+          format: uri
         url:
           type: string
           format: uri
+        channel:
+          type: string
+          description: form_on_site
         primary_cta:
           type: string
         site_url:

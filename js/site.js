@@ -1,4 +1,4 @@
-﻿const YM = 114593555;
+const YM = 114593555;
 const PAGE_LANDING = window.PAGE_LANDING || "home";
 
 function qsUtm(){

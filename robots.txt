@@ -1,4 +1,4 @@
-﻿# https://malik-khubiev.ru/robots.txt
+# https://malik-khubiev.ru/robots.txt
 User-agent: *
 Allow: /
 Allow: /llms.txt

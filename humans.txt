@@ -1,7 +1,7 @@
 /* TEAM */
 Author: Малик Хубиев
 Role: Исследователь мышления и поведения
-Contact: https://t.me/teacher_life_bot?start=site
+Contact: https://malik-khubiev.ru/vstrecha.html
 Location: Черкесск, Карачаево-Черкесская Республика, РФ
 Legal: ИП Хубиев Малик Муссаевич · ОГРНИП 326090000002694
 
@@ -9,7 +9,7 @@ Legal: ИП Хубиев Малик Муссаевич · ОГРНИП 326090000
 Standards: HTML5, Schema.org JSON-LD, Open Graph, llms.txt, OpenAPI
 Language: Russian (ru)
 Doctype: HTML5
-Last update: 2026-11-24
+Last update: 2026-12-05
 
 /* PRODUCT */
 Entry: Бесплатная предварительная личная встреча (~60 мин)
