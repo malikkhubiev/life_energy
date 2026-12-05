@@ -316,7 +316,11 @@ function admin_render_styles(): void
   .btn-edit { background: none; border: 1px solid black; }
   .btn-save { background: none; border: 1px solid black; }
   .btn-wipe { background: transparent; color: #8a2f2f; border: 1px solid #e0b4ae; padding: 8px 12px; font: inherit; cursor: pointer; }
-  .btn-export { background: transparent; color: #161411; border: 1px solid #cfc6b8; padding: 8px 12px; font: inherit; cursor: pointer; }
+  .btn-export {
+    background: transparent; color: #161411; border: 1px solid #cfc6b8;
+    padding: 8px 12px; font: inherit; cursor: pointer; text-decoration: none;
+    display: inline-block; line-height: 1.2;
+  }
   .btn-ok:disabled, .btn-del:disabled { opacity: .4; cursor: default; }
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(22,20,17,.45);
@@ -417,7 +421,7 @@ function admin_render_shell_start(string $activePage, string $subtitle, string $
     <div class="top-actions">
       <button type="button" class="btn-export" id="export-open">Скачать CSV</button>
       <button type="button" class="btn-wipe" id="wipe-open">Очистить БД</button>
-      <a class="muted" href="?logout=1">Выйти</a>
+      <a class="btn-export" href="?logout=1">Выйти</a>
     </div>
   </div>
 
