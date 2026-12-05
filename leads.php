@@ -173,7 +173,7 @@ admin_render_shell_start($page, '', $flash, $flashErr, $exportBounds);
               <form method="post" onsubmit="return confirm('Отправить booked_meeting в Метрику?');">
                 <input type="hidden" name="action" value="convert">
                 <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
-                <button class="act btn-sq btn-ok" type="submit" title="Конверсия"><span>✅</span></button>
+                <button class="act btn-sq btn-ok" type="submit" title="Конверсия"><span>🤍</span></button>
               </form>
             <?php endif; ?>
             <form method="post" onsubmit="return confirm('Удалить заявку?');">
