@@ -67,24 +67,6 @@ if ($authed && $_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    if ($action === 'sync_fees') {
-        try {
-            $sync = payments_sync_fees_from_yookassa(50);
-            $msg = 'Комиссии ЮKassa: обновлено ' . (int)$sync['updated'];
-            if (!empty($sync['skipped'])) {
-                $msg .= ', пропущено ' . (int)$sync['skipped'];
-            }
-            if (!empty($sync['errors'])) {
-                $msg .= '. ' . implode('; ', array_slice($sync['errors'], 0, 3));
-            }
-            $_SESSION['leads_flash'] = $msg;
-            header('Location: leads.php');
-            exit;
-        } catch (Throwable $e) {
-            $flashErr = 'Не удалось синхронизировать комиссии с ЮKassa';
-        }
-    }
-
     if ($action === 'wipe_db') {
         $confirm = trim((string)($_POST['confirm_text'] ?? ''));
         if ($confirm !== 'ОЧИСТИТЬ') {
@@ -583,16 +565,6 @@ function money($n): string
     <div class="card"><div class="n"><?= h(money($stats['income'])) ?></div><div class="l">После эквайринга</div></div>
     <div class="card"><div class="n"><?= h(money($stats['profit'])) ?></div><div class="l">Прибыль − чеки</div></div>
   </div>
-  <p class="muted">
-    Эквайринг = <code>amount − income_amount</code>. Чеки — оценка по тарифу ЮKassa (1% / 1,5% СБП, мин. 0,65 ₽); в API точной цифры нет.
-    <?php if ((int)$stats['pay_succeeded'] > (int)$stats['fees_known']): ?>
-      У <?= (int)$stats['pay_succeeded'] - (int)$stats['fees_known'] ?> оплат ещё нет income —
-    <?php endif; ?>
-    <form method="post" style="display:inline">
-      <input type="hidden" name="action" value="sync_fees">
-      <button type="submit" class="act" style="padding:4px 10px;font-size:13px">Подтянуть из ЮKassa</button>
-    </form>
-  </p>
 
   <h2>Оплаты</h2>
   <?php if (!$pays): ?>
