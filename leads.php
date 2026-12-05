@@ -62,13 +62,7 @@ try {
 }
 
 $exportBounds = admin_export_bounds();
-admin_render_shell_start(
-    $page,
-    '⚡ ссылка ЮKassa → 📋 скопировать → оплата → Метрика',
-    $flash,
-    $flashErr,
-    $exportBounds
-);
+admin_render_shell_start($page, '', $flash, $flashErr, $exportBounds);
 ?>
 
   <h2>Заявки (<?= count($rows) ?>)</h2>

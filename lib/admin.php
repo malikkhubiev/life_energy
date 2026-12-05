@@ -388,7 +388,7 @@ function admin_render_shell_start(string $activePage, string $subtitle, string $
   <div class="top">
     <div class="top-brand">
       <h1>Воронка</h1>
-      <p class="muted"><?= h($subtitle) ?></p>
+      <?php if ($subtitle !== ''): ?><p class="muted"><?= h($subtitle) ?></p><?php endif; ?>
     </div>
     <nav class="nav" aria-label="Разделы">
       <?php foreach (admin_nav_items() as $href => $label): ?>
