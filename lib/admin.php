@@ -309,11 +309,11 @@ function admin_render_styles(): void
     line-height: 1;
   }
   .btn-ok { background: #1f6b3a; }
-  .btn-del { background: #8a2f2f; }
+  .btn-del { background:rgb(255, 0, 0); }
   .btn-gen { background: #6b4a1f; }
   .btn-copy { background: #2c4a6e; }
-  .btn-join { background: #2c4a6e; }
-  .btn-edit { background: #6b4a1f; }
+  .btn-join { background: none; border: 1px solid black; }
+  .btn-edit { background: none; border: 1px solid black; }
   .btn-save { background: none; border: 1px solid black; }
   .btn-wipe { background: transparent; color: #8a2f2f; border: 1px solid #e0b4ae; padding: 8px 12px; font: inherit; cursor: pointer; }
   .btn-export { background: transparent; color: #161411; border: 1px solid #cfc6b8; padding: 8px 12px; font: inherit; cursor: pointer; }

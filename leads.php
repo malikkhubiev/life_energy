@@ -130,7 +130,7 @@ admin_render_shell_start($page, '', $flash, $flashErr, $exportBounds);
           <div class="telemost-box<?= $telemost === '' ? ' is-editing' : '' ?>">
             <?php if ($telemost !== ''): ?>
               <div class="telemost-view">
-                <a class="act btn-sq btn-join" href="<?= h($telemost) ?>" target="_blank" rel="noopener noreferrer" title="Открыть Телемост"><span>📹</span></a>
+                <a class="act btn-sq btn-join" href="<?= h($telemost) ?>" target="_blank" rel="noopener noreferrer" title="Открыть Телемост"><span>🚀</span></a>
                 <button type="button" class="act btn-sq btn-edit telemost-edit" title="Изменить ссылку"><span>✎</span></button>
               </div>
             <?php endif; ?>
