@@ -308,8 +308,8 @@ function admin_render_styles(): void
     transform: translate(-50%, -50%);
     line-height: 1;
   }
-  .btn-ok { background: #1f6b3a; }
-  .btn-del { background:rgb(255, 0, 0); }
+  .btn-ok { background: none; border: 1px solid black; }
+  .btn-del { background: none; border: 1px solid black; }
   .btn-gen { background: #6b4a1f; }
   .btn-copy { background: #2c4a6e; }
   .btn-join { background: none; border: 1px solid black; }
