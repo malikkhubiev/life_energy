@@ -13,12 +13,17 @@ function leads_create(array $data): int
     if ($token === '') {
         $token = leads_new_pay_token();
     }
+    $visitorKey = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($data['visitor_key'] ?? '')) ?: '';
+    if (strlen($visitorKey) > 64) {
+        $visitorKey = substr($visitorKey, 0, 64);
+    }
+
     $sql = 'INSERT INTO leads (
-        name, email, phone, yclid, client_id,
+        name, email, phone, yclid, client_id, visitor_key,
         utm_source, utm_medium, utm_campaign, utm_content, utm_term,
         landing_url, referrer, pay_token
     ) VALUES (
-        :name, :email, :phone, :yclid, :client_id,
+        :name, :email, :phone, :yclid, :client_id, :visitor_key,
         :utm_source, :utm_medium, :utm_campaign, :utm_content, :utm_term,
         :landing_url, :referrer, :pay_token
     )';
@@ -29,6 +34,7 @@ function leads_create(array $data): int
         ':phone' => mb_substr(trim((string)($data['phone'] ?? '')), 0, 64),
         ':yclid' => mb_substr(trim((string)($data['yclid'] ?? '')), 0, 128),
         ':client_id' => mb_substr(trim((string)($data['client_id'] ?? '')), 0, 64),
+        ':visitor_key' => $visitorKey,
         ':utm_source' => mb_substr(trim((string)($data['utm_source'] ?? '')), 0, 191),
         ':utm_medium' => mb_substr(trim((string)($data['utm_medium'] ?? '')), 0, 191),
         ':utm_campaign' => mb_substr(trim((string)($data['utm_campaign'] ?? '')), 0, 191),
@@ -39,6 +45,39 @@ function leads_create(array $data): int
         ':pay_token' => mb_substr($token, 0, 64),
     ]);
     return (int)db()->lastInsertId();
+}
+
+function leads_set_visitor_key(int $id, string $visitorKey): void
+{
+    $visitorKey = preg_replace('/[^a-zA-Z0-9_-]/', '', $visitorKey) ?: '';
+    if ($id <= 0 || $visitorKey === '') {
+        return;
+    }
+    if (strlen($visitorKey) > 64) {
+        $visitorKey = substr($visitorKey, 0, 64);
+    }
+    $stmt = db()->prepare(
+        "UPDATE leads SET visitor_key = :k
+         WHERE id = :id AND (visitor_key = '' OR visitor_key IS NULL)"
+    );
+    $stmt->execute([':k' => $visitorKey, ':id' => $id]);
+}
+
+function leads_set_admin_comment(int $id, string $comment): bool
+{
+    if ($id <= 0) {
+        return false;
+    }
+    $comment = trim($comment);
+    if (mb_strlen($comment) > 4000) {
+        $comment = mb_substr($comment, 0, 4000);
+    }
+    if (!leads_get($id)) {
+        return false;
+    }
+    $stmt = db()->prepare('UPDATE leads SET admin_comment = :c WHERE id = :id');
+    $stmt->execute([':c' => $comment === '' ? null : $comment, ':id' => $id]);
+    return true;
 }
 
 function leads_get_by_pay_token(string $token): ?array

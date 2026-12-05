@@ -43,13 +43,20 @@ if ($key === '') {
     exit;
 }
 
+$sections = $data['sections'] ?? ($data['scroll_sections'] ?? '');
+if (is_string($sections) && $sections === '' && !empty($data['section'])) {
+    $sections = (string)$data['section'];
+}
+
 try {
     $saved = visitors_track([
         'visitor_key' => $key,
         'dwell_sec' => (int)($data['dwell_sec'] ?? 0),
         'hit_vstrecha' => !empty($data['hit_vstrecha']) && $data['hit_vstrecha'] !== '0',
+        'hit_programma' => !empty($data['hit_programma']) && $data['hit_programma'] !== '0',
         'touched_form' => !empty($data['touched_form']) && $data['touched_form'] !== '0',
         'landing' => (string)($data['landing'] ?? ''),
+        'sections' => $sections,
     ]);
     if (!$saved) {
         http_response_code(400);

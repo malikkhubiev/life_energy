@@ -164,6 +164,8 @@ async function submitLeadForm(form){
 
   const utm = qsUtm();
   const cid = await getClientID();
+  let visitorKey = "";
+  try { visitorKey = localStorage.getItem("vs_vid") || ""; } catch {}
   if (typeof window.__vsTrackTouchForm === "function") {
     window.__vsTrackTouchForm();
   }
@@ -178,6 +180,7 @@ async function submitLeadForm(form){
         email: email.trim(),
         phone: phone.trim(),
         metrika_client_id: cid,
+        visitor_key: visitorKey,
         ...utm,
         landing_url: location.href,
         referrer: document.referrer
@@ -335,6 +338,13 @@ document.addEventListener("yacounter" + YM + "inited", async () => {
   let lastSentDwell = baseDwell;
   let formTouched = false;
   const hitVstrecha = PAGE_LANDING === "vstrecha";
+  const hitProgramma = PAGE_LANDING === "programma";
+  const TRACK_SCROLL_KEYS = {
+    principle: 1, problem: 1, invite: 1,
+    stages: 1, format: 1, book: 1
+  };
+  const reachedSections = Object.create(null);
+  let pendingSections = [];
 
   function pageLiveSec(){
     if (visibleSince == null) return 0;
@@ -360,9 +370,14 @@ document.addEventListener("yacounter" + YM + "inited", async () => {
       visitor_key: vid,
       dwell_sec: String(sec),
       hit_vstrecha: hitVstrecha ? "1" : "0",
+      hit_programma: hitProgramma ? "1" : "0",
       touched_form: formTouched ? "1" : "0",
       landing: PAGE_LANDING
     }, extra || {});
+    if (pendingSections.length) {
+      payload.sections = pendingSections.join(",");
+      pendingSections = [];
+    }
     // x-www-form-urlencoded — стабильно на reg.ru (JSON body иногда теряется).
     const body = new URLSearchParams(payload).toString();
     try {
@@ -391,6 +406,40 @@ document.addEventListener("yacounter" + YM + "inited", async () => {
     lastSentDwell = sec;
     send({dwell_sec: sec});
   }
+
+  function markSection(key){
+    if (!TRACK_SCROLL_KEYS[key] || reachedSections[key]) return;
+    reachedSections[key] = true;
+    pendingSections.push(key);
+    send({sections: pendingSections.join(",")});
+  }
+
+  (function observeSections(){
+    const list = Array.isArray(window.PAGE_SECTIONS) ? window.PAGE_SECTIONS : [];
+    const targets = [];
+    list.forEach(item => {
+      const key = item && item.key;
+      const id = item && item.id;
+      if (!key || !TRACK_SCROLL_KEYS[key] || !id) return;
+      const el = document.getElementById(id);
+      if (el) targets.push({el, key});
+    });
+    if (!targets.length) return;
+    if (!("IntersectionObserver" in window)) {
+      targets.forEach(t => markSection(t.key));
+      return;
+    }
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (!e.isIntersecting || e.intersectionRatio < 0.35) return;
+        const hit = targets.find(t => t.el === e.target);
+        if (!hit) return;
+        markSection(hit.key);
+        io.unobserve(e.target);
+      });
+    }, {threshold: [0.35]});
+    targets.forEach(t => io.observe(t.el));
+  })();
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {

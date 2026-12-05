@@ -8,11 +8,11 @@ require_once __DIR__ . '/db.php';
  *   visitor_key:string,
  *   dwell_sec?:int,
  *   hit_vstrecha?:bool,
+ *   hit_programma?:bool,
  *   touched_form?:bool,
- *   landing?:string
+ *   landing?:string,
+ *   sections?:string[]
  * } $data
- */
-/**
  * @return array{id:int,dwell:int}|null
  */
 function visitors_track(array $data): ?array
@@ -24,69 +24,118 @@ function visitors_track(array $data): ?array
 
     $dwell = max(0, (int)($data['dwell_sec'] ?? 0));
     $hitVstrecha = !empty($data['hit_vstrecha']) ? 1 : 0;
+    $hitProgramma = !empty($data['hit_programma']) ? 1 : 0;
     $touchedForm = !empty($data['touched_form']) ? 1 : 0;
     $landing = mb_substr(trim((string)($data['landing'] ?? '')), 0, 64);
+    if ($landing === 'programma') {
+        $hitProgramma = 1;
+    }
+
+    $scrollMap = visitor_scroll_key_map();
+    $reached = [];
+    $rawSections = $data['sections'] ?? [];
+    if (is_string($rawSections)) {
+        $rawSections = preg_split('/[\s,]+/', $rawSections) ?: [];
+    }
+    if (is_array($rawSections)) {
+        foreach ($rawSections as $sec) {
+            $sec = preg_replace('/[^a-z_]/', '', strtolower((string)$sec)) ?: '';
+            if ($sec !== '' && isset($scrollMap[$sec])) {
+                $reached[$scrollMap[$sec]] = true;
+            }
+        }
+    }
 
     $pdo = db();
     $sel = $pdo->prepare(
-        'SELECT id, max_dwell_sec, hit_vstrecha, touched_form, first_landing, last_landing
+        'SELECT id, max_dwell_sec, hit_vstrecha, hit_programma, touched_form,
+                first_landing, last_landing,
+                scroll_principle_at, scroll_problem_at, scroll_invite_at,
+                scroll_stages_at, scroll_format_at, scroll_book_at
          FROM visitors WHERE visitor_key = :k LIMIT 1'
     );
     $sel->execute([':k' => $key]);
     $row = $sel->fetch();
 
     if (!$row) {
-        $ins = $pdo->prepare(
-            'INSERT INTO visitors (
-                visitor_key, first_seen, last_seen, max_dwell_sec,
-                hit_vstrecha, touched_form, first_landing, last_landing
-            ) VALUES (
-                :k, NOW(), NOW(), :dwell,
-                :vstrecha, :form, :first_landing, :last_landing
-            )'
-        );
-        $ins->execute([
+        $cols = [
+            'visitor_key', 'first_seen', 'last_seen', 'max_dwell_sec',
+            'hit_vstrecha', 'hit_programma', 'touched_form',
+            'first_landing', 'last_landing',
+        ];
+        $vals = [
+            ':k', 'NOW()', 'NOW()', ':dwell',
+            ':vstrecha', ':programma', ':form',
+            ':first_landing', ':last_landing',
+        ];
+        $params = [
             ':k' => $key,
             ':dwell' => $dwell,
             ':vstrecha' => $hitVstrecha,
+            ':programma' => $hitProgramma,
             ':form' => $touchedForm,
             ':first_landing' => $landing,
             ':last_landing' => $landing,
-        ]);
+        ];
+        foreach (array_keys($reached) as $col) {
+            $cols[] = $col;
+            $vals[] = 'NOW()';
+        }
+        $sql = 'INSERT INTO visitors (' . implode(', ', $cols) . ') VALUES (' . implode(', ', $vals) . ')';
+        $ins = $pdo->prepare($sql);
+        $ins->execute($params);
         return ['id' => (int)$pdo->lastInsertId(), 'dwell' => $dwell];
     }
 
     $newDwell = max((int)$row['max_dwell_sec'], $dwell);
-    $upd = $pdo->prepare(
-        'UPDATE visitors SET
-            last_seen = NOW(),
-            max_dwell_sec = :dwell,
-            hit_vstrecha = :vstrecha,
-            touched_form = :form,
-            last_landing = :last_landing,
-            first_landing = :first_landing
-         WHERE id = :id'
-    );
-    $upd->execute([
+    $set = [
+        'last_seen = NOW()',
+        'max_dwell_sec = :dwell',
+        'hit_vstrecha = :vstrecha',
+        'hit_programma = :programma',
+        'touched_form = :form',
+        'last_landing = :last_landing',
+        'first_landing = :first_landing',
+    ];
+    $params = [
         ':dwell' => $newDwell,
         ':vstrecha' => max((int)$row['hit_vstrecha'], $hitVstrecha),
+        ':programma' => max((int)($row['hit_programma'] ?? 0), $hitProgramma),
         ':form' => max((int)$row['touched_form'], $touchedForm),
         ':last_landing' => $landing !== '' ? $landing : (string)$row['last_landing'],
         ':first_landing' => ((string)$row['first_landing'] === '' && $landing !== '')
             ? $landing
             : (string)$row['first_landing'],
         ':id' => (int)$row['id'],
-    ]);
+    ];
+    foreach (array_keys($reached) as $col) {
+        if (empty($row[$col])) {
+            $set[] = "{$col} = COALESCE({$col}, NOW())";
+        }
+    }
+    $upd = $pdo->prepare(
+        'UPDATE visitors SET ' . implode(",\n            ", $set) . ' WHERE id = :id'
+    );
+    $upd->execute($params);
     return ['id' => (int)$row['id'], 'dwell' => $newDwell];
 }
 
 function traffic_stats(): array
 {
-    $unique = (int)db()->query('SELECT COUNT(*) FROM visitors')->fetchColumn();
-    $d10 = (int)db()->query('SELECT COUNT(*) FROM visitors WHERE max_dwell_sec >= 10')->fetchColumn();
-    $d60 = (int)db()->query('SELECT COUNT(*) FROM visitors WHERE max_dwell_sec >= 60')->fetchColumn();
-    $vstrecha = (int)db()->query('SELECT COUNT(*) FROM visitors WHERE hit_vstrecha = 1')->fetchColumn();
-    $form = (int)db()->query('SELECT COUNT(*) FROM visitors WHERE touched_form = 1')->fetchColumn();
+    $pdo = db();
+    $unique = (int)$pdo->query('SELECT COUNT(*) FROM visitors')->fetchColumn();
+    $d10 = (int)$pdo->query('SELECT COUNT(*) FROM visitors WHERE max_dwell_sec >= 10')->fetchColumn();
+    $d60 = (int)$pdo->query('SELECT COUNT(*) FROM visitors WHERE max_dwell_sec >= 60')->fetchColumn();
+    $vstrecha = (int)$pdo->query('SELECT COUNT(*) FROM visitors WHERE hit_vstrecha = 1')->fetchColumn();
+    $form = (int)$pdo->query('SELECT COUNT(*) FROM visitors WHERE touched_form = 1')->fetchColumn();
+    $programma = (int)$pdo->query('SELECT COUNT(*) FROM visitors WHERE hit_programma = 1')->fetchColumn();
+
+    $scrollCounts = [];
+    foreach (visitor_scroll_columns() as $col) {
+        $scrollCounts[$col] = (int)$pdo->query(
+            "SELECT COUNT(*) FROM visitors WHERE {$col} IS NOT NULL"
+        )->fetchColumn();
+    }
 
     $pct = static function (int $part, int $whole): float {
         if ($whole <= 0) {
@@ -106,5 +155,105 @@ function traffic_stats(): array
         'form_pct_of_vstrecha' => $pct($form, $vstrecha),
         'dwell_10_pct' => $pct($d10, $unique),
         'dwell_60_pct' => $pct($d60, $unique),
+        'programma' => $programma,
+        'programma_pct' => $pct($programma, $unique),
+        'scroll_principle' => $scrollCounts['scroll_principle_at'],
+        'scroll_principle_pct' => $pct($scrollCounts['scroll_principle_at'], $unique),
+        'scroll_problem' => $scrollCounts['scroll_problem_at'],
+        'scroll_problem_pct' => $pct($scrollCounts['scroll_problem_at'], $unique),
+        'scroll_invite' => $scrollCounts['scroll_invite_at'],
+        'scroll_invite_pct' => $pct($scrollCounts['scroll_invite_at'], $unique),
+        'scroll_stages' => $scrollCounts['scroll_stages_at'],
+        'scroll_stages_pct' => $pct($scrollCounts['scroll_stages_at'], $unique),
+        'scroll_format' => $scrollCounts['scroll_format_at'],
+        'scroll_format_pct' => $pct($scrollCounts['scroll_format_at'], $unique),
+        'scroll_book' => $scrollCounts['scroll_book_at'],
+        'scroll_book_pct' => $pct($scrollCounts['scroll_book_at'], $unique),
     ];
+}
+
+/** Самая ранняя дата среди визитов и заявок (Y-m-d), либо сегодня. */
+function visitors_export_date_bounds(): array
+{
+    $today = date('Y-m-d');
+    $min = $today;
+    try {
+        $v = db()->query('SELECT MIN(DATE(first_seen)) FROM visitors')->fetchColumn();
+        if ($v) {
+            $min = min($min, (string)$v);
+        }
+    } catch (Throwable $e) {
+    }
+    try {
+        $l = db()->query('SELECT MIN(DATE(created_at)) FROM leads')->fetchColumn();
+        if ($l) {
+            $min = min($min, (string)$l);
+        }
+    } catch (Throwable $e) {
+    }
+    return ['min' => $min, 'max' => $today];
+}
+
+/**
+ * Одна строка на visitor за период first_seen ∈ [from, to].
+ * @return list<array<string,mixed>>
+ */
+function visitors_export_rows(string $from, string $to): array
+{
+    $from = preg_replace('/[^0-9-]/', '', $from) ?: '';
+    $to = preg_replace('/[^0-9-]/', '', $to) ?: '';
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $from) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $to)) {
+        return [];
+    }
+
+    $sql = "SELECT
+            v.visitor_key,
+            v.first_seen,
+            v.last_seen,
+            v.max_dwell_sec,
+            v.first_landing,
+            v.last_landing,
+            v.hit_programma,
+            v.hit_vstrecha,
+            v.touched_form,
+            v.scroll_principle_at,
+            v.scroll_problem_at,
+            v.scroll_invite_at,
+            v.scroll_stages_at,
+            v.scroll_format_at,
+            v.scroll_book_at,
+            l.id AS lead_id,
+            l.created_at AS lead_at,
+            l.name AS lead_name,
+            l.email AS lead_email,
+            l.phone AS lead_phone,
+            l.status AS lead_status,
+            l.admin_comment,
+            l.utm_source,
+            l.utm_medium,
+            l.utm_campaign,
+            l.utm_content,
+            l.utm_term,
+            p.status AS pay_status,
+            p.paid_at,
+            p.amount_rubles
+         FROM visitors v
+         LEFT JOIN leads l ON l.id = (
+            SELECT l2.id FROM leads l2
+            WHERE l2.visitor_key = v.visitor_key AND l2.visitor_key <> ''
+            ORDER BY l2.id DESC
+            LIMIT 1
+         )
+         LEFT JOIN payments p ON p.id = (
+            SELECT p2.id FROM payments p2
+            WHERE p2.lead_id = l.id
+            ORDER BY (p2.status = 'succeeded') DESC, p2.id DESC
+            LIMIT 1
+         )
+         WHERE DATE(v.first_seen) >= :from AND DATE(v.first_seen) <= :to
+         ORDER BY v.first_seen ASC";
+
+    $stmt = db()->prepare($sql);
+    $stmt->execute([':from' => $from, ':to' => $to]);
+    return $stmt->fetchAll();
 }

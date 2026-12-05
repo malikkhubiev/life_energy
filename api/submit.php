@@ -52,11 +52,15 @@ $clientId = trim((string)(
     ?? $data['ClientID']
     ?? ''
 ));
+$visitorKey = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($data['visitor_key'] ?? '')) ?: '';
 
 try {
     $existing = leads_find_duplicate($email, $phone);
     if ($existing) {
         // Дубликат email/телефона — новую строку не создаём, клиенту всё равно «ок».
+        if ($visitorKey !== '') {
+            leads_set_visitor_key((int)$existing['id'], $visitorKey);
+        }
         echo json_encode([
             'ok' => true,
             'id' => (int)$existing['id'],
@@ -71,6 +75,7 @@ try {
         'phone' => $phone,
         'yclid' => (string)($data['yclid'] ?? ''),
         'client_id' => $clientId,
+        'visitor_key' => $visitorKey,
         'utm_source' => (string)($data['utm_source'] ?? ''),
         'utm_medium' => (string)($data['utm_medium'] ?? ''),
         'utm_campaign' => (string)($data['utm_campaign'] ?? ''),

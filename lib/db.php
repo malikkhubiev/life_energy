@@ -86,6 +86,23 @@ function ensure_leads_table(PDO $pdo): void
         }
     }
 
+    if (!db_has_column($pdo, 'leads', 'visitor_key')) {
+        $pdo->exec(
+            "ALTER TABLE leads ADD COLUMN visitor_key VARCHAR(64) NOT NULL DEFAULT '' AFTER client_id"
+        );
+        try {
+            $pdo->exec('ALTER TABLE leads ADD KEY idx_visitor_key (visitor_key)');
+        } catch (Throwable $e) {
+            // индекс уже есть
+        }
+    }
+
+    if (!db_has_column($pdo, 'leads', 'admin_comment')) {
+        $pdo->exec(
+            'ALTER TABLE leads ADD COLUMN admin_comment TEXT NULL AFTER converted_at'
+        );
+    }
+
     // Старым заявкам без токена — выдать уникальный.
     $missing = $pdo->query(
         "SELECT id FROM leads WHERE pay_token IS NULL OR pay_token = ''"
@@ -135,6 +152,31 @@ function ensure_payments_table(PDO $pdo): void
     );
 }
 
+function visitor_scroll_columns(): array
+{
+    return [
+        'scroll_principle_at',
+        'scroll_problem_at',
+        'scroll_invite_at',
+        'scroll_stages_at',
+        'scroll_format_at',
+        'scroll_book_at',
+    ];
+}
+
+/** key PAGE_SECTIONS → колонка visitors */
+function visitor_scroll_key_map(): array
+{
+    return [
+        'principle' => 'scroll_principle_at',
+        'problem' => 'scroll_problem_at',
+        'invite' => 'scroll_invite_at',
+        'stages' => 'scroll_stages_at',
+        'format' => 'scroll_format_at',
+        'book' => 'scroll_book_at',
+    ];
+}
+
 function ensure_visitors_table(PDO $pdo): void
 {
     $pdo->exec(
@@ -145,14 +187,46 @@ function ensure_visitors_table(PDO $pdo): void
             last_seen DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             max_dwell_sec INT UNSIGNED NOT NULL DEFAULT 0,
             hit_vstrecha TINYINT(1) NOT NULL DEFAULT 0,
+            hit_programma TINYINT(1) NOT NULL DEFAULT 0,
             touched_form TINYINT(1) NOT NULL DEFAULT 0,
             first_landing VARCHAR(64) NOT NULL DEFAULT '',
             last_landing VARCHAR(64) NOT NULL DEFAULT '',
+            scroll_principle_at DATETIME NULL DEFAULT NULL,
+            scroll_problem_at DATETIME NULL DEFAULT NULL,
+            scroll_invite_at DATETIME NULL DEFAULT NULL,
+            scroll_stages_at DATETIME NULL DEFAULT NULL,
+            scroll_format_at DATETIME NULL DEFAULT NULL,
+            scroll_book_at DATETIME NULL DEFAULT NULL,
             PRIMARY KEY (id),
             UNIQUE KEY uq_visitor_key (visitor_key),
             KEY idx_dwell (max_dwell_sec),
             KEY idx_vstrecha (hit_vstrecha),
-            KEY idx_form (touched_form)
+            KEY idx_programma (hit_programma),
+            KEY idx_form (touched_form),
+            KEY idx_first_seen (first_seen)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
     );
+
+    if (!db_has_column($pdo, 'visitors', 'hit_programma')) {
+        $pdo->exec(
+            'ALTER TABLE visitors ADD COLUMN hit_programma TINYINT(1) NOT NULL DEFAULT 0 AFTER hit_vstrecha'
+        );
+        try {
+            $pdo->exec('ALTER TABLE visitors ADD KEY idx_programma (hit_programma)');
+        } catch (Throwable $e) {
+            // индекс уже есть
+        }
+    }
+
+    foreach (visitor_scroll_columns() as $col) {
+        if (!db_has_column($pdo, 'visitors', $col)) {
+            $pdo->exec("ALTER TABLE visitors ADD COLUMN {$col} DATETIME NULL DEFAULT NULL");
+        }
+    }
+
+    try {
+        $pdo->exec('ALTER TABLE visitors ADD KEY idx_first_seen (first_seen)');
+    } catch (Throwable $e) {
+        // индекс уже есть
+    }
 }

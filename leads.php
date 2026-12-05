@@ -40,6 +40,16 @@ if ($authed && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $flash = 'Заявка удалена';
     }
 
+    if ($action === 'save_comment' && $id > 0) {
+        $comment = (string)($_POST['admin_comment'] ?? '');
+        if (leads_set_admin_comment($id, $comment)) {
+            $_SESSION['leads_flash'] = 'Комментарий сохранён';
+            header('Location: leads.php#lead-' . $id);
+            exit;
+        }
+        $flashErr = 'Не удалось сохранить комментарий';
+    }
+
     if ($action === 'convert' && $id > 0) {
         $lead = leads_get($id);
         if (!$lead) {
@@ -72,6 +82,101 @@ if ($authed && $_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     }
+}
+
+if ($authed && isset($_GET['export']) && (string)$_GET['export'] === 'csv') {
+    $bounds = visitors_export_date_bounds();
+    $from = (string)($_GET['from'] ?? $bounds['min']);
+    $to = (string)($_GET['to'] ?? $bounds['max']);
+    if ($from < $bounds['min']) {
+        $from = $bounds['min'];
+    }
+    if ($to > $bounds['max']) {
+        $to = $bounds['max'];
+    }
+    if ($from > $to) {
+        $tmp = $from;
+        $from = $to;
+        $to = $tmp;
+    }
+
+    $rows = visitors_export_rows($from, $to);
+    $filename = 'funnel_' . $from . '_' . $to . '.csv';
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="' . $filename . '"');
+    header('Cache-Control: no-store');
+
+    $out = fopen('php://output', 'w');
+    fwrite($out, "\xEF\xBB\xBF");
+    fputcsv($out, [
+        'visitor_key',
+        'first_seen',
+        'last_seen',
+        'dwell_sec',
+        'first_landing',
+        'last_landing',
+        'hit_programma',
+        'scroll_principle_at',
+        'scroll_problem_at',
+        'scroll_invite_at',
+        'scroll_stages_at',
+        'scroll_format_at',
+        'scroll_book_at',
+        'hit_vstrecha',
+        'touched_form',
+        'lead_id',
+        'lead_at',
+        'name',
+        'email',
+        'phone',
+        'status',
+        'paid',
+        'paid_at',
+        'amount',
+        'admin_comment',
+        'utm_source',
+        'utm_medium',
+        'utm_campaign',
+        'utm_content',
+        'utm_term',
+    ], ';');
+    foreach ($rows as $r) {
+        $paid = (($r['pay_status'] ?? '') === 'succeeded') ? 1 : 0;
+        fputcsv($out, [
+            $r['visitor_key'] ?? '',
+            $r['first_seen'] ?? '',
+            $r['last_seen'] ?? '',
+            (int)($r['max_dwell_sec'] ?? 0),
+            $r['first_landing'] ?? '',
+            $r['last_landing'] ?? '',
+            (int)($r['hit_programma'] ?? 0),
+            $r['scroll_principle_at'] ?? '',
+            $r['scroll_problem_at'] ?? '',
+            $r['scroll_invite_at'] ?? '',
+            $r['scroll_stages_at'] ?? '',
+            $r['scroll_format_at'] ?? '',
+            $r['scroll_book_at'] ?? '',
+            (int)($r['hit_vstrecha'] ?? 0),
+            (int)($r['touched_form'] ?? 0),
+            $r['lead_id'] ?? '',
+            $r['lead_at'] ?? '',
+            $r['lead_name'] ?? '',
+            $r['lead_email'] ?? '',
+            $r['lead_phone'] ?? '',
+            $r['lead_status'] ?? '',
+            $paid,
+            $r['paid_at'] ?? '',
+            $paid ? (int)($r['amount_rubles'] ?? 0) : '',
+            $r['admin_comment'] ?? '',
+            $r['utm_source'] ?? '',
+            $r['utm_medium'] ?? '',
+            $r['utm_campaign'] ?? '',
+            $r['utm_content'] ?? '',
+            $r['utm_term'] ?? '',
+        ], ';');
+    }
+    fclose($out);
+    exit;
 }
 
 if ($authed && !empty($_SESSION['leads_flash'])) {
@@ -179,6 +284,19 @@ function money(int $n): string
   a.tel { color: #161411; font-weight: 600; }
   .meta { font-size: 12px; color: #6a635a; line-height: 1.45; }
   .pill { display: inline-block; padding: 2px 8px; border: 1px solid #d9d0c3; font-size: 12px; }
+  .export {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: end;
+    background: #fff; border: 1px solid #e4ddd2; padding: 14px 16px; margin-bottom: 8px;
+  }
+  .export label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #6a635a; text-transform: uppercase; letter-spacing: .06em; }
+  .export input[type=date] { padding: 10px 12px; border: 1px solid #cfc6b8; font: inherit; color: #161411; }
+  .comment-form { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; max-width: 320px; }
+  .comment-form textarea {
+    width: 100%; min-height: 56px; resize: vertical; padding: 8px 10px;
+    border: 1px solid #cfc6b8; font: inherit; font-size: 13px;
+  }
+  .comment-form button { align-self: flex-start; }
+  .btn-save { background: #4a5a3a; }
   @media (max-width: 800px) {
     table, thead, tbody, th, td, tr { display: block; }
     thead { display: none; }
@@ -218,9 +336,24 @@ function money(int $n): string
         'form_pct' => 0,
         'dwell_10_pct' => 0,
         'dwell_60_pct' => 0,
+        'programma' => 0,
+        'programma_pct' => 0,
+        'scroll_principle' => 0,
+        'scroll_principle_pct' => 0,
+        'scroll_problem' => 0,
+        'scroll_problem_pct' => 0,
+        'scroll_invite' => 0,
+        'scroll_invite_pct' => 0,
+        'scroll_stages' => 0,
+        'scroll_stages_pct' => 0,
+        'scroll_format' => 0,
+        'scroll_format_pct' => 0,
+        'scroll_book' => 0,
+        'scroll_book_pct' => 0,
     ];
     $rows = [];
     $pays = [];
+    $exportBounds = ['min' => date('Y-m-d'), 'max' => date('Y-m-d')];
     try {
         $stats = array_merge($stats, funnel_stats());
     } catch (Throwable $e) {
@@ -230,6 +363,10 @@ function money(int $n): string
         $traffic = array_merge($traffic, traffic_stats());
     } catch (Throwable $e) {
         $flashErr = trim($flashErr . ' Ошибка статистики трафика.');
+    }
+    try {
+        $exportBounds = visitors_export_date_bounds();
+    } catch (Throwable $e) {
     }
     try {
         $rows = leads_list();
@@ -285,14 +422,61 @@ function money(int $n): string
       <div class="l">&gt; 60 сек · <?= h((string)$traffic['dwell_60_pct']) ?>%</div>
     </div>
     <div class="card">
+      <div class="n"><?= (int)$traffic['scroll_principle'] ?></div>
+      <div class="l">Почему советы не работают · <?= h((string)$traffic['scroll_principle_pct']) ?>%</div>
+    </div>
+    <div class="card">
+      <div class="n"><?= (int)$traffic['scroll_problem'] ?></div>
+      <div class="l">Узнавание · <?= h((string)$traffic['scroll_problem_pct']) ?>%</div>
+    </div>
+    <div class="card">
+      <div class="n"><?= (int)$traffic['scroll_invite'] ?></div>
+      <div class="l">Приглашение · <?= h((string)$traffic['scroll_invite_pct']) ?>%</div>
+    </div>
+    <div class="card">
       <div class="n"><?= (int)$traffic['vstrecha'] ?></div>
       <div class="l">Личная встреча · <?= h((string)$traffic['vstrecha_pct']) ?>%</div>
+    </div>
+    <div class="card">
+      <div class="n"><?= (int)$traffic['scroll_stages'] ?></div>
+      <div class="l">Как проходит встреча · <?= h((string)$traffic['scroll_stages_pct']) ?>%</div>
+    </div>
+    <div class="card">
+      <div class="n"><?= (int)$traffic['scroll_format'] ?></div>
+      <div class="l">Формат · <?= h((string)$traffic['scroll_format_pct']) ?>%</div>
+    </div>
+    <div class="card">
+      <div class="n"><?= (int)$traffic['scroll_book'] ?></div>
+      <div class="l">Запись · <?= h((string)$traffic['scroll_book_pct']) ?>%</div>
     </div>
     <div class="card">
       <div class="n"><?= (int)$traffic['form'] ?></div>
       <div class="l">Кликнули форму · <?= h((string)$traffic['form_pct']) ?>%</div>
     </div>
+    <div class="card">
+      <div class="n"><?= (int)$traffic['programma'] ?></div>
+      <div class="l">Программа · <?= h((string)$traffic['programma_pct']) ?>%</div>
+    </div>
   </div>
+
+  <h2>Выгрузка</h2>
+  <form class="export" method="get" action="leads.php">
+    <input type="hidden" name="export" value="csv">
+    <label>С
+      <input type="date" name="from" required
+        min="<?= h($exportBounds['min']) ?>"
+        max="<?= h($exportBounds['max']) ?>"
+        value="<?= h($exportBounds['min']) ?>">
+    </label>
+    <label>По
+      <input type="date" name="to" required
+        min="<?= h($exportBounds['min']) ?>"
+        max="<?= h($exportBounds['max']) ?>"
+        value="<?= h($exportBounds['max']) ?>">
+    </label>
+    <button type="submit" class="act">Скачать CSV</button>
+  </form>
+  <p class="muted">Одна строка на человека: скроллы, заявка, оплата, комментарий. Диапазон по дате первого визита.</p>
 
   <h2>Продажи</h2>
   <div class="funnel">
@@ -354,6 +538,7 @@ function money(int $n): string
         <th>Клиент</th>
         <th>Телефон</th>
         <th>Метки</th>
+        <th>Комментарий</th>
         <th></th>
       </tr>
     </thead>
@@ -372,8 +557,9 @@ function money(int $n): string
             $row['utm_campaign'] ?? '',
             $row['utm_term'] ?? '',
         ]);
+        $comment = (string)($row['admin_comment'] ?? '');
     ?>
-      <tr class="<?= $converted ? 'converted' : '' ?>">
+      <tr class="<?= $converted ? 'converted' : '' ?>" id="lead-<?= (int)$row['id'] ?>">
         <td data-label="Дата">
           <?= h((string)$row['created_at']) ?>
           <?php if ($converted): ?><div class="meta">converted <?= h((string)$row['converted_at']) ?></div><?php endif; ?>
@@ -394,8 +580,17 @@ function money(int $n): string
           <div class="meta">
             <?php if ($utmBits): ?>utm: <?= h(implode(' / ', $utmBits)) ?><br><?php endif; ?>
             <?php if (!empty($row['yclid'])): ?>yclid: <?= h((string)$row['yclid']) ?><br><?php endif; ?>
-            <?php if (!empty($row['client_id'])): ?>cid: <?= h((string)$row['client_id']) ?><?php endif; ?>
+            <?php if (!empty($row['client_id'])): ?>cid: <?= h((string)$row['client_id']) ?><br><?php endif; ?>
+            <?php if (!empty($row['visitor_key'])): ?>vid: <?= h((string)$row['visitor_key']) ?><?php endif; ?>
           </div>
+        </td>
+        <td data-label="Комментарий">
+          <form method="post" class="comment-form">
+            <input type="hidden" name="action" value="save_comment">
+            <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
+            <textarea name="admin_comment" placeholder="Почему не идём дальше…" maxlength="4000"><?= h($comment) ?></textarea>
+            <button type="submit" class="act btn-save">Сохранить</button>
+          </form>
         </td>
         <td data-label="Действия">
           <div class="actions" data-lead-id="<?= (int)$row['id'] ?>">
