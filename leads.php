@@ -140,7 +140,7 @@ admin_render_shell_start($page, '', $flash, $flashErr, $exportBounds);
               <input type="url" name="telemost_url" value="<?= h($telemost) ?>"
                 placeholder="https://telemost.yandex.ru/j/…" maxlength="512"
                 <?= $telemost === '' ? 'required' : '' ?>>
-              <button type="submit" class="act btn-sq btn-save" title="Сохранить ссылку"><span>😊</span></button>
+              <button type="submit" class="act btn-sq btn-save" title="Сохранить ссылку"><span>✅</span></button>
             </form>
           </div>
         </td>
@@ -157,7 +157,7 @@ admin_render_shell_start($page, '', $flash, $flashErr, $exportBounds);
             <input type="hidden" name="action" value="save_comment">
             <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
             <textarea name="admin_comment" placeholder="Почему не идём дальше…" maxlength="4000"><?= h($comment) ?></textarea>
-            <button type="submit" class="act btn-sq btn-save" title="Сохранить комментарий"><span>😊</span></button>
+            <button type="submit" class="act btn-sq btn-save" title="Сохранить комментарий"><span>✅</span></button>
           </form>
         </td>
         <td data-label="Действия">
