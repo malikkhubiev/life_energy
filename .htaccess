@@ -13,22 +13,29 @@ RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
 RewriteRule ^index\.html$ / [R=301,L]
 
 # Прямые пути к папкам → канонические URL в корне
+# Важно: только по реальному запросу клиента (THE_REQUEST).
+# Иначе внутренний rewrite pages/... снова ловится и даёт цикл 301.
+RewriteCond %{THE_REQUEST} \s/+pages/(vstrecha|programma|komu|faq|success)\.html[\s?] [NC]
 RewriteRule ^pages/(vstrecha|programma|komu|faq|success)\.html$ /$1.html [R=301,L]
+
+RewriteCond %{THE_REQUEST} \s/+legal/(offer|privacy|consent)\.html[\s?] [NC]
 RewriteRule ^legal/(offer|privacy|consent)\.html$ /$1.html [R=301,L]
+
+RewriteCond %{THE_REQUEST} \s/+admin/(leads|sales|traffic)\.php[\s?] [NC]
 RewriteRule ^admin/(leads|sales|traffic)\.php$ /$1.php [R=301,L]
 
 # Файлы лежат в pages/, legal/, admin/ — URL остаются прежними
-RewriteRule ^vstrecha\.html$ pages/vstrecha.html [L]
-RewriteRule ^programma\.html$ pages/programma.html [L]
-RewriteRule ^komu\.html$ pages/komu.html [L]
-RewriteRule ^faq\.html$ pages/faq.html [L]
-RewriteRule ^success\.html$ pages/success.html [L]
-RewriteRule ^offer\.html$ legal/offer.html [L]
-RewriteRule ^privacy\.html$ legal/privacy.html [L]
-RewriteRule ^consent\.html$ legal/consent.html [L]
-RewriteRule ^leads\.php$ admin/leads.php [L]
-RewriteRule ^sales\.php$ admin/sales.php [L]
-RewriteRule ^traffic\.php$ admin/traffic.php [L]
+RewriteRule ^vstrecha\.html$ /pages/vstrecha.html [L]
+RewriteRule ^programma\.html$ /pages/programma.html [L]
+RewriteRule ^komu\.html$ /pages/komu.html [L]
+RewriteRule ^faq\.html$ /pages/faq.html [L]
+RewriteRule ^success\.html$ /pages/success.html [L]
+RewriteRule ^offer\.html$ /legal/offer.html [L]
+RewriteRule ^privacy\.html$ /legal/privacy.html [L]
+RewriteRule ^consent\.html$ /legal/consent.html [L]
+RewriteRule ^leads\.php$ /admin/leads.php [L]
+RewriteRule ^sales\.php$ /admin/sales.php [L]
+RewriteRule ^traffic\.php$ /admin/traffic.php [L]
 
 DirectoryIndex index.php index.html
 
