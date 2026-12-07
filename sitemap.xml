@@ -91,6 +91,20 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://malik-khubiev.ru/offer.html"/>
   </url>
   <url>
+    <loc>https://malik-khubiev.ru/privacy.html</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://malik-khubiev.ru/privacy.html"/>
+  </url>
+  <url>
+    <loc>https://malik-khubiev.ru/consent.html</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.25</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://malik-khubiev.ru/consent.html"/>
+  </url>
+  <url>
     <loc>https://malik-khubiev.ru/llms.txt</loc>
     <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>

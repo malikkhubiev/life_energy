@@ -8,6 +8,8 @@ Allow: /ai/
 Allow: /.well-known/ai-plugin.json
 Allow: /sitemap.xml
 Allow: /offer.html
+Allow: /privacy.html
+Allow: /consent.html
 Disallow: /success.html
 Disallow: /admin
 Disallow: /api/
