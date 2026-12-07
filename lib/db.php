@@ -69,6 +69,10 @@ function ensure_leads_table(PDO $pdo): void
             pay_token VARCHAR(64) NULL DEFAULT NULL,
             status ENUM('new','converted') NOT NULL DEFAULT 'new',
             converted_at DATETIME NULL DEFAULT NULL,
+            consent_pd TINYINT(1) NOT NULL DEFAULT 0,
+            consent_pd_at DATETIME NULL DEFAULT NULL,
+            consent_version VARCHAR(32) NOT NULL DEFAULT '',
+            analytics_consent TINYINT(1) NOT NULL DEFAULT 0,
             PRIMARY KEY (id),
             KEY idx_status_created (status, created_at),
             KEY idx_created (created_at),
@@ -106,6 +110,27 @@ function ensure_leads_table(PDO $pdo): void
     if (!db_has_column($pdo, 'leads', 'telemost_url')) {
         $pdo->exec(
             'ALTER TABLE leads ADD COLUMN telemost_url VARCHAR(512) NULL DEFAULT NULL AFTER admin_comment'
+        );
+    }
+
+    if (!db_has_column($pdo, 'leads', 'consent_pd')) {
+        $pdo->exec(
+            'ALTER TABLE leads ADD COLUMN consent_pd TINYINT(1) NOT NULL DEFAULT 0 AFTER telemost_url'
+        );
+    }
+    if (!db_has_column($pdo, 'leads', 'consent_pd_at')) {
+        $pdo->exec(
+            'ALTER TABLE leads ADD COLUMN consent_pd_at DATETIME NULL DEFAULT NULL AFTER consent_pd'
+        );
+    }
+    if (!db_has_column($pdo, 'leads', 'consent_version')) {
+        $pdo->exec(
+            "ALTER TABLE leads ADD COLUMN consent_version VARCHAR(32) NOT NULL DEFAULT '' AFTER consent_pd_at"
+        );
+    }
+    if (!db_has_column($pdo, 'leads', 'analytics_consent')) {
+        $pdo->exec(
+            'ALTER TABLE leads ADD COLUMN analytics_consent TINYINT(1) NOT NULL DEFAULT 0 AFTER consent_version'
         );
     }
 

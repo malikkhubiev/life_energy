@@ -8,6 +8,22 @@ $authed = $admin['authed'];
 $flash = $admin['flash'];
 $flashErr = $admin['flashErr'];
 
+if ($authed && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    $action = (string)($_POST['action'] ?? '');
+    $id = (int)($_POST['id'] ?? 0);
+    if ($action === 'delete_payment' && $id > 0) {
+        if (!admin_csrf_ok()) {
+            $flashErr = 'Сессия устарела. Обновите страницу и повторите.';
+        } elseif (payments_delete($id)) {
+            $_SESSION['leads_flash'] = 'Платёж удалён';
+            header('Location: sales.php');
+            exit;
+        } else {
+            $flashErr = 'Не удалось удалить платёж';
+        }
+    }
+}
+
 admin_render_head('Продажи');
 
 if (!$authed) {
@@ -77,6 +93,7 @@ admin_render_shell_start($page, 'Деньги, продажи и оплаты', 
         <th>Чек</th>
         <th>Прибыль</th>
         <th>Статус</th>
+        <th>Действия</th>
       </tr>
     </thead>
     <tbody>
@@ -107,6 +124,16 @@ admin_render_shell_start($page, 'Деньги, продажи и оплаты', 
           <span class="pill"><?= h((string)$p['status']) ?></span>
           <?php if (!empty($p['metrika_sent'])): ?><div class="meta">metrika ✓</div><?php endif; ?>
           <div class="meta"><?= h((string)$p['yookassa_id']) ?></div>
+        </td>
+        <td data-label="Действия">
+          <div class="actions">
+            <form method="post" onsubmit="return confirm('Удалить платёж из базы? Заявка не удалится.');">
+              <input type="hidden" name="csrf" value="<?= h(admin_csrf_token()) ?>">
+              <input type="hidden" name="action" value="delete_payment">
+              <input type="hidden" name="id" value="<?= (int)$p['id'] ?>">
+              <button class="act btn-sq btn-del" type="submit" title="Удалить платёж"><span>❌</span></button>
+            </form>
+          </div>
         </td>
       </tr>
     <?php endforeach; ?>

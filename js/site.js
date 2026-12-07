@@ -47,9 +47,19 @@ function getClientID(){
   });
 }
 
-if (PAGE_LANDING === "vstrecha") {
-  ymGoal("view_vstrecha", 20);
+function runWhenAnalytics(fn){
+  if (window.SiteConsent && typeof window.SiteConsent.whenAnalytics === "function") {
+    window.SiteConsent.whenAnalytics(fn);
+    return;
+  }
+  // Без consent.js аналитику не запускаем.
 }
+
+runWhenAnalytics(function(){
+  if (PAGE_LANDING === "vstrecha") {
+    ymGoal("view_vstrecha", 20);
+  }
+});
 
 function formatRuPhone(raw){
   let d = String(raw || "").replace(/\D/g, "");
@@ -163,11 +173,14 @@ async function submitLeadForm(form){
   }
 
   const utm = qsUtm();
-  const cid = await getClientID();
+  const analyticsOk = !!(window.SiteConsent && window.SiteConsent.hasAnalytics && window.SiteConsent.hasAnalytics());
+  const cid = analyticsOk ? await getClientID() : "";
   let visitorKey = "";
-  try { visitorKey = localStorage.getItem("vs_vid") || ""; } catch {}
-  if (typeof window.__vsTrackTouchForm === "function") {
-    window.__vsTrackTouchForm();
+  if (analyticsOk) {
+    try { visitorKey = localStorage.getItem("vs_vid") || ""; } catch {}
+    if (typeof window.__vsTrackTouchForm === "function") {
+      window.__vsTrackTouchForm();
+    }
   }
   if (btn) { btn.disabled = true; btn.textContent = "Отправляем…"; }
 
@@ -179,6 +192,10 @@ async function submitLeadForm(form){
         name: name.trim(),
         email: email.trim(),
         phone: phone.trim(),
+        consent_pd: true,
+        consent_pd_at: new Date().toISOString(),
+        consent_version: "2026-12-07",
+        analytics_consent: analyticsOk,
         metrika_client_id: cid,
         visitor_key: visitorKey,
         ...utm,
@@ -291,8 +308,9 @@ document.addEventListener("yacounter" + YM + "inited", async () => {
 })();
 
 /** Уникальные визиты: cookie + localStorage → /api/track.php
- *  Время на сайте суммируется между страницами через localStorage. */
+ *  Включается только после согласия на аналитику (SiteConsent). */
 (function siteTraffic(){
+  function startTraffic(){
   const COOKIE = "vs_vid";
   const LS_VID = "vs_vid";
   const LS_DWELL = "vs_dwell_sec";
@@ -478,6 +496,9 @@ document.addEventListener("yacounter" + YM + "inited", async () => {
     form.addEventListener("pointerdown", markFormTouch, {passive: true, once: true});
     form.addEventListener("focusin", markFormTouch, {once: true});
   });
+  } // end startTraffic
+
+  runWhenAnalytics(startTraffic);
 })();
 
 (function interactions(){

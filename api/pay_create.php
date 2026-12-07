@@ -11,6 +11,12 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 require_once dirname(__DIR__) . '/lib/yookassa.php';
 require_once dirname(__DIR__) . '/lib/payments.php';
+require_once dirname(__DIR__) . '/lib/rate_limit.php';
+
+$limit = rate_limit_hit('api_pay_create', 10, 10 * 60);
+if (!$limit['ok']) {
+    rate_limit_reject_json($limit, 'Слишком много попыток оплаты. Попробуйте позже.');
+}
 
 $raw = file_get_contents('php://input');
 $data = json_decode($raw ?: '', true);

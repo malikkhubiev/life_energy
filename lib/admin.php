@@ -5,12 +5,67 @@ require_once __DIR__ . '/payments.php';
 require_once __DIR__ . '/metrika.php';
 require_once __DIR__ . '/yookassa.php';
 require_once __DIR__ . '/visitors.php';
+require_once __DIR__ . '/rate_limit.php';
+
+function admin_session_start(): void
+{
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        return;
+    }
+    $secure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || ((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')
+        || ((string)($_SERVER['SERVER_PORT'] ?? '') === '443');
+    session_name('vs_admin');
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path' => '/',
+        'secure' => $secure,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+    session_start();
+}
+
+function admin_csrf_token(): string
+{
+    admin_session_start();
+    if (empty($_SESSION['admin_csrf']) || !is_string($_SESSION['admin_csrf'])) {
+        $_SESSION['admin_csrf'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['admin_csrf'];
+}
+
+function admin_csrf_field(): string
+{
+    return '<input type="hidden" name="csrf" value="' . h(admin_csrf_token()) . '">';
+}
+
+function admin_csrf_ok(?string $token = null): bool
+{
+    admin_session_start();
+    $expected = (string)($_SESSION['admin_csrf'] ?? '');
+    if ($expected === '') {
+        return false;
+    }
+    if ($token === null) {
+        $token = (string)($_POST['csrf'] ?? '');
+        if ($token === '' && isset($_SERVER['HTTP_X_CSRF_TOKEN'])) {
+            $token = (string)$_SERVER['HTTP_X_CSRF_TOKEN'];
+        }
+        if ($token === '') {
+            $raw = file_get_contents('php://input');
+            $json = json_decode($raw ?: '', true);
+            if (is_array($json) && isset($json['csrf'])) {
+                $token = (string)$json['csrf'];
+            }
+        }
+    }
+    return hash_equals($expected, (string)$token);
+}
 
 function admin_boot(string $selfPage): array
 {
-    if (session_status() !== PHP_SESSION_ACTIVE) {
-        session_start();
-    }
+    admin_session_start();
 
     $cfg = app_config();
     $password = (string)$cfg['admin_password'];
@@ -19,36 +74,58 @@ function admin_boot(string $selfPage): array
 
     if (isset($_GET['logout'])) {
         $_SESSION = [];
-        session_destroy();
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_destroy();
+        }
         header('Location: ' . $selfPage);
         exit;
     }
 
     if (isset($_POST['login_password'])) {
-        if (hash_equals($password, (string)$_POST['login_password'])) {
-            $_SESSION['leads_auth'] = true;
-            header('Location: ' . $selfPage);
-            exit;
+        // 5 попыток / 15 мин с IP; дальше — отказ без проверки пароля.
+        $attempt = rate_limit_hit('admin_login_attempt', 5, 15 * 60);
+        if (!$attempt['ok']) {
+            usleep(400000);
+            $flashErr = 'Слишком много попыток входа. Подождите '
+                . (int)$attempt['retry_after'] . ' сек.';
+        } else {
+            $ok = hash_equals($password, (string)$_POST['login_password']);
+            usleep(250000);
+            if ($ok) {
+                rate_limit_clear('admin_login_attempt');
+                session_regenerate_id(true);
+                $_SESSION['leads_auth'] = true;
+                admin_csrf_token();
+                header('Location: ' . $selfPage);
+                exit;
+            }
+            $flashErr = 'Неверный пароль';
         }
-        $flashErr = 'Неверный пароль';
     }
 
     $authed = !empty($_SESSION['leads_auth']);
+    if ($authed) {
+        admin_csrf_token();
+    }
 
     if ($authed && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $action = (string)($_POST['action'] ?? '');
         if ($action === 'wipe_db') {
-            $confirm = trim((string)($_POST['confirm_text'] ?? ''));
-            if ($confirm !== 'ОЧИСТИТЬ') {
-                $flashErr = 'Для очистки введите ОЧИСТИТЬ в модалке';
+            if (!admin_csrf_ok()) {
+                $flashErr = 'Сессия устарела. Обновите страницу и повторите.';
             } else {
-                try {
-                    db_wipe_all();
-                    $_SESSION['leads_flash'] = 'База очищена: leads, payments, visitors';
-                    header('Location: ' . $selfPage);
-                    exit;
-                } catch (Throwable $e) {
-                    $flashErr = 'Не удалось очистить БД';
+                $confirm = trim((string)($_POST['confirm_text'] ?? ''));
+                if ($confirm !== 'ОЧИСТИТЬ') {
+                    $flashErr = 'Для очистки введите ОЧИСТИТЬ в модалке';
+                } else {
+                    try {
+                        db_wipe_all();
+                        $_SESSION['leads_flash'] = 'База очищена: leads, payments, visitors';
+                        header('Location: ' . $selfPage);
+                        exit;
+                    } catch (Throwable $e) {
+                        $flashErr = 'Не удалось очистить БД';
+                    }
                 }
             }
         }
@@ -459,6 +536,7 @@ function admin_render_shell_start(string $activePage, string $subtitle, string $
       <p>Будут удалены <strong>все</strong> заявки, оплаты и визиты (<code>leads</code>, <code>payments</code>, <code>visitors</code>). Это необратимо.</p>
       <p>Для подтверждения введите <strong>ОЧИСТИТЬ</strong>:</p>
       <form method="post" id="wipe-form">
+        <?= admin_csrf_field() ?>
         <input type="hidden" name="action" value="wipe_db">
         <input type="text" name="confirm_text" id="wipe-confirm" autocomplete="off" placeholder="ОЧИСТИТЬ">
         <div class="modal-actions">
@@ -572,8 +650,14 @@ document.querySelectorAll(".btn-gen").forEach(btn => {
     try {
       const r = await fetch("/api/admin_pay_link.php", {
         method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({ lead_id: leadId })
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": <?= json_encode(admin_csrf_token(), JSON_UNESCAPED_UNICODE) ?>
+        },
+        body: JSON.stringify({
+          lead_id: leadId,
+          csrf: <?= json_encode(admin_csrf_token(), JSON_UNESCAPED_UNICODE) ?>
+        })
       });
       const data = await r.json().catch(() => ({}));
       if (!r.ok || !data.ok || !data.confirmation_url) {

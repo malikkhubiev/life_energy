@@ -4,6 +4,12 @@ header('Content-Type: application/json; charset=utf-8');
 
 require_once dirname(__DIR__) . '/lib/yookassa.php';
 require_once dirname(__DIR__) . '/lib/payments.php';
+require_once dirname(__DIR__) . '/lib/rate_limit.php';
+
+$limit = rate_limit_hit('api_yookassa_webhook', 120, 60);
+if (!$limit['ok']) {
+    rate_limit_reject_json($limit, 'webhook rate limit');
+}
 
 $raw = file_get_contents('php://input');
 $event = json_decode($raw ?: '', true);

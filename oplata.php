@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 require_once __DIR__ . '/lib/db.php';
 require_once __DIR__ . '/lib/storage.php';
 
@@ -19,7 +19,7 @@ if (!$lead) {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ссылка недействительна</title>
 <meta name="robots" content="noindex,nofollow">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/fonts.css?v=20261207consent">
 <style>
 body{margin:0;font-family:Manrope,sans-serif;background:#f7f4ef;color:#161411;min-height:100vh;display:grid;place-items:center;padding:32px;text-align:center}
 h1{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:36px}
@@ -32,6 +32,7 @@ a{color:#161411}
   <p>Эта страница оплаты открывается только по персональной ссылке.<br>Если нужна помощь — напишите нам после заявки на встречу.</p>
   <p><a href="./vstrecha.html">К записи на встречу</a></p>
 </div>
+<script src="/js/consent.js?v=20261207consent" defer></script>
 </body></html>
     <?php
     exit;
@@ -56,15 +57,7 @@ try {
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#f7f4ef">
 <link rel="icon" type="image/svg+xml" href="./img/fav/favicon.svg">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
-<script>
-  (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-  m[i].l=1*new Date();
-  for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
-  k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
-  (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
-  ym(114593555, "init", {clickmap:true, trackLinks:true, accurateTrackBounce:true, webvisor:true});
-</script>
+<link rel="stylesheet" href="/css/fonts.css?v=20261207consent">
 <style>
   body{margin:0;font-family:Manrope,sans-serif;background:#f7f4ef;color:#161411;min-height:100vh}
   .wrap{max-width:480px;margin:0 auto;padding:48px 20px 64px}
@@ -107,6 +100,10 @@ try {
   const payToken = <?= json_encode((string)$lead['pay_token'], JSON_UNESCAPED_UNICODE) ?>;
   function getClientID(){
     return new Promise(resolve => {
+      if (!(window.SiteConsent && SiteConsent.hasAnalytics && SiteConsent.hasAnalytics())) {
+        resolve("");
+        return;
+      }
       try { ym(YM, "getClientID", id => resolve(id || "")); }
       catch { resolve(""); }
       setTimeout(() => resolve(""), 1200);
@@ -150,5 +147,6 @@ try {
 })();
 </script>
 <?php endif; ?>
+<script src="/js/consent.js?v=20261207consent" defer></script>
 </body>
 </html>

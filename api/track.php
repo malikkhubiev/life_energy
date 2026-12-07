@@ -16,6 +16,12 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 require_once dirname(__DIR__) . '/lib/visitors.php';
+require_once dirname(__DIR__) . '/lib/rate_limit.php';
+
+$limit = rate_limit_hit('api_track', 60, 60);
+if (!$limit['ok']) {
+    rate_limit_reject_json($limit, 'Too many track requests');
+}
 
 $raw = file_get_contents('php://input');
 $data = json_decode($raw ?: '', true);

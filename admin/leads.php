@@ -12,12 +12,12 @@ if ($authed && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = (string)($_POST['action'] ?? '');
     $id = (int)($_POST['id'] ?? 0);
 
-    if ($action === 'delete' && $id > 0) {
+    if ($action !== '' && !admin_csrf_ok()) {
+        $flashErr = 'Сессия устарела. Обновите страницу и повторите.';
+    } elseif ($action === 'delete' && $id > 0) {
         leads_delete($id);
         $flash = 'Заявка удалена';
-    }
-
-    if ($action === 'save_comment' && $id > 0) {
+    } elseif ($action === 'save_comment' && $id > 0) {
         $comment = (string)($_POST['admin_comment'] ?? '');
         if (leads_set_admin_comment($id, $comment)) {
             $_SESSION['leads_flash'] = 'Комментарий сохранён';
@@ -25,9 +25,7 @@ if ($authed && $_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
         $flashErr = 'Не удалось сохранить комментарий';
-    }
-
-    if ($action === 'save_telemost' && $id > 0) {
+    } elseif ($action === 'save_telemost' && $id > 0) {
         $url = (string)($_POST['telemost_url'] ?? '');
         if (leads_set_telemost_url($id, $url)) {
             $_SESSION['leads_flash'] = trim($url) === '' ? 'Ссылка Телемоста удалена' : 'Ссылка Телемоста сохранена';
@@ -35,9 +33,7 @@ if ($authed && $_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
         $flashErr = 'Некорректная ссылка Телемоста';
-    }
-
-    if ($action === 'convert' && $id > 0) {
+    } elseif ($action === 'convert' && $id > 0) {
         $lead = leads_get($id);
         if (!$lead) {
             $flashErr = 'Заявка не найдена';
@@ -118,6 +114,14 @@ admin_render_shell_start($page, '', $flash, $flashErr, $exportBounds);
         <td data-label="Клиент">
           <strong><?= h((string)$row['name']) ?></strong>
           <div class="meta"><?= h((string)$row['email']) ?></div>
+          <?php if (!empty($row['consent_pd'])): ?>
+            <div class="meta">ПДн ✓ <?= h((string)($row['consent_pd_at'] ?? '')) ?><?php if (!empty($row['consent_version'])): ?> · v<?= h((string)$row['consent_version']) ?><?php endif; ?></div>
+          <?php else: ?>
+            <div class="meta">ПДн: нет отметки</div>
+          <?php endif; ?>
+          <?php if (!empty($row['analytics_consent'])): ?>
+            <div class="meta">аналитика ✓</div>
+          <?php endif; ?>
         </td>
         <td data-label="Телефон">
           <?php if ($tel): ?>
@@ -135,6 +139,7 @@ admin_render_shell_start($page, '', $flash, $flashErr, $exportBounds);
               </div>
             <?php endif; ?>
             <form method="post" class="telemost-form<?= $telemost !== '' ? ' is-edit-only' : '' ?>">
+              <?= admin_csrf_field() ?>
               <input type="hidden" name="action" value="save_telemost">
               <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
               <input type="url" name="telemost_url" value="<?= h($telemost) ?>"
@@ -154,6 +159,7 @@ admin_render_shell_start($page, '', $flash, $flashErr, $exportBounds);
         </td>
         <td data-label="Комментарий">
           <form method="post" class="comment-form">
+            <?= admin_csrf_field() ?>
             <input type="hidden" name="action" value="save_comment">
             <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
             <textarea name="admin_comment" placeholder="Почему не идём дальше…" maxlength="4000"><?= h($comment) ?></textarea>
@@ -171,12 +177,14 @@ admin_render_shell_start($page, '', $flash, $flashErr, $exportBounds);
             <?php endif; ?>
             <?php if (!$converted): ?>
               <form method="post" onsubmit="return confirm('Отправить booked_meeting в Метрику?');">
+                <?= admin_csrf_field() ?>
                 <input type="hidden" name="action" value="convert">
                 <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
                 <button class="act btn-sq btn-ok" type="submit" title="Конверсия"><span>🤍</span></button>
               </form>
             <?php endif; ?>
             <form method="post" onsubmit="return confirm('Удалить заявку?');">
+              <?= admin_csrf_field() ?>
               <input type="hidden" name="action" value="delete">
               <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
               <button class="act btn-sq btn-del" type="submit" title="Удалить"><span>❌</span></button>

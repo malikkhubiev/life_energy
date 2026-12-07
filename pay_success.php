@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 require_once __DIR__ . '/lib/yookassa.php';
 require_once __DIR__ . '/lib/payments.php';
 
@@ -33,7 +33,7 @@ function h(?string $s): string {
 <title><?= $ok ? 'Оплата прошла' : 'Статус оплаты' ?> — Верни себе себя</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#f7f4ef">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/fonts.css?v=20261207consent">
 <style>
 body{font-family:Manrope,sans-serif;background:#f7f4ef;color:#161411;min-height:100vh;display:grid;place-items:center;text-align:center;padding:32px;margin:0}
 .wrap{max-width:520px}
@@ -57,5 +57,6 @@ a{display:inline-block;margin-top:22px;background:#161411;color:#f7f1e8;text-dec
 <?php endif; ?>
   <p style="margin-top:28px"><a href="./" style="background:transparent;color:#6a635a;letter-spacing:0;text-transform:none;font-weight:500;padding:0">На главную</a></p>
 </div>
+<script src="/js/consent.js?v=20261207consent" defer></script>
 </body>
 </html>

@@ -1,6 +1,9 @@
 <?php
 
-session_start();
+require_once dirname(__DIR__) . '/lib/admin.php';
+require_once dirname(__DIR__) . '/lib/rate_limit.php';
+
+admin_session_start();
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 
@@ -16,12 +19,22 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-require_once dirname(__DIR__) . '/lib/payments.php';
+$limit = rate_limit_hit('admin_pay_link', 20, 10 * 60);
+if (!$limit['ok']) {
+    rate_limit_reject_json($limit);
+}
 
 $raw = file_get_contents('php://input');
 $data = json_decode($raw ?: '', true);
 if (!is_array($data)) {
     $data = $_POST;
+}
+
+$csrf = (string)($data['csrf'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? ''));
+if (!admin_csrf_ok($csrf)) {
+    http_response_code(403);
+    echo json_encode(['ok' => false, 'message' => 'Сессия устарела. Обновите страницу.'], JSON_UNESCAPED_UNICODE);
+    exit;
 }
 
 $leadId = (int)($data['lead_id'] ?? 0);

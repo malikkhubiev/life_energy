@@ -42,6 +42,16 @@ function payments_get(int $id): ?array
     return $row ?: null;
 }
 
+function payments_delete(int $id): bool
+{
+    if ($id <= 0) {
+        return false;
+    }
+    $stmt = db()->prepare('DELETE FROM payments WHERE id = :id');
+    $stmt->execute([':id' => $id]);
+    return $stmt->rowCount() > 0;
+}
+
 function payments_get_by_yookassa_id(string $yookassaId): ?array
 {
     $stmt = db()->prepare('SELECT * FROM payments WHERE yookassa_id = :id LIMIT 1');

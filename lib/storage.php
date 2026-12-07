@@ -18,14 +18,17 @@ function leads_create(array $data): int
         $visitorKey = substr($visitorKey, 0, 64);
     }
 
+    $consentAt = leads_normalize_consent_at((string)($data['consent_pd_at'] ?? ''));
     $sql = 'INSERT INTO leads (
         name, email, phone, yclid, client_id, visitor_key,
         utm_source, utm_medium, utm_campaign, utm_content, utm_term,
-        landing_url, referrer, pay_token
+        landing_url, referrer, pay_token,
+        consent_pd, consent_pd_at, consent_version, analytics_consent
     ) VALUES (
         :name, :email, :phone, :yclid, :client_id, :visitor_key,
         :utm_source, :utm_medium, :utm_campaign, :utm_content, :utm_term,
-        :landing_url, :referrer, :pay_token
+        :landing_url, :referrer, :pay_token,
+        :consent_pd, :consent_pd_at, :consent_version, :analytics_consent
     )';
     $stmt = db()->prepare($sql);
     $stmt->execute([
@@ -43,8 +46,49 @@ function leads_create(array $data): int
         ':landing_url' => trim((string)($data['landing_url'] ?? '')),
         ':referrer' => trim((string)($data['referrer'] ?? '')),
         ':pay_token' => mb_substr($token, 0, 64),
+        ':consent_pd' => !empty($data['consent_pd']) ? 1 : 0,
+        ':consent_pd_at' => $consentAt,
+        ':consent_version' => mb_substr(trim((string)($data['consent_version'] ?? '')), 0, 32),
+        ':analytics_consent' => !empty($data['analytics_consent']) ? 1 : 0,
     ]);
     return (int)db()->lastInsertId();
+}
+
+function leads_normalize_consent_at(string $raw): ?string
+{
+    $raw = trim($raw);
+    if ($raw === '') {
+        return date('Y-m-d H:i:s');
+    }
+    $ts = strtotime($raw);
+    if ($ts === false) {
+        return date('Y-m-d H:i:s');
+    }
+    return date('Y-m-d H:i:s', $ts);
+}
+
+/** @param array{consent_pd?:int,consent_pd_at?:string,consent_version?:string,analytics_consent?:int} $data */
+function leads_touch_consent(int $id, array $data): void
+{
+    if ($id <= 0) {
+        return;
+    }
+    $consentAt = leads_normalize_consent_at((string)($data['consent_pd_at'] ?? ''));
+    $stmt = db()->prepare(
+        'UPDATE leads
+         SET consent_pd = :pd,
+             consent_pd_at = :at,
+             consent_version = :ver,
+             analytics_consent = :an
+         WHERE id = :id'
+    );
+    $stmt->execute([
+        ':pd' => !empty($data['consent_pd']) ? 1 : 0,
+        ':at' => $consentAt,
+        ':ver' => mb_substr(trim((string)($data['consent_version'] ?? '')), 0, 32),
+        ':an' => !empty($data['analytics_consent']) ? 1 : 0,
+        ':id' => $id,
+    ]);
 }
 
 function leads_set_visitor_key(int $id, string $visitorKey): void
@@ -180,6 +224,9 @@ function leads_get(int $id): ?array
 
 function leads_delete(int $id): bool
 {
+    if ($id <= 0) {
+        return false;
+    }
     $stmt = db()->prepare('DELETE FROM leads WHERE id = :id');
     $stmt->execute([':id' => $id]);
     return $stmt->rowCount() > 0;

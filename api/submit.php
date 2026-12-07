@@ -4,9 +4,7 @@ header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    header('Access-Control-Allow-Origin: *');
-    header('Access-Control-Allow-Methods: POST, OPTIONS');
-    header('Access-Control-Allow-Headers: Content-Type');
+    // Только same-origin форма; preflight с чужих доменов не открываем.
     http_response_code(204);
     exit;
 }
@@ -18,6 +16,12 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 require_once dirname(__DIR__) . '/lib/storage.php';
+require_once dirname(__DIR__) . '/lib/rate_limit.php';
+
+$limit = rate_limit_hit('api_submit', 10, 10 * 60);
+if (!$limit['ok']) {
+    rate_limit_reject_json($limit, 'Слишком много заявок с вашего адреса. Попробуйте позже.');
+}
 
 $raw = file_get_contents('php://input');
 $data = json_decode($raw ?: '', true);
@@ -29,6 +33,14 @@ $name = trim((string)($data['name'] ?? ''));
 $email = trim((string)($data['email'] ?? ''));
 $phone = trim((string)($data['phone'] ?? ''));
 $digits = preg_replace('/\D+/', '', $phone) ?: '';
+
+$consentRaw = $data['consent_pd'] ?? false;
+$consentPd = $consentRaw === true
+    || $consentRaw === 1
+    || $consentRaw === '1'
+    || $consentRaw === 'true'
+    || $consentRaw === 'on'
+    || $consentRaw === 'yes';
 
 if (mb_strlen($name) < 2) {
     http_response_code(400);
@@ -45,6 +57,14 @@ if (strlen($digits) < 11) {
     echo json_encode(['ok' => false, 'message' => 'Укажите телефон'], JSON_UNESCAPED_UNICODE);
     exit;
 }
+if (!$consentPd) {
+    http_response_code(400);
+    echo json_encode([
+        'ok' => false,
+        'message' => 'Нужно согласие на обработку персональных данных',
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
 
 $clientId = trim((string)(
     $data['metrika_client_id']
@@ -54,6 +74,17 @@ $clientId = trim((string)(
 ));
 $visitorKey = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($data['visitor_key'] ?? '')) ?: '';
 
+$consentAt = trim((string)($data['consent_pd_at'] ?? ''));
+if ($consentAt === '' || strtotime($consentAt) === false) {
+    $consentAt = gmdate('c');
+}
+$consentVersion = mb_substr(trim((string)($data['consent_version'] ?? '2026-12-07')), 0, 32);
+$analyticsConsentRaw = $data['analytics_consent'] ?? false;
+$analyticsConsent = $analyticsConsentRaw === true
+    || $analyticsConsentRaw === 1
+    || $analyticsConsentRaw === '1'
+    || $analyticsConsentRaw === 'true';
+
 try {
     $existing = leads_find_duplicate($email, $phone);
     if ($existing) {
@@ -61,6 +92,12 @@ try {
         if ($visitorKey !== '') {
             leads_set_visitor_key((int)$existing['id'], $visitorKey);
         }
+        leads_touch_consent((int)$existing['id'], [
+            'consent_pd' => 1,
+            'consent_pd_at' => $consentAt,
+            'consent_version' => $consentVersion,
+            'analytics_consent' => $analyticsConsent ? 1 : 0,
+        ]);
         echo json_encode([
             'ok' => true,
             'id' => (int)$existing['id'],
@@ -83,6 +120,10 @@ try {
         'utm_term' => (string)($data['utm_term'] ?? ''),
         'landing_url' => (string)($data['landing_url'] ?? ''),
         'referrer' => (string)($data['referrer'] ?? ''),
+        'consent_pd' => 1,
+        'consent_pd_at' => $consentAt,
+        'consent_version' => $consentVersion,
+        'analytics_consent' => $analyticsConsent ? 1 : 0,
     ]);
     echo json_encode(['ok' => true, 'id' => $id], JSON_UNESCAPED_UNICODE);
 } catch (Throwable $e) {
