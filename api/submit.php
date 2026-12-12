@@ -125,6 +125,15 @@ try {
         'consent_version' => $consentVersion,
         'analytics_consent' => $analyticsConsent ? 1 : 0,
     ]);
+
+    require_once dirname(__DIR__) . '/lib/notify.php';
+    notify_new_lead([
+        'id' => $id,
+        'name' => $name,
+        'email' => $email,
+        'phone' => $phone,
+    ]);
+
     echo json_encode(['ok' => true, 'id' => $id], JSON_UNESCAPED_UNICODE);
 } catch (Throwable $e) {
     http_response_code(500);

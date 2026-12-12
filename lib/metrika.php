@@ -2,6 +2,51 @@
 
 require_once __DIR__ . '/db.php';
 
+/** Окно атрибуции офлайн-конверсий Метрики (дни от клика/визита). */
+const METRIKA_OFFLINE_WINDOW_DAYS = 21;
+
+/**
+ * Сколько полных дней осталось до конца окна офлайн-конверсии.
+ * Якорь — created_at заявки (когда зафиксировали yclid/ClientID).
+ * null — дата неизвестна; <= 0 — окно истекло.
+ */
+function metrika_offline_days_left(?string $createdAt, int $windowDays = METRIKA_OFFLINE_WINDOW_DAYS): ?int
+{
+    if ($createdAt === null || trim($createdAt) === '') {
+        return null;
+    }
+    $created = strtotime($createdAt);
+    if ($created === false) {
+        return null;
+    }
+    $deadline = $created + ($windowDays * 86400);
+    return (int)floor(($deadline - time()) / 86400);
+}
+
+/** Подпись «осталось N дн.» / «истекло» для админки. */
+function metrika_offline_days_label(?string $createdAt): string
+{
+    $left = metrika_offline_days_left($createdAt);
+    if ($left === null) {
+        return '';
+    }
+    if ($left <= 0) {
+        return 'офлайн: истекло';
+    }
+    $n = $left % 100;
+    $n1 = $n % 10;
+    if ($n > 10 && $n < 20) {
+        $word = 'дней';
+    } elseif ($n1 === 1) {
+        $word = 'день';
+    } elseif ($n1 >= 2 && $n1 <= 4) {
+        $word = 'дня';
+    } else {
+        $word = 'дней';
+    }
+    return 'офлайн: ' . $left . ' ' . $word;
+}
+
 /**
  * Офлайн-конверсия booked_meeting по yclid или ClientID заявки.
  * @return array{ok:bool,error?:string,raw?:string}

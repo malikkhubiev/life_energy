@@ -13,6 +13,13 @@ return [
     ],
     'admin_password' => 'CHANGE_ME',
     'site_url' => 'https://malik-khubiev.ru',
+    // Письмо себе при новой заявке с сайта (имя + время)
+    'notify' => [
+        'enabled' => true,
+        'to' => 'malik.hubiev@mail.ru',
+        'from' => 'noreply@malik-khubiev.ru',
+        'timezone' => 'Europe/Moscow',
+    ],
     'product' => [
         'title' => 'Верни себе себя',
         'price_rubles' => 65000,

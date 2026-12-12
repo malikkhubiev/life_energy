@@ -386,6 +386,7 @@ function admin_render_styles(): void
     line-height: 1;
   }
   .btn-ok { background: none; border: 1px solid black; }
+  .btn-ok.is-expired { border-color: #8a2f2f; opacity: .55; }
   .btn-del { background: none; border: 1px solid black; }
   .btn-gen { background: none; border: 1px solid black; color: black; }
   .btn-copy { background: #2c4a6e; }
@@ -417,6 +418,8 @@ function admin_render_styles(): void
   .modal-actions .danger { background: #8a2f2f; color: #fff; border: 0; padding: 10px 16px; font: inherit; cursor: pointer; }
   a.tel { color: #161411; font-weight: 600; }
   .meta { font-size: 12px; color: #6a635a; line-height: 1.45; }
+  .meta.offline-left.is-urgent { color: #9a6a32; font-weight: 600; }
+  .meta.offline-left.is-expired { color: #8a2f2f; font-weight: 600; }
   .pill { display: inline-block; padding: 2px 8px; border: 1px solid #d9d0c3; font-size: 12px; }
   .export-fields { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
   .export-fields label { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 140px; font-size: 12px; color: #6a635a; text-transform: uppercase; letter-spacing: .06em; }

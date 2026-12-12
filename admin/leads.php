@@ -104,12 +104,20 @@ admin_render_shell_start($page, '', $flash, $flashErr, $exportBounds);
         ]);
         $comment = (string)($row['admin_comment'] ?? '');
         $telemost = trim((string)($row['telemost_url'] ?? ''));
+        $offlineLeft = $converted ? null : metrika_offline_days_left((string)($row['created_at'] ?? ''));
+        $offlineLabel = $converted ? '' : metrika_offline_days_label((string)($row['created_at'] ?? ''));
     ?>
       <tr class="<?= $converted ? 'converted' : '' ?>" id="lead-<?= (int)$row['id'] ?>">
         <td data-label="Дата">
           <?= h((string)$row['created_at']) ?>
           <?php if ($converted): ?><div class="meta">converted <?= h((string)$row['converted_at']) ?></div><?php endif; ?>
           <?php if ($paid): ?><div class="meta">paid</div><?php endif; ?>
+          <?php if ($offlineLabel !== ''): ?>
+            <div class="meta offline-left<?= ($offlineLeft !== null && $offlineLeft <= 3) ? ($offlineLeft <= 0 ? ' is-expired' : ' is-urgent') : '' ?>"
+              title="Окно офлайн-конверсии Метрики — <?= (int)METRIKA_OFFLINE_WINDOW_DAYS ?> дней от заявки">
+              <?= h($offlineLabel) ?>
+            </div>
+          <?php endif; ?>
         </td>
         <td data-label="Клиент">
           <strong><?= h((string)$row['name']) ?></strong>
@@ -175,12 +183,22 @@ admin_render_shell_start($page, '', $flash, $flashErr, $exportBounds);
             <?php else: ?>
               <button type="button" class="act btn-sq btn-gen" title="Сгенерировать ссылку ЮKassa"><span>💎</span></button>
             <?php endif; ?>
-            <?php if (!$converted): ?>
-              <form method="post" onsubmit="return confirm('Отправить booked_meeting в Метрику?');">
+            <?php if (!$converted):
+                $convertTitle = 'Конверсия';
+                if ($offlineLeft !== null) {
+                    $convertTitle .= $offlineLeft <= 0
+                        ? ' (окно офлайн истекло)'
+                        : ' (офлайн: ' . $offlineLeft . ' дн.)';
+                }
+                $convertConfirm = ($offlineLeft !== null && $offlineLeft <= 0)
+                    ? 'Окно офлайн-конверсии уже истекло (21 день). Всё равно отправить booked_meeting в Метрику?'
+                    : 'Отправить booked_meeting в Метрику?';
+            ?>
+              <form method="post" onsubmit="return confirm(<?= json_encode($convertConfirm, JSON_UNESCAPED_UNICODE) ?>);">
                 <?= admin_csrf_field() ?>
                 <input type="hidden" name="action" value="convert">
                 <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
-                <button class="act btn-sq btn-ok" type="submit" title="Конверсия"><span>🤍</span></button>
+                <button class="act btn-sq btn-ok<?= ($offlineLeft !== null && $offlineLeft <= 0) ? ' is-expired' : '' ?>" type="submit" title="<?= h($convertTitle) ?>"><span>🤍</span></button>
               </form>
             <?php endif; ?>
             <form method="post" onsubmit="return confirm('Удалить заявку?');">
