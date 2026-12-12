@@ -13,18 +13,14 @@ return [
     ],
     'admin_password' => 'CHANGE_ME',
     'site_url' => 'https://malik-khubiev.ru',
-    // Письмо себе при новой заявке (SMTP Mail.ru, пароль внешнего приложения)
+    // Пуш в MAX при новой заявке (без почты)
     'notify' => [
         'enabled' => true,
-        'to' => 'malik.hubiev@mail.ru',
-        'from' => 'malik.hubiev@mail.ru',
         'timezone' => 'Europe/Moscow',
-        'smtp' => [
-            'host' => 'smtp.mail.ru',
-            'port' => 465,
-            'encryption' => 'ssl',
-            'user' => 'malik.hubiev@mail.ru',
-            'pass' => 'CHANGE_ME',
+        'max' => [
+            'token' => 'CHANGE_ME',
+            'user_id' => 0, // твой user_id после /start боту
+            'bot' => 'id090108917865_bot',
         ],
     ],
     'product' => [
