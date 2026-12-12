@@ -13,12 +13,19 @@ return [
     ],
     'admin_password' => 'CHANGE_ME',
     'site_url' => 'https://malik-khubiev.ru',
-    // Письмо себе при новой заявке с сайта (имя + время)
+    // Письмо себе при новой заявке (SMTP Mail.ru, пароль внешнего приложения)
     'notify' => [
         'enabled' => true,
         'to' => 'malik.hubiev@mail.ru',
-        'from' => 'noreply@malik-khubiev.ru',
+        'from' => 'malik.hubiev@mail.ru',
         'timezone' => 'Europe/Moscow',
+        'smtp' => [
+            'host' => 'smtp.mail.ru',
+            'port' => 465,
+            'encryption' => 'ssl',
+            'user' => 'malik.hubiev@mail.ru',
+            'pass' => 'CHANGE_ME',
+        ],
     ],
     'product' => [
         'title' => 'Верни себе себя',
