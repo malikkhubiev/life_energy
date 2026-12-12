@@ -20,30 +20,23 @@ function notify_new_lead(array $lead): bool
         return false;
     }
 
-    $name = trim((string)($lead['name'] ?? ''));
-    $email = trim((string)($lead['email'] ?? ''));
-    $phone = trim((string)($lead['phone'] ?? ''));
-    $id = (int)($lead['id'] ?? 0);
-
     $tzName = (string)($notify['timezone'] ?? 'Europe/Moscow');
     try {
         $tz = new DateTimeZone($tzName);
     } catch (Throwable $e) {
         $tz = new DateTimeZone('Europe/Moscow');
     }
-    $timeStr = (new DateTimeImmutable('now', $tz))->format('d.m.Y H:i');
+    $when = new DateTimeImmutable('now', $tz);
+    $dateStr = $when->format('d.m.Y');
+    $timeStr = $when->format('H:i');
 
     $product = (string)(($cfg['product']['title'] ?? '') ?: 'Верни себе себя');
     $siteUrl = rtrim((string)($cfg['site_url'] ?? 'https://malik-khubiev.ru'), '/');
     $adminUrl = $siteUrl . '/leads.php';
 
-    $text = "Новая заявка на «{$product}»\n\n"
-        . "Имя: {$name}\n"
-        . "Время: {$timeStr}\n"
-        . "Email: {$email}\n"
-        . "Телефон: {$phone}\n"
-        . ($id > 0 ? "ID: {$id}\n" : '')
-        . "\nАдминка: {$adminUrl}";
+    $text = "Новая заявка на «{$product}»\n"
+        . "Дата: {$dateStr}\n"
+        . "Время: {$timeStr}";
 
     try {
         return max_send_message($token, $userId, $text, $adminUrl);
