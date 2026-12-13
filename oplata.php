@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 require_once __DIR__ . '/lib/db.php';
 require_once __DIR__ . '/lib/storage.php';
 
@@ -32,7 +32,7 @@ a{color:#161411}
   <p>Эта страница оплаты открывается только по персональной ссылке.<br>Если нужна помощь — напишите нам после заявки на встречу.</p>
   <p><a href="./vstrecha.html">К записи на встречу</a></p>
 </div>
-<script src="/js/consent.js?v=20261207consent" defer></script>
+<script src="/js/consent.js?v=20261213right" defer></script>
 </body></html>
     <?php
     exit;
@@ -147,6 +147,6 @@ try {
 })();
 </script>
 <?php endif; ?>
-<script src="/js/consent.js?v=20261207consent" defer></script>
+<script src="/js/consent.js?v=20261213right" defer></script>
 </body>
 </html>
