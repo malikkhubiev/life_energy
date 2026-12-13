@@ -77,7 +77,7 @@ admin_render_shell_start($page, 'Уникальные визиты и ворон
   <div class="funnel">
     <div class="card">
       <div class="n"><?= (int)$traffic['scroll_problem'] ?></div>
-      <div class="l">Узнавание · <?= h((string)$traffic['scroll_problem_pct']) ?>%</div>
+      <div class="l">Твоя жизнь · <?= h((string)$traffic['scroll_problem_pct']) ?>%</div>
     </div>
     <div class="card">
       <div class="n"><?= (int)$traffic['scroll_invite'] ?></div>
