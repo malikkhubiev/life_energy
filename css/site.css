@@ -491,6 +491,7 @@ footer a{text-decoration:underline;text-underline-offset:3px;color:#6a635a}
 .nav-cta{color:var(--gold-soft)!important;font-style:italic}
 .nav-cta:hover{color:var(--danger)!important;border-bottom-color:var(--danger)!important}
 .page-hero{padding:72px 22px 40px;text-align:center;background:radial-gradient(ellipse at 50% 0%,rgba(176,122,58,.1),transparent 55%),var(--bg)}
+.page-hero .certs{margin-top:32px;margin-bottom:4px}
 .page-hero .crumb{display:inline-flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:22px}
 .page-hero .crumb a{color:var(--gold);text-decoration:none}
 .page-hero h1{font-size:clamp(40px,7vw,76px)}

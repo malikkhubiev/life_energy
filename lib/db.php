@@ -205,7 +205,6 @@ function ensure_payments_table(PDO $pdo): void
 function visitor_scroll_columns(): array
 {
     return [
-        'scroll_principle_at',
         'scroll_problem_at',
         'scroll_invite_at',
         'scroll_stages_at',
@@ -218,7 +217,6 @@ function visitor_scroll_columns(): array
 function visitor_scroll_key_map(): array
 {
     return [
-        'principle' => 'scroll_principle_at',
         'problem' => 'scroll_problem_at',
         'invite' => 'scroll_invite_at',
         'stages' => 'scroll_stages_at',

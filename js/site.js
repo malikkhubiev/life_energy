@@ -478,7 +478,7 @@ document.addEventListener("yacounter" + YM + "inited", async () => {
     programma:1, komu:1, faq:1, offer:1, privacy:1, consent:1, vstrecha:1
   };
   const TRACK_SCROLL_KEYS = {
-    principle: 1, problem: 1, invite: 1,
+    problem: 1, invite: 1,
     stages: 1, format: 1, book: 1
   };
   const reachedSections = Object.create(null);

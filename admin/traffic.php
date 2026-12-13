@@ -38,8 +38,6 @@ $traffic = [
     'privacy_pct' => 0,
     'consent' => 0,
     'consent_pct' => 0,
-    'scroll_principle' => 0,
-    'scroll_principle_pct' => 0,
     'scroll_problem' => 0,
     'scroll_problem_pct' => 0,
     'scroll_invite' => 0,
@@ -77,10 +75,6 @@ admin_render_shell_start($page, 'Уникальные визиты и ворон
 
   <p class="funnel-row-title">Скроллы и воронка</p>
   <div class="funnel">
-    <div class="card">
-      <div class="n"><?= (int)$traffic['scroll_principle'] ?></div>
-      <div class="l">Почему советы не работают · <?= h((string)$traffic['scroll_principle_pct']) ?>%</div>
-    </div>
     <div class="card">
       <div class="n"><?= (int)$traffic['scroll_problem'] ?></div>
       <div class="l">Узнавание · <?= h((string)$traffic['scroll_problem_pct']) ?>%</div>
