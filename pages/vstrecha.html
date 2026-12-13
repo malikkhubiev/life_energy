@@ -35,7 +35,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./img/fav/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="stylesheet" href="/css/fonts.css?v=20261207consent">
-<link rel="stylesheet" href="/css/site.css?v=20261201a">
+<link rel="stylesheet" href="/css/site.css?v=20261213guard">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -282,10 +282,15 @@
         <label for="lead-phone">Телефон</label>
         <span class="lead-ok" aria-hidden="true"></span>
       </div>
+      <div class="lead-hp" aria-hidden="true">
+        <label for="lead-website">Ваш сайт</label>
+        <input id="lead-website" type="text" name="website" value="" tabindex="-1" autocomplete="off">
+      </div>
       <label class="lead-check">
         <input type="checkbox" name="consent_pd" value="1" required>
         <span>Даю <a href="./consent.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a>, принимаю <a href="./privacy.html" target="_blank" rel="noopener">политику обработки персональных данных</a> и <a href="./offer.html" target="_blank" rel="noopener">публичную оферту</a></span>
       </label>
+      <div id="lead-captcha" class="lead-captcha" style="min-height:100px"></div>
       <p class="lead-error" role="alert" hidden></p>
       <button class="buy pulse" type="submit">Записаться на личную встречу</button>
       <p class="cta-soft">Программа длится 7 дней и стоит 65&nbsp;000&nbsp;₽.<br>Оплата только если примешь решение о старте.</p>
@@ -319,8 +324,8 @@ window.PAGE_SECTIONS = [
   {id:"book",key:"book",label:"Запись",headline:"4"}
 ];
 </script>
-<script src="/js/consent.js?v=20261207consent" defer></script>
-<script src="/js/site.js?v=20261207consent" defer></script>
+<script src="/js/consent.js?v=20261213guard" defer></script>
+<script src="/js/site.js?v=20261213guard" defer></script>
 
 </body>
 </html>

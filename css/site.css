@@ -838,6 +838,7 @@ footer a{text-decoration:underline;text-underline-offset:3px;color:#6a635a}
 
 /* Lead form on vstrecha — тёплая, спокойная */
 .lead-form{
+  position:relative;
   max-width:440px;
   margin-left:auto;
   margin-right:auto;
@@ -1019,6 +1020,19 @@ footer a{text-decoration:underline;text-underline-offset:3px;color:#6a635a}
 .lead-form.is-ready .buy{
   background:#2a2420;
   box-shadow:0 14px 36px rgba(22,20,17,.18);
+}
+.lead-hp{
+  position:absolute;
+  left:-10000px;
+  top:auto;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+}
+.lead-captcha{
+  margin:4px 0 2px;
+  display:flex;
+  justify-content:center;
 }
 .lead-error{
   color:var(--danger);

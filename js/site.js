@@ -133,16 +133,113 @@ function refreshLeadFormReady(form){
   return all;
 }
 
+let smartCaptchaScriptPromise = null;
+
+function loadSmartCaptchaScript(){
+  if (window.smartCaptcha) return Promise.resolve();
+  if (smartCaptchaScriptPromise) return smartCaptchaScriptPromise;
+  smartCaptchaScriptPromise = new Promise((resolve, reject) => {
+    const existing = document.querySelector('script[data-smartcaptcha]');
+    if (existing) {
+      existing.addEventListener("load", () => resolve());
+      existing.addEventListener("error", () => reject(new Error("captcha script")));
+      return;
+    }
+    const s = document.createElement("script");
+    s.src = "https://smartcaptcha.cloud.yandex.ru/captcha.js";
+    s.defer = true;
+    s.dataset.smartcaptcha = "1";
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error("captcha script"));
+    document.head.appendChild(s);
+  });
+  return smartCaptchaScriptPromise;
+}
+
+async function fetchFormGuard(){
+  const r = await fetch("/api/form_token.php", {
+    method: "GET",
+    headers: {"Accept": "application/json"},
+    cache: "no-store"
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok || !data.ok || !data.form_token || !data.smartcaptcha_client_key) {
+    throw new Error(data.message || "form token");
+  }
+  return data;
+}
+
+async function ensureLeadCaptcha(form){
+  if (form.__captchaReady) return form.__captchaReady;
+  form.__captchaReady = (async () => {
+    const guard = await fetchFormGuard();
+    form.__formToken = guard.form_token;
+    form.__formTokenAt = Date.now();
+    form.__formTokenTtl = (Number(guard.ttl) || 1800) * 1000;
+
+    await loadSmartCaptchaScript();
+    // captcha.js кладёт API асинхронно
+    let tries = 0;
+    while (!window.smartCaptcha && tries < 40) {
+      await new Promise(r => setTimeout(r, 50));
+      tries += 1;
+    }
+    if (!window.smartCaptcha) throw new Error("smartCaptcha missing");
+
+    const box = form.querySelector(".lead-captcha") || form.querySelector("#lead-captcha");
+    if (!box) throw new Error("captcha container");
+    box.innerHTML = "";
+    form.__captchaWidgetId = window.smartCaptcha.render(box, {
+      sitekey: guard.smartcaptcha_client_key,
+      hl: "ru",
+      callback: () => {
+        const errEl = form.querySelector(".lead-error");
+        if (errEl) errEl.hidden = true;
+      }
+    });
+    return true;
+  })().catch(err => {
+    form.__captchaReady = null;
+    throw err;
+  });
+  return form.__captchaReady;
+}
+
+async function refreshFormTokenIfNeeded(form){
+  const ttl = form.__formTokenTtl || 1800000;
+  const age = Date.now() - (form.__formTokenAt || 0);
+  if (form.__formToken && age < ttl - 60000) return form.__formToken;
+  const guard = await fetchFormGuard();
+  form.__formToken = guard.form_token;
+  form.__formTokenAt = Date.now();
+  form.__formTokenTtl = (Number(guard.ttl) || 1800) * 1000;
+  return form.__formToken;
+}
+
+function getSmartCaptchaToken(form){
+  if (!window.smartCaptcha) return "";
+  try {
+    if (typeof form.__captchaWidgetId !== "undefined") {
+      return window.smartCaptcha.getResponse(form.__captchaWidgetId) || "";
+    }
+    return window.smartCaptcha.getResponse() || "";
+  } catch {
+    return "";
+  }
+}
+
 async function submitLeadForm(form){
   const nameInput = form.querySelector("[name=name]");
   const emailInput = form.querySelector("[name=email]");
   const phoneInput = form.querySelector("[name=phone]");
+  const hpInput = form.querySelector("[name=website]");
   const name = (nameInput || {}).value || "";
   const email = (emailInput || {}).value || "";
   const phone = (phoneInput || {}).value || "";
   const errEl = form.querySelector(".lead-error");
   const btn = form.querySelector("[type=submit]");
-  const btnLabel = "Хочу на встречу";
+  const btnLabel = (btn && btn.dataset.label) || (btn && btn.textContent) || "Записаться на личную встречу";
+  if (btn && !btn.dataset.label) btn.dataset.label = btnLabel;
   function showErr(msg){
     if (errEl) { errEl.textContent = msg; errEl.hidden = false; }
   }
@@ -172,6 +269,12 @@ async function submitLeadForm(form){
     return;
   }
 
+  const smartToken = getSmartCaptchaToken(form);
+  if (!smartToken) {
+    showErr("Отметь «Я не робот»");
+    return;
+  }
+
   const utm = qsUtm();
   const analyticsOk = !!(window.SiteConsent && window.SiteConsent.hasAnalytics && window.SiteConsent.hasAnalytics());
   const cid = analyticsOk ? await getClientID() : "";
@@ -185,6 +288,7 @@ async function submitLeadForm(form){
   if (btn) { btn.disabled = true; btn.textContent = "Отправляем…"; }
 
   try {
+    const formToken = await refreshFormTokenIfNeeded(form);
     const r = await fetch("/api/submit.php", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
@@ -192,6 +296,9 @@ async function submitLeadForm(form){
         name: name.trim(),
         email: email.trim(),
         phone: phone.trim(),
+        website: (hpInput && hpInput.value) || "",
+        form_token: formToken,
+        "smart-token": smartToken,
         consent_pd: true,
         consent_pd_at: new Date().toISOString(),
         consent_version: "2026-12-07",
@@ -208,6 +315,11 @@ async function submitLeadForm(form){
     if (!r.ok || data.ok === false) {
       showErr(data.message || data.detail || "Не удалось отправить. Попробуй ещё раз.");
       if (btn) { btn.disabled = false; btn.textContent = btnLabel; }
+      try {
+        if (window.smartCaptcha && typeof form.__captchaWidgetId !== "undefined") {
+          window.smartCaptcha.reset(form.__captchaWidgetId);
+        }
+      } catch {}
       return;
     }
   } catch {
@@ -267,6 +379,12 @@ document.querySelectorAll("form.js-lead-form").forEach(form => {
   });
 
   refreshLeadFormReady(form);
+  ensureLeadCaptcha(form).catch(() => {
+    if (errEl) {
+      errEl.textContent = "Не удалось загрузить защиту формы. Обнови страницу.";
+      errEl.hidden = false;
+    }
+  });
 
   form.addEventListener("submit", e => {
     e.preventDefault();

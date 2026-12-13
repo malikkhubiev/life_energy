@@ -17,6 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 require_once dirname(__DIR__) . '/lib/storage.php';
 require_once dirname(__DIR__) . '/lib/rate_limit.php';
+require_once dirname(__DIR__) . '/lib/form_guard.php';
 
 $limit = rate_limit_hit('api_submit', 10, 10 * 60);
 if (!$limit['ok']) {
@@ -27,6 +28,37 @@ $raw = file_get_contents('php://input');
 $data = json_decode($raw ?: '', true);
 if (!is_array($data)) {
     $data = $_POST;
+}
+
+// Honeypot: бот заполнил скрытое поле — тихо «принимаем», ничего не сохраняем.
+if (form_guard_honeypot_tripped($data)) {
+    echo json_encode(['ok' => true, 'id' => 0], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+$formToken = trim((string)($data['form_token'] ?? ''));
+if (!form_guard_verify_token($formToken)) {
+    http_response_code(400);
+    echo json_encode([
+        'ok' => false,
+        'message' => 'Обнови страницу и отправь заявку ещё раз',
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+$smartToken = trim((string)(
+    $data['smart-token']
+    ?? $data['smart_token']
+    ?? $data['smartcaptcha_token']
+    ?? ''
+));
+if (!form_guard_verify_smartcaptcha($smartToken)) {
+    http_response_code(400);
+    echo json_encode([
+        'ok' => false,
+        'message' => 'Подтверди, что ты не робот',
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
 }
 
 $name = trim((string)($data['name'] ?? ''));

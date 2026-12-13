@@ -33,6 +33,15 @@ return [
         'goal' => 'booked_meeting',
         'oauth_token' => 'CHANGE_ME',
     ],
+    // Защита формы заявки (без cookie): подписанный токен + Yandex SmartCaptcha + honeypot
+    'form_guard' => [
+        'secret' => 'CHANGE_ME_LONG_RANDOM_HEX',
+        'token_ttl' => 86400, // 24 часа
+    ],
+    'smartcaptcha' => [
+        'client_key' => 'ysc1_CHANGE_ME', // ключ клиента (виджет)
+        'server_key' => 'ysc2_CHANGE_ME', // ключ сервера (validate)
+    ],
     'yookassa' => [
         'shop_id' => 'CHANGE_ME',
         'secret_key' => 'CHANGE_ME',
