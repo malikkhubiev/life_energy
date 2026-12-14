@@ -815,6 +815,8 @@ footer a{text-decoration:underline;text-underline-offset:3px;color:#6a635a}
 }
 .meet-cta{text-align:center;padding:90px 22px 110px;background:radial-gradient(ellipse at 50% 100%,rgba(176,122,58,.14),transparent 50%),linear-gradient(180deg,var(--bg),var(--bg-soft))}
 .meet-cta .free-note{max-width:640px;margin:28px auto 0;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:clamp(22px,2.8vw,30px);line-height:1.35;color:var(--ink)}
+.meet-cta .invite-shot{margin-top:36px}
+.meet-cta .invite-shot img{object-position:center 22%}
 .meet-cta .meet-points{max-width:680px;margin:42px auto 0;text-align:left}
 .meet-cta .meet-points h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:clamp(26px,3.2vw,36px);letter-spacing:-.02em;line-height:1.15;margin:0}
 .meet-cta .meet-points .list{margin-top:8px}
