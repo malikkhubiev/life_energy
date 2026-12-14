@@ -815,6 +815,9 @@ footer a{text-decoration:underline;text-underline-offset:3px;color:#6a635a}
 }
 .meet-cta{text-align:center;padding:90px 22px 110px;background:radial-gradient(ellipse at 50% 100%,rgba(176,122,58,.14),transparent 50%),linear-gradient(180deg,var(--bg),var(--bg-soft))}
 .meet-cta .free-note{max-width:640px;margin:28px auto 0;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:clamp(22px,2.8vw,30px);line-height:1.35;color:var(--ink)}
+.meet-cta .meet-points{max-width:680px;margin:42px auto 0;text-align:left}
+.meet-cta .meet-points h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:clamp(26px,3.2vw,36px);letter-spacing:-.02em;line-height:1.15;margin:0}
+.meet-cta .meet-points .list{margin-top:8px}
 .route-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:980px;margin:40px auto 0}
 .route-card{display:block;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:24px 22px;transition:transform .4s var(--ease),border-color .4s,box-shadow .4s}
 .route-card:hover{transform:translateY(-4px);border-color:var(--line-strong);box-shadow:0 16px 36px rgba(22,20,17,.08)}
