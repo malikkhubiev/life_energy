@@ -99,10 +99,25 @@ function visitors_track(array $data): ?array
         $sql = 'INSERT INTO visitors (' . implode(', ', $cols) . ') VALUES (' . implode(', ', $vals) . ')';
         $ins = $pdo->prepare($sql);
         $ins->execute($params);
-        return ['id' => (int)$pdo->lastInsertId(), 'dwell' => $dwell];
+        $id = (int)$pdo->lastInsertId();
+        visitors_notify_first_signals([
+            'prev_dwell' => 0,
+            'new_dwell' => $dwell,
+            'prev_vstrecha' => 0,
+            'new_vstrecha' => (int)($hits['hit_vstrecha'] ?? 0),
+            'prev_form' => 0,
+            'new_form' => $touchedForm,
+        ]);
+        return ['id' => $id, 'dwell' => $dwell];
     }
 
-    $newDwell = max((int)$row['max_dwell_sec'], $dwell);
+    $prevDwell = (int)$row['max_dwell_sec'];
+    $prevForm = (int)$row['touched_form'];
+    $prevVstrecha = (int)($row['hit_vstrecha'] ?? 0);
+    $newDwell = max($prevDwell, $dwell);
+    $newForm = max($prevForm, $touchedForm);
+    $newVstrecha = max($prevVstrecha, (int)($hits['hit_vstrecha'] ?? 0));
+
     $set = [
         'last_seen = NOW()',
         'max_dwell_sec = :dwell',
@@ -112,7 +127,7 @@ function visitors_track(array $data): ?array
     ];
     $params = [
         ':dwell' => $newDwell,
-        ':form' => max((int)$row['touched_form'], $touchedForm),
+        ':form' => $newForm,
         ':last_landing' => $landing !== '' ? $landing : (string)$row['last_landing'],
         ':first_landing' => ((string)$row['first_landing'] === '' && $landing !== '')
             ? $landing
@@ -133,7 +148,43 @@ function visitors_track(array $data): ?array
         'UPDATE visitors SET ' . implode(",\n            ", $set) . ' WHERE id = :id'
     );
     $upd->execute($params);
+
+    visitors_notify_first_signals([
+        'prev_dwell' => $prevDwell,
+        'new_dwell' => $newDwell,
+        'prev_vstrecha' => $prevVstrecha,
+        'new_vstrecha' => $newVstrecha,
+        'prev_form' => $prevForm,
+        'new_form' => $newForm,
+    ]);
+
     return ['id' => (int)$row['id'], 'dwell' => $newDwell];
+}
+
+/**
+ * Один раз на визитора: пуш в MAX при первом пересечении метрики.
+ * @param array{
+ *   prev_dwell:int,new_dwell:int,
+ *   prev_vstrecha:int,new_vstrecha:int,
+ *   prev_form:int,new_form:int
+ * } $s
+ */
+function visitors_notify_first_signals(array $s): void
+{
+    try {
+        require_once __DIR__ . '/notify.php';
+        if ((int)$s['prev_dwell'] < 60 && (int)$s['new_dwell'] >= 60) {
+            notify_traffic_signal('dwell_60');
+        }
+        if ((int)$s['prev_vstrecha'] < 1 && (int)$s['new_vstrecha'] >= 1) {
+            notify_traffic_signal('vstrecha');
+        }
+        if ((int)$s['prev_form'] < 1 && (int)$s['new_form'] >= 1) {
+            notify_traffic_signal('form');
+        }
+    } catch (Throwable $e) {
+        // трекинг не должен падать из‑за пуша
+    }
 }
 
 function traffic_stats(): array

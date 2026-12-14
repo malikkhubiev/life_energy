@@ -9,6 +9,68 @@ require_once __DIR__ . '/db.php';
 function notify_new_lead(array $lead): bool
 {
     $cfg = app_config();
+    $product = (string)(($cfg['product']['title'] ?? '') ?: 'Верни себе себя');
+    $siteUrl = rtrim((string)($cfg['site_url'] ?? 'https://malik-khubiev.ru'), '/');
+    $adminUrl = $siteUrl . '/leads.php';
+
+    [$dateStr, $timeStr] = notify_now_parts();
+    $text = "Новая заявка на «{$product}»\n"
+        . "Дата: {$dateStr}\n"
+        . "Время: {$timeStr}";
+
+    return notify_max_push($text, $adminUrl, 'Открыть заявки');
+}
+
+/**
+ * Пуш в MAX по поведенческим метрикам (один раз на визитора на событие).
+ * kind: dwell_60 | vstrecha | form
+ */
+function notify_traffic_signal(string $kind): bool
+{
+    $labels = [
+        'dwell_60' => 'На сайте больше 60 секунд',
+        'vstrecha' => 'Перешёл на страницу личной встречи',
+        'form' => 'Прикоснулся к форме',
+    ];
+    if (!isset($labels[$kind])) {
+        return false;
+    }
+
+    $cfg = app_config();
+    $siteUrl = rtrim((string)($cfg['site_url'] ?? 'https://malik-khubiev.ru'), '/');
+    $adminUrl = $siteUrl . '/traffic.php';
+
+    [$dateStr, $timeStr] = notify_now_parts();
+    $text = $labels[$kind] . "\n"
+        . "Дата: {$dateStr}\n"
+        . "Время: {$timeStr}";
+
+    return notify_max_push($text, $adminUrl, 'Открыть трафик');
+}
+
+/**
+ * @return array{0:string,1:string} [дата, время]
+ */
+function notify_now_parts(): array
+{
+    $cfg = app_config();
+    $notify = $cfg['notify'] ?? [];
+    $tzName = (string)($notify['timezone'] ?? 'Europe/Moscow');
+    try {
+        $tz = new DateTimeZone($tzName);
+    } catch (Throwable $e) {
+        $tz = new DateTimeZone('Europe/Moscow');
+    }
+    $when = new DateTimeImmutable('now', $tz);
+    return [$when->format('d.m.Y'), $when->format('H:i')];
+}
+
+/**
+ * Общая отправка в MAX. Без токена / при ошибке — false, без исключений наружу.
+ */
+function notify_max_push(string $text, string $adminUrl = '', string $buttonText = 'Открыть'): bool
+{
+    $cfg = app_config();
     $notify = $cfg['notify'] ?? [];
     if (empty($notify['enabled'])) {
         return false;
@@ -20,26 +82,8 @@ function notify_new_lead(array $lead): bool
         return false;
     }
 
-    $tzName = (string)($notify['timezone'] ?? 'Europe/Moscow');
     try {
-        $tz = new DateTimeZone($tzName);
-    } catch (Throwable $e) {
-        $tz = new DateTimeZone('Europe/Moscow');
-    }
-    $when = new DateTimeImmutable('now', $tz);
-    $dateStr = $when->format('d.m.Y');
-    $timeStr = $when->format('H:i');
-
-    $product = (string)(($cfg['product']['title'] ?? '') ?: 'Верни себе себя');
-    $siteUrl = rtrim((string)($cfg['site_url'] ?? 'https://malik-khubiev.ru'), '/');
-    $adminUrl = $siteUrl . '/leads.php';
-
-    $text = "Новая заявка на «{$product}»\n"
-        . "Дата: {$dateStr}\n"
-        . "Время: {$timeStr}";
-
-    try {
-        return max_send_message($token, $userId, $text, $adminUrl);
+        return max_send_message($token, $userId, $text, $adminUrl, $buttonText);
     } catch (Throwable $e) {
         return false;
     }
@@ -49,8 +93,13 @@ function notify_new_lead(array $lead): bool
  * POST /messages в MAX Bot API.
  * @see https://dev.max.ru/docs-api/methods/POST/messages/
  */
-function max_send_message(string $token, int $userId, string $text, string $adminUrl = ''): bool
-{
+function max_send_message(
+    string $token,
+    int $userId,
+    string $text,
+    string $adminUrl = '',
+    string $buttonText = 'Открыть заявки'
+): bool {
     $payload = [
         'text' => $text,
         'notify' => true,
@@ -63,7 +112,7 @@ function max_send_message(string $token, int $userId, string $text, string $admi
                 'buttons' => [[
                     [
                         'type' => 'link',
-                        'text' => 'Открыть заявки',
+                        'text' => $buttonText !== '' ? $buttonText : 'Открыть',
                         'url' => $adminUrl,
                     ],
                 ]],

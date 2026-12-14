@@ -13,7 +13,7 @@ return [
     ],
     'admin_password' => 'CHANGE_ME',
     'site_url' => 'https://malik-khubiev.ru',
-    // Пуш в MAX при новой заявке (без почты)
+    // Пуш в MAX: новая заявка + метрики (60 сек / встреча / форма)
     'notify' => [
         'enabled' => true,
         'timezone' => 'Europe/Moscow',
