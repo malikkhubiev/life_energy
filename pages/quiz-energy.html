@@ -10,112 +10,88 @@
 :root{
   --bg:#f8f6f2;--paper:#fffefa;--ink:#25251f;--muted:#77766f;
   --line:#e9e5dc;--accent:#8b7967;--accent-dark:#665545;
-  --soft:#eee8df;--rose:#eadbd5;--green:#e5e9df;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-button,input{font:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif}
+button,input{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .page{min-height:100vh;display:flex;flex-direction:column}
-.top{width:min(1120px,100%);margin:auto;padding:26px 28px 12px;display:flex;justify-content:space-between;align-items:center}
-.brand{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#82766b}
-.top-note{font-size:12px;color:var(--muted)}
-main{width:min(1120px,100%);margin:auto;padding:30px 28px 76px;display:grid;grid-template-columns: minmax(0,1.05fr) minmax(330px,.95fr);gap:64px;align-items:center}
-.copy{padding:24px 0}
-.eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--accent-dark);font-size:12px;letter-spacing:.13em;text-transform:uppercase;margin-bottom:24px}
-.eyebrow:before{content:"";width:24px;height:1px;background:var(--accent)}
-h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(42px,5.3vw,68px);line-height:1.04;letter-spacing:-.04em;margin:0 0 24px;max-width:620px}
-h1 em{font-weight:400;color:#9a8170}
-.lead{font-size:17px;line-height:1.65;color:#66645d;max-width:510px;margin:0 0 30px}
-.meta{display:flex;gap:22px;flex-wrap:wrap;color:var(--muted);font-size:13px}
-.meta span{display:flex;align-items:center;gap:8px}
-.dot{width:5px;height:5px;border-radius:50%;background:#a18c79}
-.visual{min-height:550px;position:relative;display:flex;align-items:center;justify-content:center}
-.visual-bg{position:absolute;inset:30px 0 20px 20px;border-radius:48% 48% 28px 28px;background:linear-gradient(145deg,#eee7df,#e8e2d9 55%,#ded7ce);overflow:hidden}
-.visual-bg:before,.visual-bg:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.55);border-radius:50%}
-.visual-bg:before{width:380px;height:380px;left:-80px;top:40px}
-.visual-bg:after{width:260px;height:260px;right:-60px;bottom:15px}
-.orb{position:relative;width:min(78%,390px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fffdf7 0,#e9dfd4 43%,#c9b9a9 100%);box-shadow:inset -18px -24px 45px rgba(111,91,73,.13),0 28px 70px rgba(93,78,62,.13);display:flex;align-items:center;justify-content:center}
-.orb:before{content:"";position:absolute;inset:12%;border:1px solid rgba(255,255,255,.7);border-radius:50%}
-.orb-word{font-family:Georgia,serif;font-size:clamp(28px,3vw,40px);font-style:italic;color:#766454;letter-spacing:-.04em;transform:rotate(-8deg)}
-.float{position:absolute;background:rgba(255,254,250,.88);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.8);border-radius:16px;padding:13px 16px;box-shadow:0 12px 32px rgba(65,53,43,.08);font-size:12px;color:#68635b}
-.float b{display:block;color:#403b35;font-size:14px;font-weight:500;margin-bottom:3px}
-.f1{top:13%;right:-2%}.f2{bottom:15%;left:-2%}
-.start{margin-top:36px;border:0;border-radius:999px;background:#766454;color:white;padding:17px 27px;cursor:pointer;transition:.2s;box-shadow:0 10px 24px rgba(118,100,84,.18)}
-.start:hover,.primary:hover{background:#5f4e40;transform:translateY(-1px)}
-.smallprint{font-size:11px;color:#969188;margin-top:14px}
-.quiz-shell{grid-column:1/-1;max-width:760px;width:100%;margin:0 auto;background:var(--paper);border:1px solid var(--line);border-radius:26px;padding:clamp(24px,5vw,52px);box-shadow:0 18px 60px rgba(53,45,36,.05)}
-.hidden{display:none!important}
-.quiz-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px}
-.step-label{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.progress{height:3px;background:#eeeae3;border-radius:9px;margin:0 0 36px;overflow:hidden}
-.progress span{display:block;height:100%;width:0;background:#998574;transition:width .35s}
-.question{font-family:Georgia,serif;font-weight:400;font-size:clamp(29px,4vw,42px);line-height:1.15;letter-spacing:-.025em;margin:0 0 12px}
-.hint{font-size:14px;color:var(--muted);line-height:1.55;margin:0 0 27px}
-.answers{display:grid;gap:11px}
-.answer{width:100%;text-align:left;border:1px solid var(--line);background:#fffefa;border-radius:15px;padding:12px 14px;display:flex;align-items:center;gap:14px;cursor:pointer;color:var(--ink);transition:.18s}
-.answer:hover{border-color:#b9a795;background:#fbf8f3}
-.answer.selected{border-color:#8e7967;background:#f3eee8}
-.answer-img{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none;background:#eee8df}
-.radio{width:19px;height:19px;border:1px solid #c9c0b5;border-radius:50%;flex:none;display:grid;place-items:center}
-.selected .radio:after{content:"";width:9px;height:9px;background:#806d5c;border-radius:50%}
-.answer-body{display:flex;align-items:flex-start;gap:12px;flex:1;min-width:0}
-.answer-text{font-size:15px;line-height:1.4}
-.controls{display:flex;justify-content:space-between;align-items:center;margin-top:30px;gap:16px}
-.back{border:0;background:none;color:#80796f;padding:12px 0;cursor:pointer}
-.primary{border:0;border-radius:999px;background:#766454;color:#fff;padding:15px 25px;cursor:pointer;transition:.2s}
-.primary:disabled{opacity:.35;cursor:not-allowed;transform:none}
-.email-card{text-align:center;max-width:560px;margin:auto}
+.top{width:min(960px,100%);margin:auto;padding:22px 20px 8px;display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#82766b;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.top-note{font-size:12px;color:var(--muted);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{width:min(960px,100%);margin:auto;padding:18px 20px 64px}
+.copy{padding:18px 0 8px;max-width:560px}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--accent-dark);font-size:11px;letter-spacing:.13em;text-transform:uppercase;margin-bottom:18px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.eyebrow:before{content:"";width:22px;height:1px;background:var(--accent)}
 .eyebrow.center{justify-content:center}
-.email-card .question{max-width:520px;margin:0 auto 15px}
-.email-card p{color:#706c64;line-height:1.6;font-size:15px}
-.result-preview{margin:26px auto;background:#f4efe9;border-radius:18px;padding:18px 20px;text-align:left;max-width:460px}
+.eyebrow.center:before{display:none}
+h1{font-weight:400;font-size:clamp(34px,7vw,56px);line-height:1.05;letter-spacing:-.03em;margin:0 0 16px}
+h1 em{font-style:italic;color:#9a8170}
+.lead{font-size:16px;line-height:1.6;color:#66645d;margin:0 0 22px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.meta{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.meta span{display:flex;align-items:center;gap:7px}
+.dot{width:5px;height:5px;border-radius:50%;background:#a18c79}
+.start{margin-top:28px;border:0;border-radius:999px;background:#766454;color:#fff;padding:15px 24px;cursor:pointer;transition:.2s;font-size:15px}
+.start:hover,.primary:hover{background:#5f4e40}
+.smallprint{font-size:11px;color:#969188;margin-top:12px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.quiz-shell{max-width:720px;width:100%;margin:12px auto 0;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:22px 22px 20px;box-shadow:0 14px 40px rgba(53,45,36,.05)}
+.hidden{display:none!important}
+.quiz-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.step-label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.progress{height:3px;background:#eeeae3;border-radius:9px;margin:0 0 16px;overflow:hidden}
+.progress span{display:block;height:100%;width:0;background:#998574;transition:width .35s}
+.question{font-weight:400;font-size:clamp(22px,4.4vw,32px);line-height:1.2;letter-spacing:-.02em;margin:0 0 8px}
+.hint{font-size:13px;color:var(--muted);line-height:1.45;margin:0 0 14px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.answer{
+  margin:0;padding:0;border:1px solid var(--line);background:#fffefa;border-radius:14px;
+  overflow:hidden;cursor:pointer;color:var(--ink);text-align:left;display:flex;flex-direction:column;
+  transition:border-color .15s,box-shadow .15s,transform .15s;
+}
+.answer:hover{border-color:#b9a795}
+.answer.selected{border-color:#8e7967;box-shadow:0 0 0 2px rgba(142,121,103,.22)}
+.answer-img{width:100%;aspect-ratio:1.15;object-fit:cover;display:block;background:#eee8df}
+.answer-text{
+  display:block;padding:10px 11px 12px;font-size:13px;line-height:1.35;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;flex:1;
+}
+.controls{display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:12px}
+.back{border:0;background:none;color:#80796f;padding:10px 0;cursor:pointer;font-size:14px}
+.primary{border:0;border-radius:999px;background:#766454;color:#fff;padding:13px 22px;cursor:pointer;transition:.2s;font-size:14px}
+.primary:disabled{opacity:.35;cursor:not-allowed}
+.email-card{text-align:center;max-width:520px;margin:auto}
+.email-card .question{max-width:480px;margin:0 auto 12px}
+.email-card p{color:#706c64;line-height:1.55;font-size:14px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.result-preview{margin:20px auto;background:#f4efe9;border-radius:16px;padding:16px 18px;text-align:left;max-width:420px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .result-preview small{color:#887969;text-transform:uppercase;letter-spacing:.1em;font-size:10px}
-.result-preview strong{display:block;font-family:Georgia,serif;font-weight:400;font-size:23px;margin:7px 0}
-.email-form{max-width:430px;margin:24px auto 0;text-align:left}
-.email-form label{font-size:12px;color:#777168;display:block;margin:0 0 8px 3px}
-.email-form input[type=email]{width:100%;border:1px solid #ded8ce;border-radius:12px;padding:16px 15px;background:#fffefa;outline:none}
+.result-preview strong{display:block;font-family:Georgia,serif;font-weight:400;font-size:21px;margin:6px 0}
+.email-form{max-width:400px;margin:20px auto 0;text-align:left}
+.email-form label{font-size:12px;color:#777168;display:block;margin:0 0 8px 3px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.email-form input[type=email]{width:100%;border:1px solid #ded8ce;border-radius:12px;padding:14px 14px;background:#fffefa;outline:none;font-size:15px}
 .email-form input:focus{border-color:#9b8775;box-shadow:0 0 0 3px rgba(155,135,117,.12)}
-.consent{display:flex;gap:9px;align-items:flex-start;font-size:11px;color:#858077;line-height:1.45;margin:14px 0 18px}
+.consent{display:flex;gap:9px;align-items:flex-start;font-size:11px;color:#858077;line-height:1.45;margin:12px 0 14px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .consent input{margin-top:2px;accent-color:#766454}
 .email-form .primary{width:100%}
-.privacy{font-size:10px;color:#a09a91;text-align:center;margin-top:12px}
-.result{text-align:center;max-width:600px;margin:auto}
-.result-hero{width:min(100%,420px);aspect-ratio:1;border-radius:24px;object-fit:cover;margin:0 auto 22px;display:block;background:#eee7df;box-shadow:0 16px 40px rgba(93,78,62,.1)}
-.result h2{font-family:Georgia,serif;font-weight:400;font-size:clamp(34px,4vw,48px);line-height:1.1;margin:0 0 16px}
-.result p{font-size:15px;line-height:1.7;color:#706c64}
-.result-box{margin:25px 0;background:#f5f1eb;border-radius:18px;padding:22px;text-align:left}
-.result-box h3{font-family:Georgia,serif;font-weight:400;font-size:22px;margin:0 0 8px}
-.result-box p{margin:0;font-size:14px}
-.result-cta{margin:28px 0 8px;padding:24px;background:linear-gradient(160deg,#f3eee8,#ebe4db);border-radius:20px;text-align:left}
-.result-cta h3{font-family:Georgia,serif;font-weight:400;font-size:24px;margin:0 0 10px;line-height:1.2}
-.result-cta p{margin:0 0 18px;font-size:14px;line-height:1.65;color:#706c64}
-.result-cta .primary{display:inline-flex;text-decoration:none;align-items:center}
-.observations{margin:0;padding-left:19px;color:#706c64;font-size:14px;line-height:1.65}.observations li+li{margin-top:7px}.score-card{margin:25px 0;padding:20px;background:#fffefa;border:1px solid var(--line);border-radius:18px;text-align:left}.score-heading{font-family:Georgia,serif;font-size:21px;margin-bottom:16px}.score-row{margin:13px 0}.score-label{display:flex;justify-content:space-between;font-size:12px;color:#706c64;margin-bottom:7px}.score-track{height:7px;background:#eeeae3;border-radius:20px;overflow:hidden}.score-fill{height:100%;border-radius:20px;background:#9a8170}.result-secondary{font-size:12px;color:#8b7967;text-transform:uppercase;letter-spacing:.08em;margin:4px 0 12px}.restart{background:none;border:0;color:#887969;text-decoration:underline;cursor:pointer;margin-top:20px}
-.form-error{color:#9b4d4d;font-size:13px;margin:10px 0 0;min-height:1.2em}
-footer{padding:20px 28px 30px;text-align:center;font-size:11px;color:#a09a91}
-@media(max-width:800px){
- main{display:block;padding:18px 20px 52px}
- .copy{padding:35px 0 10px}
- .visual{min-height:330px;margin:10px 0 0}
- .visual-bg{inset:15px 5px 15px 5px}
- .orb{width:250px}
- .f1{right:0;top:10%}.f2{left:0;bottom:10%}
- .top{padding:20px}
- .top-note{display:none}
+.form-error{color:#9b4d4d;font-size:13px;margin:10px 0 0;min-height:1.2em;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+footer{padding:16px 20px 28px;text-align:center;font-size:11px;color:#a09a91;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+@media(max-width:640px){
+  .top-note{display:none}
+  .quiz-shell{padding:14px 12px 12px;border-radius:16px;margin-top:8px}
+  .quiz-head{margin-bottom:10px}
+  .progress{margin-bottom:12px}
+  .question{font-size:clamp(18px,5.2vw,24px);margin-bottom:6px}
+  .hint{font-size:12px;margin:0 0 10px;line-height:1.4}
+  .answers{gap:7px}
+  .answer{border-radius:11px}
+  .answer-img{aspect-ratio:1.35}
+  .answer-text{padding:7px 8px 8px;font-size:11px;line-height:1.3}
+  .controls{margin-top:12px}
+  .primary{padding:11px 16px;font-size:13px}
+  .back{font-size:13px;padding:8px 0}
 }
-@media(max-width:480px){
- h1{font-size:43px}
- .lead{font-size:15px}
- .visual{min-height:290px}
- .orb{width:220px}
- .float{padding:10px 12px;font-size:10px}
- .float b{font-size:12px}
- .quiz-shell{padding:24px 18px;border-radius:20px}
- .answer{padding:12px;gap:10px}
- .answer-img{width:52px;height:52px;border-radius:10px}
- .answer-text{font-size:14px}
- .result-hero{border-radius:18px}
+@media(max-width:380px){
+  .answer-text{font-size:10.5px;padding:6px 7px 7px}
+  .answer-img{aspect-ratio:1.4}
 }
 </style>
 </head>
@@ -132,255 +108,220 @@ footer{padding:20px 28px 30px;text-align:center;font-size:11px;color:#a09a91}
       <h1>Куда уходит <em>твоя</em> энергия?</h1>
       <p class="lead">Иногда дело не в том, что у тебя мало сил. Возможно, слишком многое забирает внимание, а на себя почти ничего не остаётся. Ответь на 7 вопросов — и увидишь, какой сценарий сейчас сильнее всего влияет на твоё состояние.</p>
       <div class="meta"><span><i class="dot"></i> 7 коротких вопросов</span><span><i class="dot"></i> Около 3 минут</span><span><i class="dot"></i> Персональный разбор</span></div>
-      <button class="start" id="startBtn">Узнать, куда уходит энергия <span aria-hidden="true">→</span></button>
+      <button class="start" id="startBtn" type="button">Узнать, куда уходит энергия →</button>
       <div class="smallprint">Это не психологический диагноз, а повод внимательнее посмотреть на своё состояние.</div>
     </section>
 
-    <section class="visual" id="visual" aria-hidden="true">
-      <div class="visual-bg"></div><div class="orb"><div class="orb-word">внутри тебя</div></div>
-      <div class="float f1"><b>Твоё внимание</b>куда оно направлено?</div>
-      <div class="float f2"><b>Твои желания</b>слышно ли их сейчас?</div>
-    </section>
-
     <section class="quiz-shell hidden" id="quizShell" aria-live="polite">
-      <div class="quiz-head"><span class="step-label" id="stepLabel">Вопрос 1 из 7</span><span class="step-label">Выбирай то, что ближе</span></div>
+      <div class="quiz-head">
+        <span class="step-label" id="stepLabel">Вопрос 1 из 7</span>
+        <span class="step-label">Выбери то, что ближе</span>
+      </div>
       <div class="progress"><span id="progressBar"></span></div>
+
       <div id="questionArea">
         <h2 class="question" id="questionText"></h2>
         <p class="hint" id="questionHint"></p>
         <div class="answers" id="answers"></div>
-        <div class="controls"><button class="back" id="backBtn">← Назад</button><button class="primary" id="nextBtn" disabled>Дальше →</button></div>
+        <div class="controls">
+          <button class="back" id="backBtn" type="button">← Назад</button>
+          <button class="primary" id="nextBtn" type="button" disabled>Дальше →</button>
+        </div>
       </div>
+
       <div class="email-card hidden" id="emailGate">
         <div class="eyebrow center">Твой результат готов</div>
-        <h2 class="question">Оставь e-mail — и сразу откроется твоя картина</h2>
-        <p>По твоим ответам уже собран ведущий источник напряжения и дополнительный фактор. Результат откроется на этой странице сразу после сохранения почты.</p>
-        <div class="result-preview"><small>Внутри результата</small><strong>Твоя личная картина</strong><span>Ведущий сценарий · второй фактор · твои ответы · первый шаг</span></div>
+        <h2 class="question">Оставь e-mail — и откроется твоя картина</h2>
+        <p>По ответам уже собран ведущий источник напряжения и дополнительный фактор. После сохранения почты ты попадёшь на страницу с персональным разбором.</p>
+        <div class="result-preview">
+          <small>Внутри результата</small>
+          <strong>Твоя личная картина</strong>
+          <span>Ведущий сценарий · второй фактор · твои ответы · первый шаг</span>
+        </div>
         <form class="email-form" id="emailForm">
           <label for="email">Твой e-mail</label>
           <input id="email" name="email" type="email" placeholder="name@example.com" autocomplete="email" required>
-          <label class="consent"><input type="checkbox" id="consent" required><span>Я даю согласие на обработку персональных данных для получения результата квиза. С условиями можно ознакомиться в <a href="/privacy.html" target="_blank" rel="noopener">политике конфиденциальности</a>.</span></label>
-          <label class="consent marketing-consent"><input type="checkbox" id="marketingConsent"><span>Хочу иногда получать полезные письма и материалы о возвращении энергии и интереса к жизни. Согласие добровольное, его можно отозвать.</span></label>
-          <button class="primary" type="submit">Показать мой результат →</button>
+          <label class="consent">
+            <input type="checkbox" id="consent" required>
+            <span>Я даю согласие на обработку персональных данных для получения результата квиза. С условиями можно ознакомиться в <a href="/privacy.html" target="_blank" rel="noopener">политике конфиденциальности</a>.</span>
+          </label>
+          <label class="consent">
+            <input type="checkbox" id="marketingConsent">
+            <span>Хочу иногда получать полезные письма и материалы. Согласие добровольное, его можно отозвать.</span>
+          </label>
+          <button class="primary" type="submit">Открыть мой результат →</button>
           <div class="form-error" id="formError" role="alert"></div>
-          <div class="privacy">Мы не отправляем результат письмом — он откроется сразу здесь.</div>
         </form>
-      </div>
-      <div class="result hidden" id="resultArea">
-        <img class="result-hero" id="resultHero" alt="" width="420" height="420">
-        <div class="eyebrow center">Твой результат</div>
-        <h2 id="resultTitle"></h2><div class="result-secondary" id="secondaryLabel"></div><p id="resultLead"></p>
-        <div class="result-box"><h3>Что важно заметить</h3><p id="resultBody"></p></div>
-        <div class="result-box"><h3>Что ещё влияет на твоё состояние</h3><p id="secondaryText"></p></div>
-        <div class="result-box"><h3>Что я заметила в твоих ответах</h3><ul id="observations" class="observations"></ul></div>
-        <div class="result-box"><h3>С чего можно начать</h3><p id="resultStep"></p></div>
-        <div class="score-card"><div class="score-heading">Твои четыре направления</div><div id="scoreBars"></div></div>
-        <div class="result-cta">
-          <h3>Верни себе себя</h3>
-          <p>Если хочешь разобрать это глубже — начни с бесплатного диагностического созвона. Не переживай: мы сначала спокойно посмотрим на твою ситуацию, без давления и обязательств.</p>
-          <a class="primary" id="siteCta" href="/?from=quiz">Перейти на сайт программы →</a>
-        </div>
-        <p>Не нужно менять всю жизнь за один день. Иногда первый шаг — заметить, куда на самом деле направлены твои силы.</p>
-        <button class="restart" id="restartBtn">Пройти ещё раз</button>
       </div>
     </section>
   </main>
+
   <footer>© Верни себе себя · Квиз носит информационно-рефлексивный характер и не заменяет консультацию специалиста.</footer>
 </div>
+
+<script src="/js/quiz-core.js"></script>
 <script>
 window.QUIZ_LEAD_ENDPOINT = window.QUIZ_LEAD_ENDPOINT || '/api/quiz_submit.php';
-window.QUIZ_SITE_CLICK_ENDPOINT = window.QUIZ_SITE_CLICK_ENDPOINT || '/api/quiz_site_click.php';
-/*
-  Квиз оценивает четыре рабочих направления, а не ставит диагноз.
-  В каждом варианте ответа есть основной вклад (2 балла) и иногда дополнительный (1 балл).
-*/
-const IMG_BASE = '/img/quiz';
-const dimensions = [
- {name:'Перегрузка', color:'#9b5478', short:'слишком многое держишь на себе'},
- {name:'Потеря контакта с собой', color:'#a17c3c', short:'собственные желания звучат тише'},
- {name:'Энергия уходит другим', color:'#54836d', short:'себе часто оставляешь последнее место'},
- {name:'Внутреннее давление', color:'#666a9b', short:'требуешь от себя всё большего'}
-];
-const questions = [
- {q:'Когда у тебя появляется свободный вечер, что чаще всего происходит?',h:'Вспомни, как бывает обычно, а не как хотелось бы.',a:[
-  {t:0,s:3,text:'Я нахожу ещё дела: кажется, что сначала нужно всё закончить.'},
-  {t:1,s:null,text:'Я не понимаю, чего хочу, и могу бесконечно листать телефон.'},
-  {t:2,s:0,text:'Я остаюсь на связи и продолжаю решать вопросы близких.'},
-  {t:3,s:1,text:'Даже отдых кажется непродуктивным — будто я теряю время.'}
- ]},
- {q:'Что в последнее время забирает у тебя больше всего сил?',h:'Выбери то, что чаще всего отзывается внутри.',a:[
-  {t:0,s:3,text:'Постоянная необходимость всё контролировать и держать на себе.'},
-  {t:1,s:null,text:'Ощущение, что я живу по инерции и почти не чувствую интереса.'},
-  {t:2,s:1,text:'Чужие ожидания, просьбы и эмоциональные реакции.'},
-  {t:3,s:0,text:'Высокая планка: сколько бы ни сделала, всегда недостаточно.'}
- ]},
- {q:'Как ты обычно принимаешь решения о себе?',h:'Например, о желаниях, отдыхе, переменах или личном времени.',a:[
-  {t:0,s:2,text:'Сначала думаю обо всём, что ещё нужно успеть и предусмотреть.'},
-  {t:1,s:3,text:'Мне сложно выбрать: я не всегда понимаю, чего действительно хочу.'},
-  {t:2,s:0,text:'Учитываю, как мой выбор отразится на близких и окружающих.'},
-  {t:3,s:1,text:'Ставлю цель и требую от себя довести всё до идеального результата.'}
- ]},
- {q:'Что чаще всего происходит после напряжённого дня?',h:'Подумай о своём обычном состоянии вечером.',a:[
-  {t:0,s:3,text:'Я продолжаю мысленно составлять список дел и прокручивать задачи.'},
-  {t:1,s:null,text:'Мне трудно почувствовать удовольствие даже от того, что обычно нравилось.'},
-  {t:2,s:1,text:'Я переживаю о других и продолжаю мысленно быть рядом с ними.'},
-  {t:3,s:0,text:'Я вспоминаю, что сделала не так и что завтра нужно улучшить.'}
- ]},
- {q:'Что происходит с твоими желаниями?',h:'Здесь нет правильного ответа. Выбери самое близкое.',a:[
-  {t:0,s:1,text:'Я знаю, чего хочу, но постоянно откладываю это из-за дел.'},
-  {t:1,s:null,text:'Мне сложно вспомнить, что по-настоящему радует и увлекает.'},
-  {t:2,s:3,text:'Я часто выбираю то, что нужно другим, даже если хочу другого.'},
-  {t:3,s:1,text:'Я разрешаю себе желаемое, только когда всё заслужу или закончу.'}
- ]},
- {q:'Какая фраза сейчас ближе всего?',h:'Выбери ту, в которой узнаёшь себя.',a:[
-  {t:0,s:2,text:'«Если я отпущу контроль, всё может развалиться».'},
-  {t:1,s:3,text:'«Вроде всё нормально, но я почти ничего не чувствую».'},
-  {t:2,s:0,text:'«Для всех нахожу время, а для себя — не всегда».'},
-  {t:3,s:0,text:'«Я должна быть сильнее, быстрее и эффективнее».'}
- ]},
- {q:'Представь, что завтра у тебя появится больше внутреннего ресурса. Что изменится первым?',h:'Не пытайся отвечать красиво. Что действительно хочется?',a:[
-  {t:0,s:1,text:'Я смогу выдохнуть и перестать держать всё под контролем.'},
-  {t:1,s:null,text:'Я снова почувствую вкус к жизни, интерес и предвкушение.'},
-  {t:2,s:0,text:'Я начну чаще выбирать себя и спокойнее говорить «нет».'},
-  {t:3,s:1,text:'Я смогу действовать без постоянного внутреннего давления.'}
- ]}
-];
-const profiles = [
- {title:'Ты слишком многое держишь на себе',lead:'Похоже, заметная часть твоего ресурса уходит на ответственность, контроль и попытку заранее предусмотреть всё.',body:'Возможно, окружающие привыкли видеть тебя человеком, который справляется. Ты решаешь вопросы, принимаешь решения и удерживаешь множество деталей. Даже когда появляется свободное время, внутри может продолжаться список незавершённых дел. Отдых тогда превращается в ещё одну задачу.',step:'Выбери одну небольшую вещь, которую сегодня можно не контролировать, отложить или делегировать. Не нужно резко всё отпускать. Просто понаблюдай, что меняется, когда ты не берёшь на себя ещё одну задачу.'},
- {title:'Ты стала реже слышать собственные желания',lead:'Похоже, сейчас тебе может не хватать не столько свободного времени, сколько ясного ощущения: «чего хочу именно я».',body:'Когда долго живёшь в режиме обязанностей и привычных сценариев, собственные желания могут звучать всё тише. Можно продолжать справляться, достигать и выполнять планы — и при этом почти не чувствовать интереса или предвкушения. Это не означает, что с тобой что-то не так; это повод внимательнее прислушаться к себе.',step:'В течение дня отмечай моменты, в которых появляется хотя бы слабое любопытство или желание. Не требуй от себя немедленно почувствовать радость. Начни с вопроса: «Что сейчас было бы приятно именно мне?»'},
- {title:'Ты часто оставляешь себя на последнее место',lead:'Похоже, много внимания и сил уходит на людей, их ожидания и эмоциональные потребности.',body:'Ты можешь быть внимательной, заботливой и отзывчивой. Но иногда чужие просьбы и переживания занимают столько внутреннего пространства, что собственные планы снова откладываются. Важно различать искреннее желание помочь и автоматическую привычку соглашаться, чтобы никого не разочаровать.',step:'Перед одним привычным «да» сделай короткую паузу и спроси себя: «Я действительно этого хочу или просто боюсь отказать?» Начни с небольшого честного выбора в пользу себя.'},
- {title:'Ты живёшь под давлением собственной планки',lead:'Похоже, часть твоих сил уходит на постоянное стремление соответствовать высоким требованиям к себе.',body:'Ты привыкла развиваться, улучшать результаты и не останавливаться на достигнутом. Это могло многое тебе дать. Но если достигнутое быстро становится новой нормой, удовлетворение не успевает появиться: вместо него возникает следующая задача. Даже отдых может казаться тем, что нужно заслужить.',step:'Сегодня попробуй завершить день не списком того, что не успела, а тремя вещами, которые уже сделала. Не обесценивай результат только потому, что впереди есть новые цели.'}
-];
-const $=id=>document.getElementById(id);
-let index=0, selected=Array(questions.length).fill(null), scores=[0,0,0,0], ranking=[], quizLeadId=0;
 
-function answerImg(qIndex, aIndex){
- return `${IMG_BASE}/q${qIndex+1}-a${aIndex}.jpg`;
-}
-function profileImg(profileIndex){
- return `${IMG_BASE}/profile-${profileIndex}.jpg`;
-}
-function readCookie(name){
- const m=document.cookie.match(new RegExp('(?:^|; )'+name.replace(/([.$?*|{}()[\]\\/+^])/g,'\\$1')+'=([^;]*)'));
- return m?decodeURIComponent(m[1]):'';
-}
-function utmPayload(){
- const p=new URLSearchParams(location.search);
- const keys=['utm_source','utm_medium','utm_campaign','utm_content','utm_term','yclid'];
- const out={};
- keys.forEach(k=>{const v=p.get(k);if(v)out[k]=v;});
- return out;
+const { questions, dimensions, answerImg, calculateScores, makeObservations, saveResultPayload } = QuizCore;
+const $ = (id) => document.getElementById(id);
+
+let index = 0;
+let selected = Array(questions.length).fill(null);
+let scores = [0, 0, 0, 0];
+let ranking = [];
+
+function readCookie(name) {
+  const m = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/([.$?*|{}()[\]\\/+^])/g, '\\$1') + '=([^;]*)'));
+  return m ? decodeURIComponent(m[1]) : '';
 }
 
-function scrollToQuiz(){ $('quizShell').scrollIntoView({behavior:'smooth',block:'start'}); }
-function showQuiz(){ $('intro').classList.add('hidden');$('visual').classList.add('hidden');$('quizShell').classList.remove('hidden');renderQuestion();scrollToQuiz(); }
-function renderQuestion(){
- const q=questions[index];$('stepLabel').textContent=`Вопрос ${index+1} из ${questions.length}`;$('progressBar').style.width=`${(index/questions.length)*100}%`;
- $('questionText').textContent=q.q;$('questionHint').textContent=q.h;$('answers').innerHTML='';
- q.a.forEach((answer,i)=>{
-  const b=document.createElement('button');
-  b.type='button';
-  b.className='answer'+(selected[index]===i?' selected':'');
-  b.setAttribute('aria-pressed',selected[index]===i?'true':'false');
-  b.innerHTML=`<img class="answer-img" alt="" width="64" height="64"><span class="answer-body"><span class="radio"></span><span class="answer-text"></span></span>`;
-  b.querySelector('.answer-img').src=answerImg(index,i);
-  b.querySelector('.answer-text').textContent=answer.text;
-  b.addEventListener('click',()=>{selected[index]=i;renderQuestion();});
-  $('answers').appendChild(b);
- });
- $('backBtn').style.visibility=index===0?'hidden':'visible';$('nextBtn').disabled=selected[index]===null;$('nextBtn').textContent=index===questions.length-1?'Посмотреть результат →':'Дальше →';
+function utmPayload() {
+  const p = new URLSearchParams(location.search);
+  const out = {};
+  ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'yclid'].forEach((k) => {
+    const v = p.get(k);
+    if (v) out[k] = v;
+  });
+  return out;
 }
-function calculate(){
- scores=[0,0,0,0];
- selected.forEach((answerIndex,questionIndex)=>{const a=questions[questionIndex].a[answerIndex];if(!a)return;scores[a.t]+=2;if(a.s!==null)scores[a.s]+=1;});
- ranking=[0,1,2,3].sort((a,b)=>scores[b]-scores[a]||a-b);
+
+function scrollToQuiz() {
+  $('quizShell').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
-function makeSecondaryText(primary,secondary){
- const notes=[
- 'На фоне ответственности может усиливаться стремление всё предусмотреть. Поэтому даже пауза не всегда ощущается как настоящий отдых.',
- 'Когда собственные желания становятся менее ясными, бывает трудно понять, ради чего освобождать время. Важно не только уменьшать нагрузку, но и заново замечать, что тебе интересно.',
- 'Забота о других может незаметно смешиваться с привычкой отвечать за их настроение и комфорт. Здесь важно постепенно возвращать себе право выбирать.',
- 'Высокие требования к себе могут поддерживать движение вперёд, но одновременно мешать почувствовать удовлетворение от уже сделанного.'
- ];
- if(primary===secondary)return 'Второй фактор выражен почти так же сильно, как ведущий. Это может означать, что оба сценария сейчас переплетены и усиливают друг друга.';
- return `Вторым по выраженности в твоих ответах оказался фактор «${dimensions[secondary].name.toLowerCase()}». ${notes[secondary]}`;
+
+function showQuiz() {
+  $('intro').classList.add('hidden');
+  $('quizShell').classList.remove('hidden');
+  renderQuestion();
+  scrollToQuiz();
 }
-function makeObservations(){
- const out=[];selected.forEach((answerIndex,questionIndex)=>{const a=questions[questionIndex].a[answerIndex];if(a)out.push({q:questions[questionIndex].q,a:a.text});});
- const primary=ranking[0],secondary=ranking[1];
- const prioritized=out.filter((x,i)=>{const a=questions[i].a[selected[i]];return a.t===primary||a.s===primary||a.t===secondary||a.s===secondary;}).slice(0,3);
- return prioritized.length?prioritized:out.slice(0,3);
+
+function renderQuestion() {
+  const q = questions[index];
+  $('stepLabel').textContent = 'Вопрос ' + (index + 1) + ' из ' + questions.length;
+  $('progressBar').style.width = (index / questions.length) * 100 + '%';
+  $('questionText').textContent = q.q;
+  $('questionHint').textContent = q.h;
+  $('answers').innerHTML = '';
+
+  q.a.forEach((answer, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'answer' + (selected[index] === i ? ' selected' : '');
+    b.setAttribute('aria-pressed', selected[index] === i ? 'true' : 'false');
+    b.innerHTML = '<img class="answer-img" alt=""><span class="answer-text"></span>';
+    b.querySelector('.answer-img').src = answerImg(index, i);
+    b.querySelector('.answer-text').textContent = answer.text;
+    b.addEventListener('click', () => {
+      selected[index] = i;
+      renderQuestion();
+    });
+    $('answers').appendChild(b);
+  });
+
+  $('backBtn').style.visibility = index === 0 ? 'hidden' : 'visible';
+  $('nextBtn').disabled = selected[index] === null;
+  $('nextBtn').textContent = index === questions.length - 1 ? 'К результату →' : 'Дальше →';
 }
-function showGate(){calculate();$('questionArea').classList.add('hidden');$('emailGate').classList.remove('hidden');$('progressBar').style.width='100%';$('stepLabel').textContent='Ответы готовы';scrollToQuiz();}
-function showResult(){
- const primary=ranking[0],secondary=ranking[1],p=profiles[primary];
- $('emailGate').classList.add('hidden');$('resultArea').classList.remove('hidden');
- const hero=$('resultHero');
- hero.src=profileImg(primary);
- hero.alt=p.title;
- $('resultTitle').textContent=p.title;$('secondaryLabel').textContent=`Дополнительный фактор: ${dimensions[secondary].name.toLowerCase()}`;$('resultLead').textContent=p.lead;$('resultBody').textContent=p.body;$('resultStep').textContent=p.step;
- $('secondaryText').textContent=makeSecondaryText(primary,secondary);
- $('observations').innerHTML='';makeObservations().forEach(x=>{const li=document.createElement('li');li.textContent=`Ты отметила: «${x.a}»`; $('observations').appendChild(li);});
- $('scoreBars').innerHTML='';ranking.forEach(i=>{const row=document.createElement('div');row.className='score-row';const max=Math.max(...scores,1);row.innerHTML=`<div class="score-label"><span></span><span></span></div><div class="score-track"><div class="score-fill"></div></div>`;row.querySelector('.score-label span:first-child').textContent=dimensions[i].name;row.querySelector('.score-label span:last-child').textContent=`${scores[i]} балл${scores[i]===1?'':'а'}`;const fill=row.querySelector('.score-fill');fill.style.width=`${scores[i]/max*100}%`;fill.style.background=dimensions[i].color;$('scoreBars').appendChild(row);});
- const cta=$('siteCta');
- const qs=new URLSearchParams({from:'quiz',profile:String(primary)});
- if(quizLeadId)qs.set('qid',String(quizLeadId));
- cta.href='/?'+qs.toString();
- scrollToQuiz();
+
+function showGate() {
+  const calc = calculateScores(selected);
+  scores = calc.scores;
+  ranking = calc.ranking;
+  $('questionArea').classList.add('hidden');
+  $('emailGate').classList.remove('hidden');
+  $('progressBar').style.width = '100%';
+  $('stepLabel').textContent = 'Ответы готовы';
+  scrollToQuiz();
 }
-$('startBtn').addEventListener('click',showQuiz);
-$('nextBtn').addEventListener('click',()=>{if(selected[index]===null)return;if(index<questions.length-1){index++;renderQuestion();}else showGate();});
-$('backBtn').addEventListener('click',()=>{if(index>0){index--;renderQuestion();}});
-$('emailForm').addEventListener('submit',async e=>{
- e.preventDefault();
- const email=$('email').value.trim();
- const err=$('formError');
- err.textContent='';
- if(!email||!$('consent').checked)return;
- const endpoint=window.QUIZ_LEAD_ENDPOINT||'/api/quiz_submit.php';
- const payload={
-  email,
-  consent_personal_data:true,
-  consent_marketing:$('marketingConsent').checked,
-  quiz:'energy-7-v2',
-  answers:selected.map((answerIndex,i)=>({question:i+1,answer_index:answerIndex,answer_text:questions[i].a[answerIndex].text})),
-  scores,
-  primary_profile:dimensions[ranking[0]].name,
-  secondary_profile:dimensions[ranking[1]].name,
-  created_at:new Date().toISOString(),
-  visitor_key:readCookie('vk'),
-  landing_url:location.href,
-  referrer:document.referrer||'',
-  ...utmPayload()
- };
- const btn=$('emailForm').querySelector('button[type=submit]');
- btn.disabled=true;btn.textContent='Сохраняем…';
- try{
-  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-  const data=await response.json().catch(()=>({}));
-  if(!response.ok||!data.ok)throw new Error(data.message||('HTTP '+response.status));
-  quizLeadId=Number(data.id)||0;
-  showResult();
- }catch(errObj){
-  err.textContent=errObj.message||'Не удалось сохранить. Проверь соединение и попробуй ещё раз.';
-  btn.disabled=false;btn.textContent='Показать мой результат →';
- }
+
+$('startBtn').addEventListener('click', showQuiz);
+$('nextBtn').addEventListener('click', () => {
+  if (selected[index] === null) return;
+  if (index < questions.length - 1) {
+    index += 1;
+    renderQuestion();
+  } else {
+    showGate();
+  }
 });
-$('siteCta').addEventListener('click',()=>{
- if(!quizLeadId)return;
- const endpoint=window.QUIZ_SITE_CLICK_ENDPOINT||'/api/quiz_site_click.php';
- const fd=new FormData();
- fd.append('id',String(quizLeadId));
- if(navigator.sendBeacon){
-  navigator.sendBeacon(endpoint,fd);
- }else{
-  fetch(endpoint,{method:'POST',body:fd,keepalive:true}).catch(()=>{});
- }
+$('backBtn').addEventListener('click', () => {
+  if (index > 0) {
+    index -= 1;
+    renderQuestion();
+  }
 });
-$('restartBtn').addEventListener('click',()=>{
- index=0;selected=Array(questions.length).fill(null);scores=[0,0,0,0];ranking=[];quizLeadId=0;
- $('resultArea').classList.add('hidden');$('emailGate').classList.add('hidden');$('questionArea').classList.remove('hidden');
- $('formError').textContent='';renderQuestion();scrollToQuiz();
+
+$('emailForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = $('email').value.trim();
+  const err = $('formError');
+  err.textContent = '';
+  if (!email || !$('consent').checked) return;
+
+  const endpoint = window.QUIZ_LEAD_ENDPOINT || '/api/quiz_submit.php';
+  const payload = {
+    email,
+    consent_personal_data: true,
+    consent_marketing: $('marketingConsent').checked,
+    quiz: 'energy-7-v2',
+    answers: selected.map((answerIndex, i) => ({
+      question: i + 1,
+      answer_index: answerIndex,
+      answer_text: questions[i].a[answerIndex].text,
+    })),
+    scores,
+    primary_profile: dimensions[ranking[0]].name,
+    secondary_profile: dimensions[ranking[1]].name,
+    created_at: new Date().toISOString(),
+    visitor_key: readCookie('vk'),
+    landing_url: location.href,
+    referrer: document.referrer || '',
+    ...utmPayload(),
+  };
+
+  const btn = $('emailForm').querySelector('button[type=submit]');
+  btn.disabled = true;
+  btn.textContent = 'Открываем…';
+
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.ok) {
+      throw new Error((data && data.message) || 'Не удалось сохранить. Попробуй ещё раз.');
+    }
+
+    const quizLeadId = Number(data.id) || 0;
+    saveResultPayload({
+      qid: quizLeadId,
+      selected,
+      scores,
+      ranking,
+      primary: ranking[0],
+      secondary: ranking[1],
+      observations: makeObservations(selected, ranking),
+      created_at: new Date().toISOString(),
+    });
+
+    const qs = new URLSearchParams({
+      p: String(ranking[0]),
+      s: String(ranking[1]),
+    });
+    if (quizLeadId) qs.set('qid', String(quizLeadId));
+    location.href = '/quiz-result.html?' + qs.toString();
+  } catch (errObj) {
+    const msg = String(errObj && errObj.message ? errObj.message : '');
+    err.textContent = /^HTTP\s+\d+/i.test(msg)
+      ? 'Не удалось сохранить. Попробуй ещё раз.'
+      : (msg || 'Не удалось сохранить. Попробуй ещё раз.');
+    btn.disabled = false;
+    btn.textContent = 'Открыть мой результат →';
+  }
 });
 </script>
 </body>

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f6f2">
+<meta name="robots" content="noindex">
+<meta name="description" content="Твой персональный результат мини-квиза «Куда уходит твоя энергия?».">
+<title>Твой результат — Верни себе себя</title>
+<style>
+:root{
+  --bg:#f8f6f2;--paper:#fffefa;--ink:#25251f;--muted:#77766f;
+  --line:#e9e5dc;--accent:#8b7967;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.page{min-height:100vh;display:flex;flex-direction:column}
+.top{width:min(760px,100%);margin:auto;padding:22px 20px 8px;display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#82766b;text-decoration:none}
+.top-note{font-size:12px;color:var(--muted)}
+main{width:min(760px,100%);margin:auto;padding:18px 20px 64px}
+.shell{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:clamp(22px,4vw,40px);box-shadow:0 14px 40px rgba(53,45,36,.05)}
+.eyebrow{display:flex;justify-content:center;color:#665545;font-size:11px;letter-spacing:.13em;text-transform:uppercase;margin-bottom:16px}
+.result{text-align:center;max-width:600px;margin:auto}
+.result-hero{width:min(100%,420px);aspect-ratio:1;border-radius:22px;object-fit:cover;margin:0 auto 20px;display:block;background:#eee7df;box-shadow:0 14px 36px rgba(93,78,62,.1)}
+.result h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(28px,5vw,44px);line-height:1.12;margin:0 0 12px}
+.result-secondary{font-size:12px;color:#8b7967;text-transform:uppercase;letter-spacing:.08em;margin:0 0 12px}
+.result > p{font-size:15px;line-height:1.7;color:#706c64;margin:0 0 8px}
+.result-box{margin:22px 0;background:#f5f1eb;border-radius:16px;padding:18px 20px;text-align:left}
+.result-box h2{font-family:Georgia,serif;font-weight:400;font-size:20px;margin:0 0 8px}
+.result-box p{margin:0;font-size:14px;line-height:1.65;color:#706c64}
+.observations{margin:0;padding-left:18px;color:#706c64;font-size:14px;line-height:1.65}
+.observations li+li{margin-top:6px}
+.score-card{margin:22px 0;padding:18px;background:#fffefa;border:1px solid var(--line);border-radius:16px;text-align:left}
+.score-heading{font-family:Georgia,serif;font-size:20px;margin-bottom:14px}
+.score-row{margin:12px 0}
+.score-label{display:flex;justify-content:space-between;font-size:12px;color:#706c64;margin-bottom:6px}
+.score-track{height:7px;background:#eeeae3;border-radius:20px;overflow:hidden}
+.score-fill{height:100%;border-radius:20px;background:#9a8170}
+.result-cta{margin:26px 0 10px;padding:22px;background:linear-gradient(160deg,#f3eee8,#ebe4db);border-radius:18px;text-align:left}
+.result-cta h2{font-family:Georgia,serif;font-weight:400;font-size:22px;margin:0 0 10px;line-height:1.2}
+.result-cta p{margin:0 0 16px;font-size:14px;line-height:1.65;color:#706c64}
+.cta{display:inline-flex;align-items:center;border:0;border-radius:999px;background:#766454;color:#fff;padding:13px 22px;text-decoration:none;font-size:14px}
+.cta:hover{background:#5f4e40}
+.restart{display:inline-block;background:none;border:0;color:#887969;text-decoration:underline;cursor:pointer;margin-top:18px;font-size:14px}
+.hidden{display:none!important}
+.missing{text-align:center;padding:40px 10px}
+.missing a{color:#665545}
+footer{padding:16px 20px 28px;text-align:center;font-size:11px;color:#a09a91}
+@media(max-width:480px){
+  .shell{padding:18px 14px;border-radius:16px}
+  .result-hero{border-radius:16px}
+  .top-note{display:none}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <a class="brand" href="/">Верни себе себя</a>
+    <div class="top-note">Твой персональный разбор</div>
+  </header>
+
+  <main>
+    <section class="shell" id="resultShell">
+      <div class="result" id="resultArea">
+        <img class="result-hero" id="resultHero" alt="" width="420" height="420">
+        <div class="eyebrow">Твой результат</div>
+        <h1 id="resultTitle"></h1>
+        <div class="result-secondary" id="secondaryLabel"></div>
+        <p id="resultLead"></p>
+        <div class="result-box"><h2>Что важно заметить</h2><p id="resultBody"></p></div>
+        <div class="result-box"><h2>Что ещё влияет на твоё состояние</h2><p id="secondaryText"></p></div>
+        <div class="result-box"><h2>Что я заметила в твоих ответах</h2><ul id="observations" class="observations"></ul></div>
+        <div class="result-box"><h2>С чего можно начать</h2><p id="resultStep"></p></div>
+        <div class="score-card"><div class="score-heading">Твои четыре направления</div><div id="scoreBars"></div></div>
+        <div class="result-cta">
+          <h2>Верни себе себя</h2>
+          <p>Если хочешь разобрать это глубже — начни с бесплатного диагностического созвона. Не переживай: мы сначала спокойно посмотрим на твою ситуацию, без давления и обязательств.</p>
+          <a class="cta" id="siteCta" href="/?from=quiz">Перейти на сайт программы →</a>
+        </div>
+        <p>Не нужно менять всю жизнь за один день. Иногда первый шаг — заметить, куда на самом деле направлены твои силы.</p>
+        <a class="restart" href="/quiz.html">Пройти ещё раз</a>
+      </div>
+      <div class="missing hidden" id="missingArea">
+        <p>Результат не найден. Пройди квиз ещё раз — это займёт пару минут.</p>
+        <p><a href="/quiz.html">К квизу →</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer>© Верни себе себя · Квиз носит информационно-рефлексивный характер и не заменяет консультацию специалиста.</footer>
+</div>
+
+<script src="/js/quiz-core.js"></script>
+<script>
+window.QUIZ_SITE_CLICK_ENDPOINT = window.QUIZ_SITE_CLICK_ENDPOINT || '/api/quiz_site_click.php';
+
+const {
+  dimensions,
+  profiles,
+  profileImg,
+  makeSecondaryText,
+  loadResultPayload,
+} = QuizCore;
+
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const stored = loadResultPayload() || {};
+
+function clampProfile(n) {
+  const v = Number(n);
+  return Number.isFinite(v) && v >= 0 && v <= 3 ? v : null;
+}
+
+const primary = clampProfile(stored.primary ?? params.get('p'));
+const secondary = clampProfile(stored.secondary ?? params.get('s')) ?? (primary === null ? null : (primary + 1) % 4);
+const scores = Array.isArray(stored.scores) ? stored.scores : [0, 0, 0, 0];
+const ranking = Array.isArray(stored.ranking) && stored.ranking.length
+  ? stored.ranking
+  : [0, 1, 2, 3].sort((a, b) => (scores[b] || 0) - (scores[a] || 0) || a - b);
+const observations = Array.isArray(stored.observations) ? stored.observations : [];
+const quizLeadId = Number(stored.qid || params.get('qid') || 0) || 0;
+
+if (primary === null) {
+  $('resultArea').classList.add('hidden');
+  $('missingArea').classList.remove('hidden');
+} else {
+  const p = profiles[primary];
+  const hero = $('resultHero');
+  hero.src = profileImg(primary);
+  hero.alt = p.title;
+  $('resultTitle').textContent = p.title;
+  $('secondaryLabel').textContent = 'Дополнительный фактор: ' + dimensions[secondary].name.toLowerCase();
+  $('resultLead').textContent = p.lead;
+  $('resultBody').textContent = p.body;
+  $('resultStep').textContent = p.step;
+  $('secondaryText').textContent = makeSecondaryText(primary, secondary);
+
+  const obs = $('observations');
+  obs.innerHTML = '';
+  if (observations.length) {
+    observations.forEach((x) => {
+      const li = document.createElement('li');
+      li.textContent = 'Ты отметила: «' + x.a + '»';
+      obs.appendChild(li);
+    });
+  } else {
+    const li = document.createElement('li');
+    li.textContent = 'Ты прошла квиз и получила ведущий сценарий по своим ответам.';
+    obs.appendChild(li);
+  }
+
+  const bars = $('scoreBars');
+  bars.innerHTML = '';
+  const max = Math.max(...scores, 1);
+  ranking.forEach((i) => {
+    const row = document.createElement('div');
+    row.className = 'score-row';
+    row.innerHTML = '<div class="score-label"><span></span><span></span></div><div class="score-track"><div class="score-fill"></div></div>';
+    row.querySelector('.score-label span:first-child').textContent = dimensions[i].name;
+    const n = scores[i] || 0;
+    row.querySelector('.score-label span:last-child').textContent = n + ' балл' + (n === 1 ? '' : 'а');
+    const fill = row.querySelector('.score-fill');
+    fill.style.width = (n / max) * 100 + '%';
+    fill.style.background = dimensions[i].color;
+    bars.appendChild(row);
+  });
+
+  const qs = new URLSearchParams({ from: 'quiz', profile: String(primary) });
+  if (quizLeadId) qs.set('qid', String(quizLeadId));
+  $('siteCta').href = '/?' + qs.toString();
+}
+
+$('siteCta').addEventListener('click', () => {
+  if (!quizLeadId) return;
+  const endpoint = window.QUIZ_SITE_CLICK_ENDPOINT || '/api/quiz_site_click.php';
+  const fd = new FormData();
+  fd.append('id', String(quizLeadId));
+  if (navigator.sendBeacon) {
+    navigator.sendBeacon(endpoint, fd);
+  } else {
+    fetch(endpoint, { method: 'POST', body: fd, keepalive: true }).catch(() => {});
+  }
+});
+</script>
+</body>
+</html>
