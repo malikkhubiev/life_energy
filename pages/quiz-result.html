@@ -7,9 +7,6 @@
 <meta name="robots" content="noindex">
 <meta name="description" content="Твой персональный результат мини-квиза «Куда уходит твоя энергия?».">
 <title>Твой результат — Верни себе себя</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f3f0eb;--paper:#fffcf7;--ink:#1f1d1a;--muted:#7a756c;
@@ -17,38 +14,39 @@
 }
 *{box-sizing:border-box}
 body{
-  margin:0;color:var(--ink);font-family:Manrope,system-ui,sans-serif;
+  margin:0;color:var(--ink);
+  font-family:Georgia,"Times New Roman",serif;
   background:radial-gradient(900px 500px at 80% 0%,#ebe3d7 0%,transparent 55%),var(--bg);
 }
+.ui{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .page{min-height:100vh;display:flex;flex-direction:column}
 .top{width:min(760px,100%);margin:auto;padding:22px 20px 8px;display:flex;justify-content:space-between;align-items:center}
 .brand{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#6f675c;text-decoration:none}
 .top-note{font-size:12px;color:var(--muted)}
 main{width:min(760px,100%);margin:auto;padding:18px 20px 64px}
-.shell{background:rgba(255,252,247,.9);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,4vw,40px);box-shadow:0 18px 44px rgba(45,40,34,.06)}
-.eyebrow{display:flex;justify-content:center;color:var(--accent);font-size:11px;letter-spacing:.13em;text-transform:uppercase;margin-bottom:16px;font-weight:500}
+.shell{background:rgba(255,252,247,.95);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,4vw,40px);box-shadow:0 18px 44px rgba(45,40,34,.06)}
+.eyebrow{display:flex;justify-content:center;color:var(--accent);font-size:11px;letter-spacing:.13em;text-transform:uppercase;margin-bottom:16px;font-weight:600}
 .result{text-align:center;max-width:600px;margin:auto}
-.result-hero{width:min(100%,420px);aspect-ratio:1;border-radius:22px;object-fit:cover;margin:0 auto 20px;display:block;background:#ebe4da;box-shadow:0 14px 36px rgba(47,58,52,.1)}
-.result h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:clamp(28px,5vw,44px);line-height:1.12;margin:0 0 12px}
+.result-hero{width:min(100%,420px);aspect-ratio:1;border-radius:22px;object-fit:cover;margin:0 auto 20px;display:block;background:#ebe4da}
+.result h1{font-weight:400;font-size:clamp(28px,5vw,44px);line-height:1.12;margin:0 0 12px}
 .result-secondary{font-size:12px;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin:0 0 12px}
 .result > p{font-size:15px;line-height:1.7;color:#5f5a52;margin:0 0 8px}
 .result-box{margin:22px 0;background:rgba(47,58,52,.05);border-radius:16px;padding:18px 20px;text-align:left}
-.result-box h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:22px;margin:0 0 8px}
-.result-box p{margin:0;font-size:14px;line-height:1.65;color:#5f5a52}
-.observations{margin:0;padding-left:18px;color:#5f5a52;font-size:14px;line-height:1.65}
+.result-box h2{font-weight:400;font-size:22px;margin:0 0 8px}
+.result-box p,.observations{margin:0;font-size:14px;line-height:1.65;color:#5f5a52}
+.observations{padding-left:18px}
 .observations li+li{margin-top:6px}
 .score-card{margin:22px 0;padding:18px;background:#fff;border:1px solid var(--line);border-radius:16px;text-align:left}
-.score-heading{font-family:"Cormorant Garamond",Georgia,serif;font-size:22px;margin-bottom:14px}
+.score-heading{font-size:22px;margin-bottom:14px}
 .score-row{margin:12px 0}
 .score-label{display:flex;justify-content:space-between;font-size:12px;color:#5f5a52;margin-bottom:6px}
 .score-track{height:7px;background:rgba(40,36,30,.08);border-radius:20px;overflow:hidden}
 .score-fill{height:100%;border-radius:20px;background:#9a8170}
 .result-cta{margin:26px 0 10px;padding:22px;background:linear-gradient(160deg,#eef1ef,#e5e9e6);border-radius:18px;text-align:left}
-.result-cta h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:24px;margin:0 0 10px;line-height:1.2}
+.result-cta h2{font-weight:400;font-size:24px;margin:0 0 10px;line-height:1.2}
 .result-cta p{margin:0 0 16px;font-size:14px;line-height:1.65;color:#5f5a52}
-.cta{display:inline-flex;align-items:center;border:0;border-radius:999px;background:var(--select);color:#fff;padding:13px 22px;text-decoration:none;font-size:14px;font-weight:500}
-.cta:hover{background:#24302b}
-.restart{display:inline-block;background:none;border:0;color:#7a756c;text-decoration:underline;cursor:pointer;margin-top:18px;font-size:14px}
+.cta{display:inline-flex;align-items:center;border:0;border-radius:999px;background:var(--select);color:#fff;padding:13px 22px;text-decoration:none;font-size:14px;font-weight:600}
+.restart{display:inline-block;color:#7a756c;margin-top:18px;font-size:14px}
 .hidden{display:none!important}
 .missing{text-align:center;padding:40px 10px}
 .missing a{color:var(--accent)}
@@ -62,176 +60,203 @@ footer{padding:16px 20px 28px;text-align:center;font-size:11px;color:#958e84}
 </head>
 <body>
 <div class="page">
-  <header class="top">
+  <header class="top ui">
     <a class="brand" href="/">Верни себе себя</a>
     <div class="top-note">Твой персональный разбор</div>
   </header>
 
   <main>
-    <section class="shell" id="resultShell">
+    <section class="shell">
       <div class="result hidden" id="resultArea">
         <img class="result-hero" id="resultHero" alt="" width="420" height="420">
-        <div class="eyebrow">Твой результат</div>
+        <div class="eyebrow ui">Твой результат</div>
         <h1 id="resultTitle"></h1>
-        <div class="result-secondary" id="secondaryLabel"></div>
-        <p id="resultLead"></p>
-        <div class="result-box"><h2>Что важно заметить</h2><p id="resultBody"></p></div>
-        <div class="result-box"><h2>Что ещё влияет на твоё состояние</h2><p id="secondaryText"></p></div>
-        <div class="result-box"><h2>Что видно по твоим ответам</h2><ul id="observations" class="observations"></ul></div>
-        <div class="result-box"><h2>С чего можно начать</h2><p id="resultStep"></p></div>
-        <div class="score-card"><div class="score-heading">Твои четыре направления</div><div id="scoreBars"></div></div>
+        <div class="result-secondary ui" id="secondaryLabel"></div>
+        <p class="ui" id="resultLead"></p>
+        <div class="result-box"><h2>Что важно заметить</h2><p class="ui" id="resultBody"></p></div>
+        <div class="result-box"><h2>Что ещё влияет на твоё состояние</h2><p class="ui" id="secondaryText"></p></div>
+        <div class="result-box"><h2>Что видно по твоим ответам</h2><ul id="observations" class="observations ui"></ul></div>
+        <div class="result-box"><h2>С чего можно начать</h2><p class="ui" id="resultStep"></p></div>
+        <div class="score-card"><div class="score-heading">Твои четыре направления</div><div id="scoreBars" class="ui"></div></div>
         <div class="result-cta">
           <h2>Верни себе себя</h2>
-          <p>Если хочешь разобрать это глубже — начни с бесплатного диагностического созвона. Не переживай: мы сначала спокойно посмотрим на твою ситуацию, без давления и обязательств.</p>
-          <a class="cta" id="siteCta" href="/?from=quiz">Перейти на сайт программы →</a>
+          <p class="ui">Если хочешь разобрать это глубже — начни с бесплатного диагностического созвона. Не переживай: мы сначала спокойно посмотрим на твою ситуацию, без давления и обязательств.</p>
+          <a class="cta ui" id="siteCta" href="/?from=quiz">Перейти на сайт программы →</a>
         </div>
-        <p>Не нужно менять всю жизнь за один день. Иногда первый шаг — заметить, куда на самом деле направлены твои силы.</p>
-        <a class="restart" href="/quiz.html">Пройти ещё раз</a>
+        <p class="ui">Не нужно менять всю жизнь за один день. Иногда первый шаг — заметить, куда на самом деле направлены твои силы.</p>
+        <a class="restart ui" href="/quiz.html">Пройти ещё раз</a>
       </div>
-      <div class="missing" id="missingArea">
+      <div class="missing ui" id="missingArea">
         <p>Загружаю результат…</p>
       </div>
     </section>
   </main>
 
-  <footer>© Верни себе себя · Квиз носит информационно-рефлексивный характер и не заменяет консультацию специалиста.</footer>
+  <footer class="ui">© Верни себе себя · Квиз носит информационно-рефлексивный характер и не заменяет консультацию специалиста.</footer>
 </div>
 
-<script src="/js/quiz-core.js"></script>
 <script>
 (function () {
-  window.QUIZ_SITE_CLICK_ENDPOINT = window.QUIZ_SITE_CLICK_ENDPOINT || '/api/quiz_site_click.php';
+  var IMG_VER = '20261215c';
+  var dimensions = [
+    { name: 'Перегрузка', color: '#9b5478' },
+    { name: 'Потеря контакта с собой', color: '#a17c3c' },
+    { name: 'Энергия уходит другим', color: '#54836d' },
+    { name: 'Внутреннее давление', color: '#666a9b' }
+  ];
+  var profiles = [
+    {
+      title: 'Ты слишком многое держишь на себе',
+      lead: 'Похоже, заметная часть твоего ресурса уходит на ответственность, контроль и попытку заранее предусмотреть всё.',
+      body: 'Возможно, окружающие привыкли видеть тебя человеком, который справляется. Ты решаешь вопросы, принимаешь решения и удерживаешь множество деталей. Даже когда появляется свободное время, внутри может продолжаться список незавершённых дел. Отдых тогда превращается в ещё одну задачу.',
+      step: 'Выбери одну небольшую вещь, которую сегодня можно не контролировать, отложить или делегировать. Не нужно резко всё отпускать. Просто понаблюдай, что меняется, когда ты не берёшь на себя ещё одну задачу.'
+    },
+    {
+      title: 'Ты реже слышишь собственные желания',
+      lead: 'Похоже, сейчас тебе может не хватать не столько свободного времени, сколько ясного ощущения: «чего хочу именно я».',
+      body: 'Когда долго живёшь в режиме обязанностей и привычных сценариев, собственные желания могут звучать всё тише. Можно продолжать справляться, достигать и выполнять планы — и при этом почти не чувствовать интереса или предвкушения. Это не означает, что с тобой что-то не так; это повод внимательнее прислушаться к себе.',
+      step: 'В течение дня отмечай моменты, в которых появляется хотя бы слабое любопытство или желание. Не требуй от себя немедленно почувствовать радость. Начни с вопроса: «Что сейчас было бы приятно именно мне?»'
+    },
+    {
+      title: 'Ты часто оставляешь себя на последнее место',
+      lead: 'Похоже, много внимания и сил уходит на людей, их ожидания и эмоциональные потребности.',
+      body: 'Ты можешь быть внимательной, заботливой и отзывчивой. Но иногда чужие просьбы и переживания занимают столько внутреннего пространства, что собственные планы снова откладываются. Важно различать искреннее желание помочь и автоматическую привычку соглашаться, чтобы никого не разочаровать.',
+      step: 'Перед одним привычным «да» сделай короткую паузу и спроси себя: «Я действительно этого хочу или просто боюсь отказать?» Начни с небольшого честного выбора в пользу себя.'
+    },
+    {
+      title: 'Ты живёшь под давлением собственной планки',
+      lead: 'Похоже, часть твоих сил уходит на постоянное стремление соответствовать высоким требованиям к себе.',
+      body: 'Ты привыкла развиваться, улучшать результаты и не останавливаться на достигнутом. Это могло многое тебе дать. Но если достигнутое быстро становится новой нормой, удовлетворение не успевает появиться: вместо него возникает следующая задача. Даже отдых может казаться тем, что нужно заслужить.',
+      step: 'Сегодня попробуй завершить день не списком того, что ещё не сделано, а тремя вещами, которые уже получились. Не обесценивай результат только потому, что впереди есть новые цели.'
+    }
+  ];
+  var secondaryNotes = [
+    'На фоне ответственности может усиливаться стремление всё предусмотреть. Поэтому даже пауза не всегда ощущается как настоящий отдых.',
+    'Когда собственные желания становятся менее ясными, бывает трудно понять, ради чего освобождать время. Важно не только уменьшать нагрузку, но и заново замечать, что тебе интересно.',
+    'Забота о других может незаметно смешиваться с привычкой отвечать за их настроение и комфорт. Здесь важно постепенно возвращать себе право выбирать.',
+    'Высокие требования к себе могут поддерживать движение вперёд, но одновременно мешать почувствовать удовлетворение от уже сделанного.'
+  ];
 
   function $(id) { return document.getElementById(id); }
 
   function showMissing(msg) {
-    $('resultArea').classList.add('hidden');
-    $('missingArea').classList.remove('hidden');
-    $('missingArea').innerHTML =
-      '<p>' + (msg || 'Результат не найден. Пройди квиз ещё раз — это займёт пару минут.') + '</p>' +
-      '<p><a href="/quiz.html">К квизу →</a></p>';
+    var miss = $('missingArea');
+    var res = $('resultArea');
+    if (res) res.className = 'result hidden';
+    if (miss) {
+      miss.className = 'missing ui';
+      miss.innerHTML = '<p>' + (msg || 'Результат не найден. Пройди квиз ещё раз.') + '</p><p><a href="/quiz.html">К квизу →</a></p>';
+    }
   }
 
   function clampProfile(n) {
     if (n === null || n === undefined || n === '') return null;
-    const v = Number(n);
-    return Number.isFinite(v) && v >= 0 && v <= 3 ? Math.trunc(v) : null;
+    var v = parseInt(n, 10);
+    return (v === 0 || v === 1 || v === 2 || v === 3) ? v : null;
+  }
+
+  function profileSrc(i) {
+    var name = (i === 3) ? 'profile-3b' : ('profile-' + i);
+    return '/img/quiz/' + name + '.jpg?v=' + IMG_VER;
   }
 
   function parseScores(raw) {
     if (!raw) return null;
-    const parts = String(raw).split(',').map((x) => Number(x));
-    if (parts.length !== 4 || parts.some((n) => !Number.isFinite(n))) return null;
-    return parts;
+    var parts = String(raw).split(',');
+    if (parts.length !== 4) return null;
+    var out = [];
+    for (var i = 0; i < 4; i++) {
+      var n = Number(parts[i]);
+      if (!isFinite(n)) return null;
+      out.push(n);
+    }
+    return out;
   }
 
-  function syntheticScores(primary, secondary) {
-    const scores = [3, 3, 3, 3];
-    scores[primary] = 10;
-    scores[secondary] = 6;
-    return scores;
-  }
+  try {
+    var params = new URLSearchParams(window.location.search);
+    var stored = {};
+    try {
+      var raw = sessionStorage.getItem('quizEnergyResultV1');
+      if (raw) stored = JSON.parse(raw) || {};
+    } catch (e1) {}
 
-  if (!window.QuizCore) {
-    showMissing('Не удалось загрузить данные квиза. Обнови страницу или пройди квиз ещё раз.');
-    return;
-  }
+    var primary = clampProfile(params.has('p') ? params.get('p') : stored.primary);
+    var secondary = clampProfile(params.has('s') ? params.get('s') : stored.secondary);
+    if (secondary === null && primary !== null) secondary = (primary + 1) % 4;
 
-  const {
-    dimensions,
-    profiles,
-    profileImg,
-    makeSecondaryText,
-    loadResultPayload,
-  } = window.QuizCore;
+    var scores = parseScores(params.get('sc'));
+    if (!scores && stored.scores && stored.scores.length === 4) scores = stored.scores;
+    if (!scores && primary !== null) {
+      scores = [3, 3, 3, 3];
+      scores[primary] = 10;
+      scores[secondary] = 6;
+    }
+    if (!scores) scores = [0, 0, 0, 0];
 
-  const params = new URLSearchParams(location.search);
-  const stored = (typeof loadResultPayload === 'function' && loadResultPayload()) || {};
-
-  // URL важнее storage: ссылка ?p=3&s=0 должна открываться всегда.
-  const primary = clampProfile(params.has('p') ? params.get('p') : stored.primary);
-  const secondary = clampProfile(params.has('s') ? params.get('s') : stored.secondary)
-    ?? (primary === null ? null : (primary + 1) % 4);
-
-  let scores = parseScores(params.get('sc'))
-    || (Array.isArray(stored.scores) ? stored.scores : null);
-  if (!scores && primary !== null) {
-    scores = syntheticScores(primary, secondary);
-  }
-  scores = scores || [0, 0, 0, 0];
-
-  const ranking = Array.isArray(stored.ranking) && stored.ranking.length === 4 && !params.has('p')
-    ? stored.ranking
-    : [0, 1, 2, 3].sort((a, b) => (scores[b] || 0) - (scores[a] || 0) || a - b);
-
-  const observations = (!params.has('p') && Array.isArray(stored.observations))
-    ? stored.observations
-    : [];
-  const quizLeadId = Number(params.get('qid') || stored.qid || 0) || 0;
-
-  if (primary === null || !profiles[primary]) {
-    showMissing();
-    return;
-  }
-
-  const p = profiles[primary];
-  const hero = $('resultHero');
-  hero.src = profileImg(primary);
-  hero.alt = p.title;
-  $('resultTitle').textContent = p.title;
-  $('secondaryLabel').textContent = 'Дополнительный фактор: ' + dimensions[secondary].name.toLowerCase();
-  $('resultLead').textContent = p.lead;
-  $('resultBody').textContent = p.body;
-  $('resultStep').textContent = p.step;
-  $('secondaryText').textContent = makeSecondaryText(primary, secondary);
-
-  const obs = $('observations');
-  obs.innerHTML = '';
-  if (observations.length) {
-    observations.forEach((x) => {
-      const li = document.createElement('li');
-      li.textContent = 'В ответах: «' + x.a + '»';
-      obs.appendChild(li);
+    var ranking = [0, 1, 2, 3].sort(function (a, b) {
+      return (scores[b] || 0) - (scores[a] || 0) || a - b;
     });
-  } else {
-    const li = document.createElement('li');
+
+    var quizLeadId = parseInt(params.get('qid') || stored.qid || '0', 10) || 0;
+
+    if (primary === null || !profiles[primary]) {
+      showMissing();
+      return;
+    }
+
+    var p = profiles[primary];
+    $('resultHero').src = profileSrc(primary);
+    $('resultHero').alt = p.title;
+    $('resultTitle').textContent = p.title;
+    $('secondaryLabel').textContent = 'Дополнительный фактор: ' + dimensions[secondary].name.toLowerCase();
+    $('resultLead').textContent = p.lead;
+    $('resultBody').textContent = p.body;
+    $('resultStep').textContent = p.step;
+    $('secondaryText').textContent =
+      'Вторым по выраженности в твоих ответах оказался фактор «' +
+      dimensions[secondary].name.toLowerCase() + '». ' + secondaryNotes[secondary];
+
+    var obs = $('observations');
+    obs.innerHTML = '';
+    var li = document.createElement('li');
     li.textContent = 'По твоим ответам ведущим оказался сценарий «' + dimensions[primary].name.toLowerCase() + '».';
     obs.appendChild(li);
-  }
 
-  const bars = $('scoreBars');
-  bars.innerHTML = '';
-  const max = Math.max.apply(null, scores.concat([1]));
-  ranking.forEach((i) => {
-    const row = document.createElement('div');
-    row.className = 'score-row';
-    row.innerHTML = '<div class="score-label"><span></span><span></span></div><div class="score-track"><div class="score-fill"></div></div>';
-    row.querySelector('.score-label span:first-child').textContent = dimensions[i].name;
-    const n = scores[i] || 0;
-    row.querySelector('.score-label span:last-child').textContent = n + ' балл' + (n === 1 ? '' : 'а');
-    const fill = row.querySelector('.score-fill');
-    fill.style.width = (n / max) * 100 + '%';
-    fill.style.background = dimensions[i].color;
-    bars.appendChild(row);
-  });
-
-  const qs = new URLSearchParams({ from: 'quiz', profile: String(primary) });
-  if (quizLeadId) qs.set('qid', String(quizLeadId));
-  $('siteCta').href = '/?' + qs.toString();
-  $('siteCta').addEventListener('click', () => {
-    if (!quizLeadId) return;
-    const endpoint = window.QUIZ_SITE_CLICK_ENDPOINT || '/api/quiz_site_click.php';
-    const fd = new FormData();
-    fd.append('id', String(quizLeadId));
-    if (navigator.sendBeacon) {
-      navigator.sendBeacon(endpoint, fd);
-    } else {
-      fetch(endpoint, { method: 'POST', body: fd, keepalive: true }).catch(function () {});
+    var bars = $('scoreBars');
+    bars.innerHTML = '';
+    var max = Math.max(scores[0], scores[1], scores[2], scores[3], 1);
+    for (var r = 0; r < ranking.length; r++) {
+      var i = ranking[r];
+      var row = document.createElement('div');
+      row.className = 'score-row';
+      row.innerHTML = '<div class="score-label"><span></span><span></span></div><div class="score-track"><div class="score-fill"></div></div>';
+      row.querySelector('.score-label span:first-child').textContent = dimensions[i].name;
+      var n = scores[i] || 0;
+      row.querySelector('.score-label span:last-child').textContent = n + (n === 1 ? ' балл' : ' балла');
+      var fill = row.querySelector('.score-fill');
+      fill.style.width = ((n / max) * 100) + '%';
+      fill.style.background = dimensions[i].color;
+      bars.appendChild(row);
     }
-  });
 
-  $('missingArea').classList.add('hidden');
-  $('resultArea').classList.remove('hidden');
+    var href = '/?from=quiz&profile=' + primary;
+    if (quizLeadId) href += '&qid=' + quizLeadId;
+    $('siteCta').href = href;
+    $('siteCta').onclick = function () {
+      if (!quizLeadId) return;
+      try {
+        var fd = new FormData();
+        fd.append('id', String(quizLeadId));
+        if (navigator.sendBeacon) navigator.sendBeacon('/api/quiz_site_click.php', fd);
+      } catch (e2) {}
+    };
+
+    $('missingArea').className = 'missing ui hidden';
+    $('resultArea').className = 'result';
+  } catch (err) {
+    showMissing('Не удалось показать результат. Пройди квиз ещё раз.');
+  }
 })();
 </script>
 </body>

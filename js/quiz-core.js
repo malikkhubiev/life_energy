@@ -2,7 +2,13 @@
 (function (global) {
   const IMG_BASE = '/img/quiz';
   // Меняй при замене картинок — иначе браузер/CDN держат старые jpg (Expires 30 дней).
-  const IMG_VER = '20261215b';
+  const IMG_VER = '20261215c';
+
+  // Отдельные имена для заменённых картинок — чтобы обойти кэш старых jpg.
+  const IMG_ALIASES = {
+    'q6-a3': 'q6-a3b',
+    'profile-3': 'profile-3b',
+  };
 
   const dimensions = [
     { name: 'Перегрузка', color: '#9b5478', short: 'слишком многое держишь на себе' },
@@ -111,12 +117,17 @@
     },
   ];
 
+  function quizImg(name) {
+    const file = IMG_ALIASES[name] || name;
+    return IMG_BASE + '/' + file + '.jpg?v=' + IMG_VER;
+  }
+
   function answerImg(qIndex, aIndex) {
-    return IMG_BASE + '/q' + (qIndex + 1) + '-a' + aIndex + '.jpg?v=' + IMG_VER;
+    return quizImg('q' + (qIndex + 1) + '-a' + aIndex);
   }
 
   function profileImg(profileIndex) {
-    return IMG_BASE + '/profile-' + profileIndex + '.jpg?v=' + IMG_VER;
+    return quizImg('profile-' + profileIndex);
   }
 
   function calculateScores(selected) {
