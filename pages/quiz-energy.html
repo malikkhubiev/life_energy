@@ -354,6 +354,7 @@ function goToResult(quizLeadId) {
   const qs = new URLSearchParams({
     p: String(ranking[0]),
     s: String(ranking[1]),
+    sc: scores.join(','),
   });
   if (quizLeadId) qs.set('qid', String(quizLeadId));
   location.href = '/quiz-result.html?' + qs.toString();

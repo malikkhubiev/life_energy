@@ -3,50 +3,56 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f8f6f2">
+<meta name="theme-color" content="#f3f0eb">
 <meta name="robots" content="noindex">
 <meta name="description" content="Твой персональный результат мини-квиза «Куда уходит твоя энергия?».">
 <title>Твой результат — Верни себе себя</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f8f6f2;--paper:#fffefa;--ink:#25251f;--muted:#77766f;
-  --line:#e9e5dc;--accent:#8b7967;
+  --bg:#f3f0eb;--paper:#fffcf7;--ink:#1f1d1a;--muted:#7a756c;
+  --line:rgba(40,36,30,.1);--select:#2f3a34;--accent:#4d5c54;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{
+  margin:0;color:var(--ink);font-family:Manrope,system-ui,sans-serif;
+  background:radial-gradient(900px 500px at 80% 0%,#ebe3d7 0%,transparent 55%),var(--bg);
+}
 .page{min-height:100vh;display:flex;flex-direction:column}
 .top{width:min(760px,100%);margin:auto;padding:22px 20px 8px;display:flex;justify-content:space-between;align-items:center}
-.brand{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#82766b;text-decoration:none}
+.brand{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#6f675c;text-decoration:none}
 .top-note{font-size:12px;color:var(--muted)}
 main{width:min(760px,100%);margin:auto;padding:18px 20px 64px}
-.shell{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:clamp(22px,4vw,40px);box-shadow:0 14px 40px rgba(53,45,36,.05)}
-.eyebrow{display:flex;justify-content:center;color:#665545;font-size:11px;letter-spacing:.13em;text-transform:uppercase;margin-bottom:16px}
+.shell{background:rgba(255,252,247,.9);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,4vw,40px);box-shadow:0 18px 44px rgba(45,40,34,.06)}
+.eyebrow{display:flex;justify-content:center;color:var(--accent);font-size:11px;letter-spacing:.13em;text-transform:uppercase;margin-bottom:16px;font-weight:500}
 .result{text-align:center;max-width:600px;margin:auto}
-.result-hero{width:min(100%,420px);aspect-ratio:1;border-radius:22px;object-fit:cover;margin:0 auto 20px;display:block;background:#eee7df;box-shadow:0 14px 36px rgba(93,78,62,.1)}
-.result h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(28px,5vw,44px);line-height:1.12;margin:0 0 12px}
-.result-secondary{font-size:12px;color:#8b7967;text-transform:uppercase;letter-spacing:.08em;margin:0 0 12px}
-.result > p{font-size:15px;line-height:1.7;color:#706c64;margin:0 0 8px}
-.result-box{margin:22px 0;background:#f5f1eb;border-radius:16px;padding:18px 20px;text-align:left}
-.result-box h2{font-family:Georgia,serif;font-weight:400;font-size:20px;margin:0 0 8px}
-.result-box p{margin:0;font-size:14px;line-height:1.65;color:#706c64}
-.observations{margin:0;padding-left:18px;color:#706c64;font-size:14px;line-height:1.65}
+.result-hero{width:min(100%,420px);aspect-ratio:1;border-radius:22px;object-fit:cover;margin:0 auto 20px;display:block;background:#ebe4da;box-shadow:0 14px 36px rgba(47,58,52,.1)}
+.result h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:clamp(28px,5vw,44px);line-height:1.12;margin:0 0 12px}
+.result-secondary{font-size:12px;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin:0 0 12px}
+.result > p{font-size:15px;line-height:1.7;color:#5f5a52;margin:0 0 8px}
+.result-box{margin:22px 0;background:rgba(47,58,52,.05);border-radius:16px;padding:18px 20px;text-align:left}
+.result-box h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:22px;margin:0 0 8px}
+.result-box p{margin:0;font-size:14px;line-height:1.65;color:#5f5a52}
+.observations{margin:0;padding-left:18px;color:#5f5a52;font-size:14px;line-height:1.65}
 .observations li+li{margin-top:6px}
-.score-card{margin:22px 0;padding:18px;background:#fffefa;border:1px solid var(--line);border-radius:16px;text-align:left}
-.score-heading{font-family:Georgia,serif;font-size:20px;margin-bottom:14px}
+.score-card{margin:22px 0;padding:18px;background:#fff;border:1px solid var(--line);border-radius:16px;text-align:left}
+.score-heading{font-family:"Cormorant Garamond",Georgia,serif;font-size:22px;margin-bottom:14px}
 .score-row{margin:12px 0}
-.score-label{display:flex;justify-content:space-between;font-size:12px;color:#706c64;margin-bottom:6px}
-.score-track{height:7px;background:#eeeae3;border-radius:20px;overflow:hidden}
+.score-label{display:flex;justify-content:space-between;font-size:12px;color:#5f5a52;margin-bottom:6px}
+.score-track{height:7px;background:rgba(40,36,30,.08);border-radius:20px;overflow:hidden}
 .score-fill{height:100%;border-radius:20px;background:#9a8170}
-.result-cta{margin:26px 0 10px;padding:22px;background:linear-gradient(160deg,#f3eee8,#ebe4db);border-radius:18px;text-align:left}
-.result-cta h2{font-family:Georgia,serif;font-weight:400;font-size:22px;margin:0 0 10px;line-height:1.2}
-.result-cta p{margin:0 0 16px;font-size:14px;line-height:1.65;color:#706c64}
-.cta{display:inline-flex;align-items:center;border:0;border-radius:999px;background:#766454;color:#fff;padding:13px 22px;text-decoration:none;font-size:14px}
-.cta:hover{background:#5f4e40}
-.restart{display:inline-block;background:none;border:0;color:#887969;text-decoration:underline;cursor:pointer;margin-top:18px;font-size:14px}
+.result-cta{margin:26px 0 10px;padding:22px;background:linear-gradient(160deg,#eef1ef,#e5e9e6);border-radius:18px;text-align:left}
+.result-cta h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:24px;margin:0 0 10px;line-height:1.2}
+.result-cta p{margin:0 0 16px;font-size:14px;line-height:1.65;color:#5f5a52}
+.cta{display:inline-flex;align-items:center;border:0;border-radius:999px;background:var(--select);color:#fff;padding:13px 22px;text-decoration:none;font-size:14px;font-weight:500}
+.cta:hover{background:#24302b}
+.restart{display:inline-block;background:none;border:0;color:#7a756c;text-decoration:underline;cursor:pointer;margin-top:18px;font-size:14px}
 .hidden{display:none!important}
 .missing{text-align:center;padding:40px 10px}
-.missing a{color:#665545}
-footer{padding:16px 20px 28px;text-align:center;font-size:11px;color:#a09a91}
+.missing a{color:var(--accent)}
+footer{padding:16px 20px 28px;text-align:center;font-size:11px;color:#958e84}
 @media(max-width:480px){
   .shell{padding:18px 14px;border-radius:16px}
   .result-hero{border-radius:16px}
@@ -63,7 +69,7 @@ footer{padding:16px 20px 28px;text-align:center;font-size:11px;color:#a09a91}
 
   <main>
     <section class="shell" id="resultShell">
-      <div class="result" id="resultArea">
+      <div class="result hidden" id="resultArea">
         <img class="result-hero" id="resultHero" alt="" width="420" height="420">
         <div class="eyebrow">Твой результат</div>
         <h1 id="resultTitle"></h1>
@@ -82,9 +88,8 @@ footer{padding:16px 20px 28px;text-align:center;font-size:11px;color:#a09a91}
         <p>Не нужно менять всю жизнь за один день. Иногда первый шаг — заметить, куда на самом деле направлены твои силы.</p>
         <a class="restart" href="/quiz.html">Пройти ещё раз</a>
       </div>
-      <div class="missing hidden" id="missingArea">
-        <p>Результат не найден. Пройди квиз ещё раз — это займёт пару минут.</p>
-        <p><a href="/quiz.html">К квизу →</a></p>
+      <div class="missing" id="missingArea">
+        <p>Загружаю результат…</p>
       </div>
     </section>
   </main>
@@ -94,38 +99,81 @@ footer{padding:16px 20px 28px;text-align:center;font-size:11px;color:#a09a91}
 
 <script src="/js/quiz-core.js"></script>
 <script>
-window.QUIZ_SITE_CLICK_ENDPOINT = window.QUIZ_SITE_CLICK_ENDPOINT || '/api/quiz_site_click.php';
+(function () {
+  window.QUIZ_SITE_CLICK_ENDPOINT = window.QUIZ_SITE_CLICK_ENDPOINT || '/api/quiz_site_click.php';
 
-const {
-  dimensions,
-  profiles,
-  profileImg,
-  makeSecondaryText,
-  loadResultPayload,
-} = QuizCore;
+  function $(id) { return document.getElementById(id); }
 
-const $ = (id) => document.getElementById(id);
-const params = new URLSearchParams(location.search);
-const stored = loadResultPayload() || {};
+  function showMissing(msg) {
+    $('resultArea').classList.add('hidden');
+    $('missingArea').classList.remove('hidden');
+    $('missingArea').innerHTML =
+      '<p>' + (msg || 'Результат не найден. Пройди квиз ещё раз — это займёт пару минут.') + '</p>' +
+      '<p><a href="/quiz.html">К квизу →</a></p>';
+  }
 
-function clampProfile(n) {
-  const v = Number(n);
-  return Number.isFinite(v) && v >= 0 && v <= 3 ? v : null;
-}
+  function clampProfile(n) {
+    if (n === null || n === undefined || n === '') return null;
+    const v = Number(n);
+    return Number.isFinite(v) && v >= 0 && v <= 3 ? Math.trunc(v) : null;
+  }
 
-const primary = clampProfile(stored.primary ?? params.get('p'));
-const secondary = clampProfile(stored.secondary ?? params.get('s')) ?? (primary === null ? null : (primary + 1) % 4);
-const scores = Array.isArray(stored.scores) ? stored.scores : [0, 0, 0, 0];
-const ranking = Array.isArray(stored.ranking) && stored.ranking.length
-  ? stored.ranking
-  : [0, 1, 2, 3].sort((a, b) => (scores[b] || 0) - (scores[a] || 0) || a - b);
-const observations = Array.isArray(stored.observations) ? stored.observations : [];
-const quizLeadId = Number(stored.qid || params.get('qid') || 0) || 0;
+  function parseScores(raw) {
+    if (!raw) return null;
+    const parts = String(raw).split(',').map((x) => Number(x));
+    if (parts.length !== 4 || parts.some((n) => !Number.isFinite(n))) return null;
+    return parts;
+  }
 
-if (primary === null) {
-  $('resultArea').classList.add('hidden');
-  $('missingArea').classList.remove('hidden');
-} else {
+  function syntheticScores(primary, secondary) {
+    const scores = [3, 3, 3, 3];
+    scores[primary] = 10;
+    scores[secondary] = 6;
+    return scores;
+  }
+
+  if (!window.QuizCore) {
+    showMissing('Не удалось загрузить данные квиза. Обнови страницу или пройди квиз ещё раз.');
+    return;
+  }
+
+  const {
+    dimensions,
+    profiles,
+    profileImg,
+    makeSecondaryText,
+    loadResultPayload,
+  } = window.QuizCore;
+
+  const params = new URLSearchParams(location.search);
+  const stored = (typeof loadResultPayload === 'function' && loadResultPayload()) || {};
+
+  // URL важнее storage: ссылка ?p=3&s=0 должна открываться всегда.
+  const primary = clampProfile(params.has('p') ? params.get('p') : stored.primary);
+  const secondary = clampProfile(params.has('s') ? params.get('s') : stored.secondary)
+    ?? (primary === null ? null : (primary + 1) % 4);
+
+  let scores = parseScores(params.get('sc'))
+    || (Array.isArray(stored.scores) ? stored.scores : null);
+  if (!scores && primary !== null) {
+    scores = syntheticScores(primary, secondary);
+  }
+  scores = scores || [0, 0, 0, 0];
+
+  const ranking = Array.isArray(stored.ranking) && stored.ranking.length === 4 && !params.has('p')
+    ? stored.ranking
+    : [0, 1, 2, 3].sort((a, b) => (scores[b] || 0) - (scores[a] || 0) || a - b);
+
+  const observations = (!params.has('p') && Array.isArray(stored.observations))
+    ? stored.observations
+    : [];
+  const quizLeadId = Number(params.get('qid') || stored.qid || 0) || 0;
+
+  if (primary === null || !profiles[primary]) {
+    showMissing();
+    return;
+  }
+
   const p = profiles[primary];
   const hero = $('resultHero');
   hero.src = profileImg(primary);
@@ -147,13 +195,13 @@ if (primary === null) {
     });
   } else {
     const li = document.createElement('li');
-    li.textContent = 'Ты прошла квиз и получила ведущий сценарий по своим ответам.';
+    li.textContent = 'По твоим ответам ведущим оказался сценарий «' + dimensions[primary].name.toLowerCase() + '».';
     obs.appendChild(li);
   }
 
   const bars = $('scoreBars');
   bars.innerHTML = '';
-  const max = Math.max(...scores, 1);
+  const max = Math.max.apply(null, scores.concat([1]));
   ranking.forEach((i) => {
     const row = document.createElement('div');
     row.className = 'score-row';
@@ -170,19 +218,21 @@ if (primary === null) {
   const qs = new URLSearchParams({ from: 'quiz', profile: String(primary) });
   if (quizLeadId) qs.set('qid', String(quizLeadId));
   $('siteCta').href = '/?' + qs.toString();
-}
+  $('siteCta').addEventListener('click', () => {
+    if (!quizLeadId) return;
+    const endpoint = window.QUIZ_SITE_CLICK_ENDPOINT || '/api/quiz_site_click.php';
+    const fd = new FormData();
+    fd.append('id', String(quizLeadId));
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon(endpoint, fd);
+    } else {
+      fetch(endpoint, { method: 'POST', body: fd, keepalive: true }).catch(function () {});
+    }
+  });
 
-$('siteCta').addEventListener('click', () => {
-  if (!quizLeadId) return;
-  const endpoint = window.QUIZ_SITE_CLICK_ENDPOINT || '/api/quiz_site_click.php';
-  const fd = new FormData();
-  fd.append('id', String(quizLeadId));
-  if (navigator.sendBeacon) {
-    navigator.sendBeacon(endpoint, fd);
-  } else {
-    fetch(endpoint, { method: 'POST', body: fd, keepalive: true }).catch(() => {});
-  }
-});
+  $('missingArea').classList.add('hidden');
+  $('resultArea').classList.remove('hidden');
+})();
 </script>
 </body>
 </html>
