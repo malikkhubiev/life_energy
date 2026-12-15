@@ -85,8 +85,12 @@ try {
         'referrer' => (string)($data['referrer'] ?? ''),
     ]);
 } catch (Throwable $e) {
+    // Не блокируем UX сырым текстом ошибки; фронт всё равно откроет результат.
     http_response_code(500);
-    echo json_encode(['ok' => false, 'message' => 'Не удалось сохранить. Попробуй ещё раз.'], JSON_UNESCAPED_UNICODE);
+    echo json_encode([
+        'ok' => false,
+        'message' => 'temporary',
+    ], JSON_UNESCAPED_UNICODE);
     exit;
 }
 

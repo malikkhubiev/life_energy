@@ -129,6 +129,25 @@ function admin_boot(string $selfPage): array
                 }
             }
         }
+        if ($action === 'wipe_quiz') {
+            if (!admin_csrf_ok()) {
+                $flashErr = 'Сессия устарела. Обновите страницу и повторите.';
+            } else {
+                $confirm = trim((string)($_POST['confirm_text'] ?? ''));
+                if ($confirm !== 'КВИЗ') {
+                    $flashErr = 'Для очистки заявок квиза введите КВИЗ в модалке';
+                } else {
+                    try {
+                        $n = quiz_leads_wipe();
+                        $_SESSION['leads_flash'] = 'Заявки квиза очищены (' . $n . ')';
+                        header('Location: ' . $selfPage);
+                        exit;
+                    } catch (Throwable $e) {
+                        $flashErr = 'Не удалось очистить заявки квиза';
+                    }
+                }
+            }
+        }
     }
 
     if ($authed && isset($_GET['export']) && (string)$_GET['export'] === 'csv') {
@@ -527,6 +546,7 @@ function admin_render_shell_start(string $activePage, string $subtitle, string $
     <div class="top-actions">
       <button type="button" class="btn-export" id="export-open">Скачать CSV</button>
       <a class="btn-export" href="?export=quiz_emails">CSV почт квиза</a>
+      <button type="button" class="btn-wipe" id="wipe-quiz-open">Очистить заявки квиза</button>
       <button type="button" class="btn-wipe" id="wipe-open">Очистить БД</button>
       <a class="btn-export" href="?logout=1">Выйти</a>
     </div>
@@ -555,6 +575,23 @@ function admin_render_shell_start(string $activePage, string $subtitle, string $
         <div class="modal-actions">
           <button type="button" class="cancel" id="export-cancel">Отмена</button>
           <button type="submit" class="act">Скачать</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="wipe-quiz-modal" role="dialog" aria-modal="true" aria-labelledby="wipe-quiz-title">
+    <div class="modal">
+      <h3 id="wipe-quiz-title">Очистить заявки квиза?</h3>
+      <p>Будут удалены только почты и ответы квиза (<code>quiz_leads</code>). Заявки на встречу, оплаты и визиты не трогаются.</p>
+      <p>Для подтверждения введите <strong>КВИЗ</strong>:</p>
+      <form method="post" id="wipe-quiz-form">
+        <?= admin_csrf_field() ?>
+        <input type="hidden" name="action" value="wipe_quiz">
+        <input type="text" name="confirm_text" id="wipe-quiz-confirm" autocomplete="off" placeholder="КВИЗ">
+        <div class="modal-actions">
+          <button type="button" class="cancel" id="wipe-quiz-cancel">Отмена</button>
+          <button type="submit" class="danger" id="wipe-quiz-submit" disabled>Очистить заявки квиза</button>
         </div>
       </form>
     </div>
@@ -596,6 +633,40 @@ function admin_render_footer(bool $withLeadsJs = false): void
   openBtn.addEventListener("click", open);
   if (cancel) cancel.addEventListener("click", close);
   modal.addEventListener("click", e => { if (e.target === modal) close(); });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && modal.classList.contains("is-open")) close();
+  });
+})();
+
+(function wipeQuizModal(){
+  const openBtn = document.getElementById("wipe-quiz-open");
+  const modal = document.getElementById("wipe-quiz-modal");
+  const cancel = document.getElementById("wipe-quiz-cancel");
+  const input = document.getElementById("wipe-quiz-confirm");
+  const submit = document.getElementById("wipe-quiz-submit");
+  const form = document.getElementById("wipe-quiz-form");
+  if (!openBtn || !modal || !input || !submit || !form) return;
+
+  function open(){
+    modal.classList.add("is-open");
+    input.value = "";
+    submit.disabled = true;
+    setTimeout(() => input.focus(), 50);
+  }
+  function close(){
+    modal.classList.remove("is-open");
+    input.value = "";
+    submit.disabled = true;
+  }
+  openBtn.addEventListener("click", open);
+  if (cancel) cancel.addEventListener("click", close);
+  modal.addEventListener("click", e => { if (e.target === modal) close(); });
+  input.addEventListener("input", () => {
+    submit.disabled = input.value.trim() !== "КВИЗ";
+  });
+  form.addEventListener("submit", e => {
+    if (input.value.trim() !== "КВИЗ") e.preventDefault();
+  });
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && modal.classList.contains("is-open")) close();
   });

@@ -44,16 +44,35 @@ h1 em{font-style:italic;color:#9a8170}
 .hint{font-size:13px;color:var(--muted);line-height:1.45;margin:0 0 14px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .answer{
-  margin:0;padding:0;border:1px solid var(--line);background:#fffefa;border-radius:14px;
+  margin:0;padding:0;border:1.5px solid var(--line);background:#fffefa;border-radius:14px;
   overflow:hidden;cursor:pointer;color:var(--ink);text-align:left;display:flex;flex-direction:column;
-  transition:border-color .15s,box-shadow .15s,transform .15s;
+  transition:border-color .28s ease,box-shadow .28s ease,transform .28s ease,background .28s ease;
+  position:relative;
 }
-.answer:hover{border-color:#b9a795}
-.answer.selected{border-color:#8e7967;box-shadow:0 0 0 2px rgba(142,121,103,.22)}
-.answer-img{width:100%;aspect-ratio:1.15;object-fit:cover;display:block;background:#eee8df}
+.answer:hover{border-color:#c4b3a0;transform:translateY(-1px)}
+.answer.selected{
+  border-color:#7a6352;
+  background:linear-gradient(180deg,#fffdf9 0%,#f3ebe3 100%);
+  box-shadow:0 0 0 2px rgba(122,99,82,.28),0 14px 28px rgba(93,78,62,.14);
+  transform:translateY(-3px) scale(1.015);
+  z-index:1;
+}
+.answer.selected .answer-img{filter:saturate(1.08) contrast(1.03)}
+.answer.selected .answer-text{color:#3f342c;font-weight:600}
+.answer.selected:after{
+  content:"";position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;
+  background:#766454;box-shadow:0 4px 10px rgba(93,78,62,.25);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8.2L6.4 11l6-6.5' stroke='%23fffefa' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-size:12px 12px;background-repeat:no-repeat;background-position:center;
+}
+.answer-img{
+  width:100%;aspect-ratio:1.15;object-fit:cover;display:block;background:#eee8df;
+  transition:filter .28s ease;
+}
 .answer-text{
   display:block;padding:12px 12px 14px;font-size:15px;line-height:1.4;text-align:center;
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;flex:1;
+  transition:color .28s ease;
 }
 .controls{display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:12px}
 .back{border:0;background:none;color:#80796f;padding:10px 0;cursor:pointer;font-size:14px}
@@ -253,6 +272,25 @@ $('backBtn').addEventListener('click', () => {
   }
 });
 
+function goToResult(quizLeadId) {
+  saveResultPayload({
+    qid: quizLeadId || 0,
+    selected,
+    scores,
+    ranking,
+    primary: ranking[0],
+    secondary: ranking[1],
+    observations: makeObservations(selected, ranking),
+    created_at: new Date().toISOString(),
+  });
+  const qs = new URLSearchParams({
+    p: String(ranking[0]),
+    s: String(ranking[1]),
+  });
+  if (quizLeadId) qs.set('qid', String(quizLeadId));
+  location.href = '/quiz-result.html?' + qs.toString();
+}
+
 $('emailForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const email = $('email').value.trim();
@@ -285,6 +323,7 @@ $('emailForm').addEventListener('submit', async (e) => {
   btn.disabled = true;
   btn.textContent = 'Открываем…';
 
+  let quizLeadId = 0;
   try {
     const response = await fetch(endpoint, {
       method: 'POST',
@@ -292,36 +331,13 @@ $('emailForm').addEventListener('submit', async (e) => {
       body: JSON.stringify(payload),
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok || !data.ok) {
-      throw new Error((data && data.message) || 'Не удалось сохранить. Попробуй ещё раз.');
+    if (response.ok && data && data.ok) {
+      quizLeadId = Number(data.id) || 0;
     }
-
-    const quizLeadId = Number(data.id) || 0;
-    saveResultPayload({
-      qid: quizLeadId,
-      selected,
-      scores,
-      ranking,
-      primary: ranking[0],
-      secondary: ranking[1],
-      observations: makeObservations(selected, ranking),
-      created_at: new Date().toISOString(),
-    });
-
-    const qs = new URLSearchParams({
-      p: String(ranking[0]),
-      s: String(ranking[1]),
-    });
-    if (quizLeadId) qs.set('qid', String(quizLeadId));
-    location.href = '/quiz-result.html?' + qs.toString();
-  } catch (errObj) {
-    const msg = String(errObj && errObj.message ? errObj.message : '');
-    err.textContent = /^HTTP\s+\d+/i.test(msg)
-      ? 'Не удалось сохранить. Попробуй ещё раз.'
-      : (msg || 'Не удалось сохранить. Попробуй ещё раз.');
-    btn.disabled = false;
-    btn.textContent = 'Открыть мой результат →';
+  } catch (_err) {
+    /* сохранение best-effort: результат всё равно показываем */
   }
+  goToResult(quizLeadId);
 });
 </script>
 </body>

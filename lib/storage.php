@@ -325,6 +325,9 @@ function quiz_leads_upsert(array $data): int
         throw new InvalidArgumentException('email required');
     }
 
+    $pdo = db();
+    ensure_quiz_leads_table($pdo);
+
     $visitorKey = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($data['visitor_key'] ?? '')) ?: '';
     if (strlen($visitorKey) > 64) {
         $visitorKey = substr($visitorKey, 0, 64);
@@ -340,58 +343,36 @@ function quiz_leads_upsert(array $data): int
     }
 
     $consentAt = leads_normalize_consent_at((string)($data['consent_pd_at'] ?? ''));
-    $existing = quiz_leads_find_by_email($email);
+    $cut = static function (string $value, int $max): string {
+        if (function_exists('mb_substr')) {
+            return mb_substr($value, 0, $max);
+        }
+        return substr($value, 0, $max);
+    };
 
-    if ($existing) {
-        $stmt = db()->prepare(
-            'UPDATE quiz_leads SET
-                quiz = :quiz,
-                primary_profile = :primary_profile,
-                secondary_profile = :secondary_profile,
-                scores_json = :scores_json,
-                answers_json = :answers_json,
-                consent_pd = :consent_pd,
-                consent_pd_at = :consent_pd_at,
-                consent_marketing = :consent_marketing,
-                yclid = :yclid,
-                client_id = :client_id,
-                visitor_key = CASE WHEN :visitor_key = \'\' THEN visitor_key ELSE :visitor_key2 END,
-                utm_source = :utm_source,
-                utm_medium = :utm_medium,
-                utm_campaign = :utm_campaign,
-                utm_content = :utm_content,
-                utm_term = :utm_term,
-                landing_url = :landing_url,
-                referrer = :referrer
-             WHERE id = :id'
-        );
-        $vk = $visitorKey;
-        $stmt->execute([
-            ':quiz' => mb_substr(trim((string)($data['quiz'] ?? 'energy-7-v2')), 0, 64),
-            ':primary_profile' => mb_substr(trim((string)($data['primary_profile'] ?? '')), 0, 191),
-            ':secondary_profile' => mb_substr(trim((string)($data['secondary_profile'] ?? '')), 0, 191),
-            ':scores_json' => $scoresJson,
-            ':answers_json' => $answersJson,
-            ':consent_pd' => !empty($data['consent_pd']) ? 1 : 0,
-            ':consent_pd_at' => $consentAt,
-            ':consent_marketing' => !empty($data['consent_marketing']) ? 1 : 0,
-            ':yclid' => mb_substr(trim((string)($data['yclid'] ?? '')), 0, 128),
-            ':client_id' => mb_substr(trim((string)($data['client_id'] ?? '')), 0, 64),
-            ':visitor_key' => $vk,
-            ':visitor_key2' => $vk,
-            ':utm_source' => mb_substr(trim((string)($data['utm_source'] ?? '')), 0, 191),
-            ':utm_medium' => mb_substr(trim((string)($data['utm_medium'] ?? '')), 0, 191),
-            ':utm_campaign' => mb_substr(trim((string)($data['utm_campaign'] ?? '')), 0, 191),
-            ':utm_content' => mb_substr(trim((string)($data['utm_content'] ?? '')), 0, 191),
-            ':utm_term' => mb_substr(trim((string)($data['utm_term'] ?? '')), 0, 191),
-            ':landing_url' => trim((string)($data['landing_url'] ?? '')),
-            ':referrer' => trim((string)($data['referrer'] ?? '')),
-            ':id' => (int)$existing['id'],
-        ]);
-        return (int)$existing['id'];
-    }
+    $row = [
+        'email' => $cut($email, 191),
+        'quiz' => $cut(trim((string)($data['quiz'] ?? 'energy-7-v2')), 64),
+        'primary_profile' => $cut(trim((string)($data['primary_profile'] ?? '')), 191),
+        'secondary_profile' => $cut(trim((string)($data['secondary_profile'] ?? '')), 191),
+        'scores_json' => $scoresJson,
+        'answers_json' => $answersJson,
+        'consent_pd' => !empty($data['consent_pd']) ? 1 : 0,
+        'consent_pd_at' => $consentAt,
+        'consent_marketing' => !empty($data['consent_marketing']) ? 1 : 0,
+        'yclid' => $cut(trim((string)($data['yclid'] ?? '')), 128),
+        'client_id' => $cut(trim((string)($data['client_id'] ?? '')), 64),
+        'visitor_key' => $visitorKey,
+        'utm_source' => $cut(trim((string)($data['utm_source'] ?? '')), 191),
+        'utm_medium' => $cut(trim((string)($data['utm_medium'] ?? '')), 191),
+        'utm_campaign' => $cut(trim((string)($data['utm_campaign'] ?? '')), 191),
+        'utm_content' => $cut(trim((string)($data['utm_content'] ?? '')), 191),
+        'utm_term' => $cut(trim((string)($data['utm_term'] ?? '')), 191),
+        'landing_url' => trim((string)($data['landing_url'] ?? '')),
+        'referrer' => trim((string)($data['referrer'] ?? '')),
+    ];
 
-    $stmt = db()->prepare(
+    $stmt = $pdo->prepare(
         'INSERT INTO quiz_leads (
             email, quiz, primary_profile, secondary_profile, scores_json, answers_json,
             consent_pd, consent_pd_at, consent_marketing,
@@ -404,30 +385,60 @@ function quiz_leads_upsert(array $data): int
             :yclid, :client_id, :visitor_key,
             :utm_source, :utm_medium, :utm_campaign, :utm_content, :utm_term,
             :landing_url, :referrer
-        )'
+        )
+        ON DUPLICATE KEY UPDATE
+            quiz = VALUES(quiz),
+            primary_profile = VALUES(primary_profile),
+            secondary_profile = VALUES(secondary_profile),
+            scores_json = VALUES(scores_json),
+            answers_json = VALUES(answers_json),
+            consent_pd = VALUES(consent_pd),
+            consent_pd_at = VALUES(consent_pd_at),
+            consent_marketing = VALUES(consent_marketing),
+            yclid = VALUES(yclid),
+            client_id = VALUES(client_id),
+            visitor_key = IF(VALUES(visitor_key) = \'\', visitor_key, VALUES(visitor_key)),
+            utm_source = VALUES(utm_source),
+            utm_medium = VALUES(utm_medium),
+            utm_campaign = VALUES(utm_campaign),
+            utm_content = VALUES(utm_content),
+            utm_term = VALUES(utm_term),
+            landing_url = VALUES(landing_url),
+            referrer = VALUES(referrer)'
     );
     $stmt->execute([
-        ':email' => mb_substr($email, 0, 191),
-        ':quiz' => mb_substr(trim((string)($data['quiz'] ?? 'energy-7-v2')), 0, 64),
-        ':primary_profile' => mb_substr(trim((string)($data['primary_profile'] ?? '')), 0, 191),
-        ':secondary_profile' => mb_substr(trim((string)($data['secondary_profile'] ?? '')), 0, 191),
-        ':scores_json' => $scoresJson,
-        ':answers_json' => $answersJson,
-        ':consent_pd' => !empty($data['consent_pd']) ? 1 : 0,
-        ':consent_pd_at' => $consentAt,
-        ':consent_marketing' => !empty($data['consent_marketing']) ? 1 : 0,
-        ':yclid' => mb_substr(trim((string)($data['yclid'] ?? '')), 0, 128),
-        ':client_id' => mb_substr(trim((string)($data['client_id'] ?? '')), 0, 64),
-        ':visitor_key' => $visitorKey,
-        ':utm_source' => mb_substr(trim((string)($data['utm_source'] ?? '')), 0, 191),
-        ':utm_medium' => mb_substr(trim((string)($data['utm_medium'] ?? '')), 0, 191),
-        ':utm_campaign' => mb_substr(trim((string)($data['utm_campaign'] ?? '')), 0, 191),
-        ':utm_content' => mb_substr(trim((string)($data['utm_content'] ?? '')), 0, 191),
-        ':utm_term' => mb_substr(trim((string)($data['utm_term'] ?? '')), 0, 191),
-        ':landing_url' => trim((string)($data['landing_url'] ?? '')),
-        ':referrer' => trim((string)($data['referrer'] ?? '')),
+        ':email' => $row['email'],
+        ':quiz' => $row['quiz'],
+        ':primary_profile' => $row['primary_profile'],
+        ':secondary_profile' => $row['secondary_profile'],
+        ':scores_json' => $row['scores_json'],
+        ':answers_json' => $row['answers_json'],
+        ':consent_pd' => $row['consent_pd'],
+        ':consent_pd_at' => $row['consent_pd_at'],
+        ':consent_marketing' => $row['consent_marketing'],
+        ':yclid' => $row['yclid'],
+        ':client_id' => $row['client_id'],
+        ':visitor_key' => $row['visitor_key'],
+        ':utm_source' => $row['utm_source'],
+        ':utm_medium' => $row['utm_medium'],
+        ':utm_campaign' => $row['utm_campaign'],
+        ':utm_content' => $row['utm_content'],
+        ':utm_term' => $row['utm_term'],
+        ':landing_url' => $row['landing_url'],
+        ':referrer' => $row['referrer'],
     ]);
-    return (int)db()->lastInsertId();
+
+    $id = (int)$pdo->lastInsertId();
+    if ($id > 0) {
+        return $id;
+    }
+
+    $existing = quiz_leads_find_by_email($email);
+    if ($existing) {
+        return (int)$existing['id'];
+    }
+
+    throw new RuntimeException('quiz lead upsert failed');
 }
 
 /** Первый клик CTA результат→сайт. true если отметили сейчас. */
@@ -466,4 +477,14 @@ function quiz_emails_unique_for_csv(): array
          ORDER BY created_at ASC"
     );
     return $stmt->fetchAll() ?: [];
+}
+
+/** Очистить только заявки квиза. */
+function quiz_leads_wipe(): int
+{
+    $pdo = db();
+    ensure_quiz_leads_table($pdo);
+    $count = (int)$pdo->query('SELECT COUNT(*) FROM quiz_leads')->fetchColumn();
+    $pdo->exec('TRUNCATE TABLE quiz_leads');
+    return $count;
 }
