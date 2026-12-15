@@ -81,6 +81,13 @@ RewriteRule ^lib/ - [F,L]
   ExpiresByType text/xml "access plus 1 day"
 </IfModule>
 
+# Картинки квиза: короткий кэш, чтобы замены были видны
+<IfModule mod_headers.c>
+  <FilesMatch "\.(jpg|jpeg|png|webp)$">
+    Header set Cache-Control "public, max-age=3600, must-revalidate"
+  </FilesMatch>
+</IfModule>
+
 <IfModule mod_mime.c>
   AddType application/manifest+json .webmanifest
   AddType text/plain .txt

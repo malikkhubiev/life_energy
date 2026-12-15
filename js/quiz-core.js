@@ -2,11 +2,11 @@
 (function (global) {
   const IMG_BASE = '/img/quiz';
   // Меняй при замене картинок — иначе браузер/CDN держат старые jpg (Expires 30 дней).
-  const IMG_VER = '20261215c';
+  const IMG_VER = '20261215d';
 
   // Отдельные имена для заменённых картинок — чтобы обойти кэш старых jpg.
   const IMG_ALIASES = {
-    'q6-a3': 'q6-a3b',
+    'q6-a3': 'q6-a3-v3',
     'profile-3': 'profile-3b',
   };
 
