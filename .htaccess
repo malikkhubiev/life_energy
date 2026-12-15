@@ -18,6 +18,9 @@ RewriteRule ^index\.html$ / [R=301,L]
 RewriteCond %{THE_REQUEST} \s/+pages/(vstrecha|programma|komu|faq|success)\.html[\s?] [NC]
 RewriteRule ^pages/(vstrecha|programma|komu|faq|success)\.html$ /$1.html [R=301,L]
 
+RewriteCond %{THE_REQUEST} \s/+pages/quiz-energy\.html[\s?] [NC]
+RewriteRule ^pages/quiz-energy\.html$ /quiz.html [R=301,L]
+
 RewriteCond %{THE_REQUEST} \s/+legal/(offer|privacy|consent)\.html[\s?] [NC]
 RewriteRule ^legal/(offer|privacy|consent)\.html$ /$1.html [R=301,L]
 
@@ -30,6 +33,7 @@ RewriteRule ^programma\.html$ /pages/programma.html [L]
 RewriteRule ^komu\.html$ /pages/komu.html [L]
 RewriteRule ^faq\.html$ /pages/faq.html [L]
 RewriteRule ^success\.html$ /pages/success.html [L]
+RewriteRule ^quiz\.html$ /pages/quiz-energy.html [L]
 RewriteRule ^offer\.html$ /legal/offer.html [L]
 RewriteRule ^privacy\.html$ /legal/privacy.html [L]
 RewriteRule ^consent\.html$ /legal/consent.html [L]

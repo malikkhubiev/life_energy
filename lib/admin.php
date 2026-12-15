@@ -120,7 +120,7 @@ function admin_boot(string $selfPage): array
                 } else {
                     try {
                         db_wipe_all();
-                        $_SESSION['leads_flash'] = 'База очищена: leads, payments, visitors';
+                        $_SESSION['leads_flash'] = 'База очищена: leads, payments, visitors, quiz_leads';
                         header('Location: ' . $selfPage);
                         exit;
                     } catch (Throwable $e) {
@@ -133,6 +133,10 @@ function admin_boot(string $selfPage): array
 
     if ($authed && isset($_GET['export']) && (string)$_GET['export'] === 'csv') {
         admin_export_csv();
+    }
+
+    if ($authed && isset($_GET['export']) && (string)$_GET['export'] === 'quiz_emails') {
+        admin_export_quiz_emails_csv();
     }
 
     if ($authed && !empty($_SESSION['leads_flash'])) {
@@ -248,6 +252,28 @@ function admin_export_csv(): void
             $r['utm_campaign'] ?? '',
             $r['utm_content'] ?? '',
             $r['utm_term'] ?? '',
+        ], ';');
+    }
+    fclose($out);
+    exit;
+}
+
+function admin_export_quiz_emails_csv(): void
+{
+    $rows = quiz_emails_unique_for_csv();
+    $filename = 'quiz_emails_' . date('Y-m-d') . '.csv';
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="' . $filename . '"');
+    header('Cache-Control: no-store');
+
+    $out = fopen('php://output', 'w');
+    fwrite($out, "\xEF\xBB\xBF");
+    fputcsv($out, ['email', 'primary_profile', 'created_at'], ';');
+    foreach ($rows as $r) {
+        fputcsv($out, [
+            $r['email'] ?? '',
+            $r['primary_profile'] ?? '',
+            $r['created_at'] ?? '',
         ], ';');
     }
     fclose($out);
@@ -500,6 +526,7 @@ function admin_render_shell_start(string $activePage, string $subtitle, string $
     </nav>
     <div class="top-actions">
       <button type="button" class="btn-export" id="export-open">Скачать CSV</button>
+      <a class="btn-export" href="?export=quiz_emails">CSV почт квиза</a>
       <button type="button" class="btn-wipe" id="wipe-open">Очистить БД</button>
       <a class="btn-export" href="?logout=1">Выйти</a>
     </div>
@@ -536,7 +563,7 @@ function admin_render_shell_start(string $activePage, string $subtitle, string $
   <div class="modal-backdrop" id="wipe-modal" role="dialog" aria-modal="true" aria-labelledby="wipe-title">
     <div class="modal">
       <h3 id="wipe-title">Очистить базу?</h3>
-      <p>Будут удалены <strong>все</strong> заявки, оплаты и визиты (<code>leads</code>, <code>payments</code>, <code>visitors</code>). Это необратимо.</p>
+      <p>Будут удалены <strong>все</strong> заявки, оплаты, визиты и почты квиза (<code>leads</code>, <code>payments</code>, <code>visitors</code>, <code>quiz_leads</code>). Это необратимо.</p>
       <p>Для подтверждения введите <strong>ОЧИСТИТЬ</strong>:</p>
       <form method="post" id="wipe-form">
         <?= admin_csrf_field() ?>

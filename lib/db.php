@@ -35,6 +35,7 @@ function db(): PDO
     ensure_leads_table($pdo);
     ensure_payments_table($pdo);
     ensure_visitors_table($pdo);
+    ensure_quiz_leads_table($pdo);
     return $pdo;
 }
 
@@ -328,4 +329,39 @@ function ensure_visitors_table(PDO $pdo): void
     } catch (Throwable $e) {
         // индекс уже есть
     }
+}
+
+function ensure_quiz_leads_table(PDO $pdo): void
+{
+    $pdo->exec(
+        "CREATE TABLE IF NOT EXISTS quiz_leads (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            email VARCHAR(191) NOT NULL DEFAULT '',
+            quiz VARCHAR(64) NOT NULL DEFAULT 'energy-7-v2',
+            primary_profile VARCHAR(191) NOT NULL DEFAULT '',
+            secondary_profile VARCHAR(191) NOT NULL DEFAULT '',
+            scores_json TEXT NULL,
+            answers_json MEDIUMTEXT NULL,
+            consent_pd TINYINT(1) NOT NULL DEFAULT 0,
+            consent_pd_at DATETIME NULL DEFAULT NULL,
+            consent_marketing TINYINT(1) NOT NULL DEFAULT 0,
+            yclid VARCHAR(128) NOT NULL DEFAULT '',
+            client_id VARCHAR(64) NOT NULL DEFAULT '',
+            visitor_key VARCHAR(64) NOT NULL DEFAULT '',
+            utm_source VARCHAR(191) NOT NULL DEFAULT '',
+            utm_medium VARCHAR(191) NOT NULL DEFAULT '',
+            utm_campaign VARCHAR(191) NOT NULL DEFAULT '',
+            utm_content VARCHAR(191) NOT NULL DEFAULT '',
+            utm_term VARCHAR(191) NOT NULL DEFAULT '',
+            landing_url TEXT NULL,
+            referrer TEXT NULL,
+            clicked_site_at DATETIME NULL DEFAULT NULL,
+            PRIMARY KEY (id),
+            UNIQUE KEY uq_quiz_email (email),
+            KEY idx_quiz_created (created_at),
+            KEY idx_quiz_visitor (visitor_key)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    );
 }

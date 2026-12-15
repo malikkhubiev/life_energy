@@ -22,6 +22,48 @@ function notify_new_lead(array $lead): bool
 }
 
 /**
+ * Пуш в MAX: почта оставлена в квизе.
+ */
+function notify_quiz_email(array $lead): bool
+{
+    $email = trim((string)($lead['email'] ?? ''));
+    $profile = trim((string)($lead['primary_profile'] ?? ''));
+    $cfg = app_config();
+    $siteUrl = rtrim((string)($cfg['site_url'] ?? 'https://malik-khubiev.ru'), '/');
+    $adminUrl = $siteUrl . '/leads.php';
+
+    [$dateStr, $timeStr] = notify_now_parts();
+    $text = "Квиз: девушка оставила почту\n"
+        . ($email !== '' ? "Email: {$email}\n" : '')
+        . ($profile !== '' ? "Профиль: {$profile}\n" : '')
+        . "Дата: {$dateStr}\n"
+        . "Время: {$timeStr}";
+
+    return notify_max_push($text, $adminUrl, 'Открыть заявки');
+}
+
+/**
+ * Пуш в MAX: переход с результата квиза на главную.
+ */
+function notify_quiz_site_click(array $lead): bool
+{
+    $email = trim((string)($lead['email'] ?? ''));
+    $profile = trim((string)($lead['primary_profile'] ?? ''));
+    $cfg = app_config();
+    $siteUrl = rtrim((string)($cfg['site_url'] ?? 'https://malik-khubiev.ru'), '/');
+    $adminUrl = $siteUrl . '/leads.php';
+
+    [$dateStr, $timeStr] = notify_now_parts();
+    $text = "Квиз: перешла на сайт с результата\n"
+        . ($email !== '' ? "Email: {$email}\n" : '')
+        . ($profile !== '' ? "Профиль: {$profile}\n" : '')
+        . "Дата: {$dateStr}\n"
+        . "Время: {$timeStr}";
+
+    return notify_max_push($text, $adminUrl, 'Открыть заявки');
+}
+
+/**
  * Пуш в MAX по поведенческим метрикам (один раз на визитора на событие).
  * kind: dwell_60 | vstrecha | form
  */
