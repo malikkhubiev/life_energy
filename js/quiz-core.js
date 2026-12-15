@@ -1,6 +1,8 @@
 /* Shared quiz content + scoring for energy-7-v2 */
 (function (global) {
   const IMG_BASE = '/img/quiz';
+  // Меняй при замене картинок — иначе браузер/CDN держат старые jpg (Expires 30 дней).
+  const IMG_VER = '20261215b';
 
   const dimensions = [
     { name: 'Перегрузка', color: '#9b5478', short: 'слишком многое держишь на себе' },
@@ -110,11 +112,11 @@
   ];
 
   function answerImg(qIndex, aIndex) {
-    return IMG_BASE + '/q' + (qIndex + 1) + '-a' + aIndex + '.jpg';
+    return IMG_BASE + '/q' + (qIndex + 1) + '-a' + aIndex + '.jpg?v=' + IMG_VER;
   }
 
   function profileImg(profileIndex) {
-    return IMG_BASE + '/profile-' + profileIndex + '.jpg';
+    return IMG_BASE + '/profile-' + profileIndex + '.jpg?v=' + IMG_VER;
   }
 
   function calculateScores(selected) {
