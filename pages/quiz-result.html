@@ -71,7 +71,7 @@ footer{padding:16px 20px 28px;text-align:center;font-size:11px;color:#a09a91}
         <p id="resultLead"></p>
         <div class="result-box"><h2>Что важно заметить</h2><p id="resultBody"></p></div>
         <div class="result-box"><h2>Что ещё влияет на твоё состояние</h2><p id="secondaryText"></p></div>
-        <div class="result-box"><h2>Что я заметила в твоих ответах</h2><ul id="observations" class="observations"></ul></div>
+        <div class="result-box"><h2>Что видно по твоим ответам</h2><ul id="observations" class="observations"></ul></div>
         <div class="result-box"><h2>С чего можно начать</h2><p id="resultStep"></p></div>
         <div class="score-card"><div class="score-heading">Твои четыре направления</div><div id="scoreBars"></div></div>
         <div class="result-cta">
@@ -142,7 +142,7 @@ if (primary === null) {
   if (observations.length) {
     observations.forEach((x) => {
       const li = document.createElement('li');
-      li.textContent = 'Ты отметила: «' + x.a + '»';
+      li.textContent = 'В ответах: «' + x.a + '»';
       obs.appendChild(li);
     });
   } else {

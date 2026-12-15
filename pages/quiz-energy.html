@@ -3,113 +3,190 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f8f6f2">
+<meta name="theme-color" content="#f4f1ec">
 <meta name="description" content="Ответь на 7 вопросов и получи персональный разбор того, что сейчас забирает твою энергию.">
 <title>Куда уходит твоя энергия? — мини-квиз</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f8f6f2;--paper:#fffefa;--ink:#25251f;--muted:#77766f;
-  --line:#e9e5dc;--accent:#8b7967;--accent-dark:#665545;
+  --bg:#f3f0eb;
+  --paper:#fffcf7;
+  --ink:#1f1d1a;
+  --muted:#7a756c;
+  --line:rgba(40,36,30,.1);
+  --soft:#ebe4da;
+  --select:#2f3a34;
+  --select-soft:rgba(47,58,52,.08);
+  --accent:#4d5c54;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif}
-button,input{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{
+  margin:0;color:var(--ink);
+  font-family:Manrope,system-ui,sans-serif;
+  background:
+    radial-gradient(1200px 700px at 85% 0%, #ebe3d7 0%, transparent 55%),
+    radial-gradient(900px 600px at 10% 20%, #e7ebe6 0%, transparent 50%),
+    var(--bg);
+}
 .page{min-height:100vh;display:flex;flex-direction:column}
-.top{width:min(960px,100%);margin:auto;padding:22px 20px 8px;display:flex;justify-content:space-between;align-items:center}
-.brand{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#82766b;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-.top-note{font-size:12px;color:var(--muted);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-main{width:min(960px,100%);margin:auto;padding:18px 20px 64px}
-.copy{padding:18px 0 8px;max-width:560px}
-.eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--accent-dark);font-size:11px;letter-spacing:.13em;text-transform:uppercase;margin-bottom:18px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-.eyebrow:before{content:"";width:22px;height:1px;background:var(--accent)}
+.top{width:min(1120px,100%);margin:auto;padding:24px 24px 8px;display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#6f675c}
+.top-note{font-size:12px;color:var(--muted)}
+main{
+  width:min(1120px,100%);margin:auto;padding:20px 24px 72px;
+  display:grid;grid-template-columns:minmax(0,1.05fr) minmax(300px,.9fr);gap:48px;align-items:center;
+}
+.hero-copy{padding:12px 0}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:10px;color:var(--accent);
+  font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:18px;font-weight:500;
+}
+.eyebrow:before{content:"";width:22px;height:1px;background:currentColor}
 .eyebrow.center{justify-content:center}
 .eyebrow.center:before{display:none}
-h1{font-weight:400;font-size:clamp(34px,7vw,56px);line-height:1.05;letter-spacing:-.03em;margin:0 0 16px}
-h1 em{font-style:italic;color:#9a8170}
-.lead{font-size:16px;line-height:1.6;color:#66645d;margin:0 0 22px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-.meta{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+h1{
+  font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;
+  font-size:clamp(40px,6vw,64px);line-height:1.02;letter-spacing:-.02em;margin:0 0 18px;max-width:14ch;
+}
+h1 em{font-style:italic;color:#6d7a72}
+.lead{font-size:16px;line-height:1.65;color:#5f5a52;margin:0 0 22px;max-width:46ch}
+.meta{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12px}
 .meta span{display:flex;align-items:center;gap:7px}
-.dot{width:5px;height:5px;border-radius:50%;background:#a18c79}
-.start{margin-top:28px;border:0;border-radius:999px;background:#766454;color:#fff;padding:15px 24px;cursor:pointer;transition:.2s;font-size:15px}
-.start:hover,.primary:hover{background:#5f4e40}
-.smallprint{font-size:11px;color:#969188;margin-top:12px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-.quiz-shell{max-width:720px;width:100%;margin:12px auto 0;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:22px 22px 20px;box-shadow:0 14px 40px rgba(53,45,36,.05)}
+.dot{width:5px;height:5px;border-radius:50%;background:#8a938c}
+.start{
+  margin-top:28px;border:0;border-radius:999px;background:var(--select);color:#fff;
+  padding:15px 26px;cursor:pointer;font-size:14px;font-weight:500;
+  transition:transform .2s ease, background .2s ease, box-shadow .2s ease;
+  box-shadow:0 12px 28px rgba(47,58,52,.18);
+}
+.start:hover,.primary:hover{background:#24302b;transform:translateY(-1px)}
+.smallprint{font-size:11px;color:#958e84;margin-top:12px;max-width:42ch}
+.visual{min-height:520px;position:relative;display:flex;align-items:center;justify-content:center}
+.visual-bg{
+  position:absolute;inset:24px 0 16px 16px;border-radius:46% 46% 28px 28px;
+  background:linear-gradient(145deg,#ebe4da,#e3ddd4 55%,#d8d2c8);overflow:hidden;
+}
+.visual-bg:before,.visual-bg:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.55);border-radius:50%}
+.visual-bg:before{width:360px;height:360px;left:-70px;top:36px}
+.visual-bg:after{width:240px;height:240px;right:-50px;bottom:18px}
+.orb{
+  position:relative;width:min(78%,360px);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 34% 28%,#fffdf8 0,#e7dfd4 43%,#c7b9aa 100%);
+  box-shadow:inset -18px -24px 45px rgba(111,91,73,.12),0 28px 70px rgba(93,78,62,.12);
+  display:flex;align-items:center;justify-content:center;
+}
+.orb:before{content:"";position:absolute;inset:12%;border:1px solid rgba(255,255,255,.7);border-radius:50%}
+.orb-word{
+  font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(28px,3vw,40px);font-style:italic;
+  color:#6d5f52;letter-spacing:-.03em;transform:rotate(-8deg);
+}
+.float{
+  position:absolute;background:rgba(255,252,247,.9);backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.75);border-radius:14px;padding:12px 14px;
+  box-shadow:0 12px 28px rgba(65,53,43,.08);font-size:12px;color:#68635b;
+}
+.float b{display:block;color:#403b35;font-size:13px;font-weight:600;margin-bottom:2px}
+.f1{top:12%;right:0}.f2{bottom:14%;left:0}
+.quiz-shell{
+  grid-column:1/-1;max-width:860px;width:100%;margin:8px auto 0;
+  background:rgba(255,252,247,.86);border:1px solid var(--line);border-radius:28px;
+  padding:clamp(20px,3vw,36px);backdrop-filter:blur(10px);
+  box-shadow:0 20px 50px rgba(45,40,34,.06);
+}
 .hidden{display:none!important}
 .quiz-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
-.step-label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-.progress{height:3px;background:#eeeae3;border-radius:9px;margin:0 0 16px;overflow:hidden}
-.progress span{display:block;height:100%;width:0;background:#998574;transition:width .35s}
-.question{font-weight:400;font-size:clamp(22px,4.4vw,32px);line-height:1.2;letter-spacing:-.02em;margin:0 0 8px}
-.hint{font-size:13px;color:var(--muted);line-height:1.45;margin:0 0 14px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.step-label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.progress{height:2px;background:rgba(40,36,30,.08);border-radius:9px;margin:0 0 18px;overflow:hidden}
+.progress span{display:block;height:100%;width:0;background:var(--select);transition:width .35s ease}
+.question{
+  font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;
+  font-size:clamp(26px,4vw,38px);line-height:1.15;margin:0 0 8px;letter-spacing:-.015em;
+}
+.hint{font-size:13px;color:var(--muted);line-height:1.5;margin:0 0 16px}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .answer{
-  margin:0;padding:0;border:1.5px solid var(--line);background:#fffefa;border-radius:14px;
-  overflow:hidden;cursor:pointer;color:var(--ink);text-align:left;display:flex;flex-direction:column;
-  transition:border-color .28s ease,box-shadow .28s ease,transform .28s ease,background .28s ease;
-  position:relative;
+  margin:0;padding:0;border:1px solid transparent;background:var(--paper);
+  border-radius:18px;overflow:hidden;cursor:pointer;color:var(--ink);
+  display:flex;flex-direction:column;position:relative;
+  box-shadow:0 1px 0 rgba(40,36,30,.04), 0 10px 24px rgba(40,36,30,.04);
+  transition:box-shadow .35s ease, transform .35s cubic-bezier(.2,.8,.2,1), background .35s ease;
 }
-.answer:hover{border-color:#c4b3a0;transform:translateY(-1px)}
+.answer:hover{
+  transform:translateY(-2px);
+  box-shadow:0 1px 0 rgba(40,36,30,.04), 0 16px 32px rgba(40,36,30,.08);
+}
 .answer.selected{
-  border-color:#7a6352;
-  background:linear-gradient(180deg,#fffdf9 0%,#f3ebe3 100%);
-  box-shadow:0 0 0 2px rgba(122,99,82,.28),0 14px 28px rgba(93,78,62,.14);
-  transform:translateY(-3px) scale(1.015);
-  z-index:1;
+  background:#fff;
+  box-shadow:
+    0 0 0 1.5px var(--select),
+    0 18px 36px rgba(47,58,52,.12);
+  transform:translateY(-2px);
 }
-.answer.selected .answer-img{filter:saturate(1.08) contrast(1.03)}
-.answer.selected .answer-text{color:#3f342c;font-weight:600}
+.answer.selected .answer-text{color:var(--ink)}
 .answer.selected:after{
-  content:"";position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;
-  background:#766454;box-shadow:0 4px 10px rgba(93,78,62,.25);
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8.2L6.4 11l6-6.5' stroke='%23fffefa' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-size:12px 12px;background-repeat:no-repeat;background-position:center;
+  content:"";position:absolute;top:10px;right:10px;width:18px;height:18px;border-radius:50%;
+  background:var(--select);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.6 8.1L6.5 11l6-6.4' stroke='%23fffcf7' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-size:11px 11px;background-repeat:no-repeat;background-position:center;
+  opacity:.95;
 }
 .answer-img{
-  width:100%;aspect-ratio:1.15;object-fit:cover;display:block;background:#eee8df;
-  transition:filter .28s ease;
+  width:100%;aspect-ratio:1.2;object-fit:cover;display:block;background:var(--soft);
 }
 .answer-text{
-  display:block;padding:12px 12px 14px;font-size:15px;line-height:1.4;text-align:center;
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;flex:1;
-  transition:color .28s ease;
+  display:block;padding:14px 14px 16px;font-size:14.5px;line-height:1.4;text-align:center;flex:1;
 }
-.controls{display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:12px}
-.back{border:0;background:none;color:#80796f;padding:10px 0;cursor:pointer;font-size:14px}
-.primary{border:0;border-radius:999px;background:#766454;color:#fff;padding:13px 22px;cursor:pointer;transition:.2s;font-size:14px}
-.primary:disabled{opacity:.35;cursor:not-allowed}
+.controls{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:12px}
+.back{border:0;background:none;color:var(--muted);padding:10px 0;cursor:pointer;font-size:14px}
+.primary{
+  border:0;border-radius:999px;background:var(--select);color:#fff;
+  padding:13px 22px;cursor:pointer;font-size:14px;font-weight:500;transition:.2s;
+}
+.primary:disabled{opacity:.35;cursor:not-allowed;transform:none}
 .email-card{text-align:center;max-width:520px;margin:auto}
-.email-card .question{max-width:480px;margin:0 auto 12px}
-.email-card p{color:#706c64;line-height:1.55;font-size:14px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-.result-preview{margin:20px auto;background:#f4efe9;border-radius:16px;padding:16px 18px;text-align:left;max-width:420px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-.result-preview small{color:#887969;text-transform:uppercase;letter-spacing:.1em;font-size:10px}
-.result-preview strong{display:block;font-family:Georgia,serif;font-weight:400;font-size:21px;margin:6px 0}
+.email-card .question{max-width:18ch;margin:0 auto 12px}
+.email-card p{color:#5f5a52;line-height:1.6;font-size:14px}
+.result-preview{
+  margin:20px auto;background:rgba(47,58,52,.05);border-radius:16px;padding:16px 18px;text-align:left;max-width:420px;
+}
+.result-preview small{color:var(--accent);text-transform:uppercase;letter-spacing:.1em;font-size:10px;font-weight:600}
+.result-preview strong{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:24px;margin:6px 0}
 .email-form{max-width:400px;margin:20px auto 0;text-align:left}
-.email-form label{font-size:12px;color:#777168;display:block;margin:0 0 8px 3px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-.email-form input[type=email]{width:100%;border:1px solid #ded8ce;border-radius:12px;padding:14px 14px;background:#fffefa;outline:none;font-size:15px}
-.email-form input:focus{border-color:#9b8775;box-shadow:0 0 0 3px rgba(155,135,117,.12)}
-.consent{display:flex;gap:9px;align-items:flex-start;font-size:11px;color:#858077;line-height:1.45;margin:12px 0 14px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-.consent input{margin-top:2px;accent-color:#766454}
+.email-form label{font-size:12px;color:#6f695f;display:block;margin:0 0 8px 3px}
+.email-form input[type=email]{
+  width:100%;border:1px solid rgba(40,36,30,.14);border-radius:14px;padding:14px 14px;background:#fff;outline:none;font-size:15px;
+}
+.email-form input:focus{border-color:rgba(47,58,52,.45);box-shadow:0 0 0 4px var(--select-soft)}
+.consent{display:flex;gap:9px;align-items:flex-start;font-size:11px;color:#7a756c;line-height:1.45;margin:12px 0 14px}
+.consent input{margin-top:2px;accent-color:var(--select)}
 .email-form .primary{width:100%}
-.form-error{color:#9b4d4d;font-size:13px;margin:10px 0 0;min-height:1.2em;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-footer{padding:16px 20px 28px;text-align:center;font-size:11px;color:#a09a91;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.form-error{color:#9b4d4d;font-size:13px;margin:10px 0 0;min-height:1.2em}
+footer{padding:16px 24px 28px;text-align:center;font-size:11px;color:#958e84}
+@media(max-width:900px){
+  main{display:block;padding:16px 18px 56px}
+  .visual{min-height:320px;margin:8px 0 4px}
+  .orb{width:240px}
+  .visual-bg{inset:12px 4px}
+}
 @media(max-width:640px){
   .top-note{display:none}
-  .quiz-shell{padding:14px 12px 12px;border-radius:16px;margin-top:8px}
-  .quiz-head{margin-bottom:10px}
-  .progress{margin-bottom:12px}
-  .question{font-size:clamp(18px,5.2vw,24px);margin-bottom:6px}
-  .hint{font-size:12px;margin:0 0 10px;line-height:1.4}
-  .answers{gap:7px}
-  .answer{border-radius:11px}
+  .quiz-shell{padding:14px 12px 12px;border-radius:20px}
+  .question{font-size:clamp(22px,6vw,28px)}
+  .hint{margin-bottom:12px}
+  .answers{gap:8px}
+  .answer{border-radius:14px}
   .answer-img{aspect-ratio:1.35}
-  .answer-text{padding:9px 8px 10px;font-size:13px;line-height:1.35;text-align:center}
-  .controls{margin-top:12px}
-  .primary{padding:11px 16px;font-size:13px}
-  .back{font-size:13px;padding:8px 0}
+  .answer-text{padding:10px 8px 11px;font-size:13px;line-height:1.35}
+  .controls{margin-top:14px}
+  .float{padding:10px 12px;font-size:11px}
+  .float b{font-size:12px}
+  .f1{right:2%;top:8%}.f2{left:2%;bottom:10%}
 }
 @media(max-width:380px){
-  .answer-text{font-size:12px;padding:8px 7px 9px;text-align:center}
+  .answer-text{font-size:12px}
   .answer-img{aspect-ratio:1.4}
 }
 </style>
@@ -122,13 +199,20 @@ footer{padding:16px 20px 28px;text-align:center;font-size:11px;color:#a09a91;fon
   </header>
 
   <main>
-    <section class="copy" id="intro">
+    <section class="hero-copy" id="intro">
       <div class="eyebrow">Мини-квиз · 3 минуты для себя</div>
       <h1>Куда уходит <em>твоя</em> энергия?</h1>
       <p class="lead">Иногда дело не в том, что у тебя мало сил. Возможно, слишком многое забирает внимание, а на себя почти ничего не остаётся. Ответь на 7 вопросов — и увидишь, какой сценарий сейчас сильнее всего влияет на твоё состояние.</p>
       <div class="meta"><span><i class="dot"></i> 7 коротких вопросов</span><span><i class="dot"></i> Около 3 минут</span><span><i class="dot"></i> Персональный разбор</span></div>
       <button class="start" id="startBtn" type="button">Узнать, куда уходит энергия →</button>
       <div class="smallprint">Это не психологический диагноз, а повод внимательнее посмотреть на своё состояние.</div>
+    </section>
+
+    <section class="visual" id="visual" aria-hidden="true">
+      <div class="visual-bg"></div>
+      <div class="orb"><div class="orb-word">внутри тебя</div></div>
+      <div class="float f1"><b>Твоё внимание</b>куда оно направлено?</div>
+      <div class="float f2"><b>Твои желания</b>слышно ли их сейчас?</div>
     </section>
 
     <section class="quiz-shell hidden" id="quizShell" aria-live="polite">
@@ -211,6 +295,7 @@ function scrollToQuiz() {
 
 function showQuiz() {
   $('intro').classList.add('hidden');
+  $('visual').classList.add('hidden');
   $('quizShell').classList.remove('hidden');
   renderQuestion();
   scrollToQuiz();
@@ -255,23 +340,6 @@ function showGate() {
   scrollToQuiz();
 }
 
-$('startBtn').addEventListener('click', showQuiz);
-$('nextBtn').addEventListener('click', () => {
-  if (selected[index] === null) return;
-  if (index < questions.length - 1) {
-    index += 1;
-    renderQuestion();
-  } else {
-    showGate();
-  }
-});
-$('backBtn').addEventListener('click', () => {
-  if (index > 0) {
-    index -= 1;
-    renderQuestion();
-  }
-});
-
 function goToResult(quizLeadId) {
   saveResultPayload({
     qid: quizLeadId || 0,
@@ -290,6 +358,23 @@ function goToResult(quizLeadId) {
   if (quizLeadId) qs.set('qid', String(quizLeadId));
   location.href = '/quiz-result.html?' + qs.toString();
 }
+
+$('startBtn').addEventListener('click', showQuiz);
+$('nextBtn').addEventListener('click', () => {
+  if (selected[index] === null) return;
+  if (index < questions.length - 1) {
+    index += 1;
+    renderQuestion();
+  } else {
+    showGate();
+  }
+});
+$('backBtn').addEventListener('click', () => {
+  if (index > 0) {
+    index -= 1;
+    renderQuestion();
+  }
+});
 
 $('emailForm').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -334,9 +419,7 @@ $('emailForm').addEventListener('submit', async (e) => {
     if (response.ok && data && data.ok) {
       quizLeadId = Number(data.id) || 0;
     }
-  } catch (_err) {
-    /* сохранение best-effort: результат всё равно показываем */
-  }
+  } catch (_err) {}
   goToResult(quizLeadId);
 });
 </script>
