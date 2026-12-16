@@ -1,6 +1,8 @@
 /**
  * Согласие на аналитические cookies / Яндекс.Метрику.
- * До явного выбора аналитика не грузится и свои идентификаторы визита не пишутся.
+ * Флаг window.__REQUIRE_COOKIE_CONSENT__ задаётся из config.php через js/consent.php.
+ * true (по умолчанию, если флаг не задан) — баннер обязателен до трекинга.
+ * false — Метрика и трекинг сразу, без баннера.
  */
 (function () {
   const VERSION = 2;
@@ -11,6 +13,10 @@
 
   const analyticsReady = [];
   let metrikaStarted = false;
+
+  function requireConsent() {
+    return window.__REQUIRE_COOKIE_CONSENT__ !== false;
+  }
 
   function readCookie(name) {
     try {
@@ -61,10 +67,12 @@
   }
 
   function hasDecision() {
+    if (!requireConsent()) return true;
     return !!readState();
   }
 
   function hasAnalytics() {
+    if (!requireConsent()) return true;
     const st = readState();
     return !!(st && st.analytics);
   }
@@ -223,6 +231,14 @@
   }
 
   function boot() {
+    if (!requireConsent()) {
+      loadMetrika();
+      flushAnalyticsReady();
+      try {
+        document.dispatchEvent(new CustomEvent("site:analytics-consent", { detail: { ok: true } }));
+      } catch {}
+      return;
+    }
     injectStyles();
     if (hasAnalytics()) {
       loadMetrika();
@@ -241,6 +257,7 @@
 
   window.SiteConsent = {
     VERSION,
+    requireConsent,
     hasDecision,
     hasAnalytics,
     whenAnalytics,

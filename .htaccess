@@ -30,6 +30,9 @@ RewriteRule ^legal/(offer|privacy|consent)\.html$ /$1.html [R=301,L]
 RewriteCond %{THE_REQUEST} \s/+admin/(leads|sales|traffic|quiz)\.php[\s?] [NC]
 RewriteRule ^admin/(leads|sales|traffic|quiz)\.php$ /$1.php [R=301,L]
 
+# consent.js → PHP, чтобы читать require_cookie_consent из config.php
+RewriteRule ^js/consent\.js$ /js/consent.php [L]
+
 # Файлы лежат в pages/, legal/, admin/ — URL остаются прежними
 RewriteRule ^vstrecha\.html$ /pages/vstrecha.html [L]
 RewriteRule ^programma\.html$ /pages/programma.html [L]

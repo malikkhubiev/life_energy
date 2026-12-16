@@ -34,6 +34,8 @@ return [
         'quiz_goal' => 'quiz_to_site', // офлайн из /quiz.php (галочка в админке)
         'oauth_token' => 'CHANGE_ME',
     ],
+    // true = баннер cookie обязателен до Метрики/трекинга; false = трекинг сразу
+    'require_cookie_consent' => false,
     // Защита формы заявки (без cookie): подписанный токен + Yandex SmartCaptcha + honeypot
     'form_guard' => [
         'secret' => 'CHANGE_ME_LONG_RANDOM_HEX',
