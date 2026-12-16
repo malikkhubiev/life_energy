@@ -358,10 +358,22 @@ function ensure_quiz_leads_table(PDO $pdo): void
             landing_url TEXT NULL,
             referrer TEXT NULL,
             clicked_site_at DATETIME NULL DEFAULT NULL,
+            conversion_sent TINYINT(1) NOT NULL DEFAULT 0,
+            conversion_sent_at DATETIME NULL DEFAULT NULL,
+            conversion_error TEXT NULL,
             PRIMARY KEY (id),
             UNIQUE KEY uq_quiz_email (email),
             KEY idx_quiz_created (created_at),
             KEY idx_quiz_visitor (visitor_key)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
     );
+
+    if (!db_has_column($pdo, 'quiz_leads', 'conversion_sent')) {
+        $pdo->exec(
+            'ALTER TABLE quiz_leads
+             ADD COLUMN conversion_sent TINYINT(1) NOT NULL DEFAULT 0 AFTER clicked_site_at,
+             ADD COLUMN conversion_sent_at DATETIME NULL DEFAULT NULL AFTER conversion_sent,
+             ADD COLUMN conversion_error TEXT NULL AFTER conversion_sent_at'
+        );
+    }
 }

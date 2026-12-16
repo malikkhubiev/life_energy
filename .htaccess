@@ -27,8 +27,8 @@ RewriteRule ^pages/quiz-result\.html$ /quiz-result.html [R=301,L]
 RewriteCond %{THE_REQUEST} \s/+legal/(offer|privacy|consent)\.html[\s?] [NC]
 RewriteRule ^legal/(offer|privacy|consent)\.html$ /$1.html [R=301,L]
 
-RewriteCond %{THE_REQUEST} \s/+admin/(leads|sales|traffic)\.php[\s?] [NC]
-RewriteRule ^admin/(leads|sales|traffic)\.php$ /$1.php [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+admin/(leads|sales|traffic|quiz)\.php[\s?] [NC]
+RewriteRule ^admin/(leads|sales|traffic|quiz)\.php$ /$1.php [R=301,L]
 
 # Файлы лежат в pages/, legal/, admin/ — URL остаются прежними
 RewriteRule ^vstrecha\.html$ /pages/vstrecha.html [L]
@@ -42,6 +42,7 @@ RewriteRule ^offer\.html$ /legal/offer.html [L]
 RewriteRule ^privacy\.html$ /legal/privacy.html [L]
 RewriteRule ^consent\.html$ /legal/consent.html [L]
 RewriteRule ^leads\.php$ /admin/leads.php [L]
+RewriteRule ^quiz\.php$ /admin/quiz.php [L]
 RewriteRule ^sales\.php$ /admin/sales.php [L]
 RewriteRule ^traffic\.php$ /admin/traffic.php [L]
 

@@ -5,6 +5,9 @@ require_once __DIR__ . '/db.php';
 /** Окно атрибуции офлайн-конверсий Метрики (дни от клика/визита). */
 const METRIKA_OFFLINE_WINDOW_DAYS = 21;
 
+/** Цель квиза для офлайн-загрузки (идентификатор в Метрике). */
+const METRIKA_QUIZ_GOAL = 'quiz_to_site';
+
 /**
  * Сколько полных дней осталось до конца окна офлайн-конверсии.
  * Якорь — created_at заявки (когда зафиксировали yclid/ClientID).
@@ -54,8 +57,38 @@ function metrika_offline_days_label(?string $createdAt): string
 function metrika_send_booked_meeting(array $lead): array
 {
     $cfg = app_config()['metrika'];
+    $goal = (string)($cfg['goal'] ?? 'booked_meeting');
+    return metrika_send_offline_conversion($lead, $goal);
+}
+
+/**
+ * Офлайн-конверсия quiz_to_site по yclid / ClientID квиз-лида (или заявки на встречу).
+ * @return array{ok:bool,error?:string,raw?:string}
+ */
+function metrika_send_quiz_to_site(array $lead): array
+{
+    $cfg = app_config()['metrika'] ?? [];
+    $goal = trim((string)($cfg['quiz_goal'] ?? METRIKA_QUIZ_GOAL));
+    if ($goal === '') {
+        $goal = METRIKA_QUIZ_GOAL;
+    }
+    return metrika_send_offline_conversion($lead, $goal);
+}
+
+/**
+ * Загрузка офлайн-конверсии в Метрику.
+ * @param array{yclid?:string,client_id?:string,created_at?:string} $lead
+ * @return array{ok:bool,error?:string,raw?:string}
+ */
+function metrika_send_offline_conversion(array $lead, string $goal): array
+{
+    $goal = trim($goal);
+    if ($goal === '') {
+        return ['ok' => false, 'error' => 'Пустое имя цели Метрики'];
+    }
+
+    $cfg = app_config()['metrika'];
     $counter = (int)$cfg['counter_id'];
-    $goal = (string)$cfg['goal'];
     $token = (string)$cfg['oauth_token'];
 
     if ($counter <= 0 || $token === '') {

@@ -341,6 +341,7 @@ function admin_nav_items(): array
 {
     return [
         'leads.php' => 'Заявки',
+        'quiz.php' => 'Квиз',
         'sales.php' => 'Продажи',
         'traffic.php' => 'Трафик',
     ];

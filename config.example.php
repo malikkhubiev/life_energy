@@ -31,6 +31,7 @@ return [
     'metrika' => [
         'counter_id' => 114593555,
         'goal' => 'booked_meeting',
+        'quiz_goal' => 'quiz_to_site', // офлайн из /quiz.php (галочка в админке)
         'oauth_token' => 'CHANGE_ME',
     ],
     // Защита формы заявки (без cookie): подписанный токен + Yandex SmartCaptcha + honeypot

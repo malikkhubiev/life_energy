@@ -488,3 +488,110 @@ function quiz_leads_wipe(): int
     $pdo->exec('TRUNCATE TABLE quiz_leads');
     return $count;
 }
+
+/**
+ * Список квиз-лидов для админки + последняя заявка на встречу по тому же email.
+ * @return list<array<string,mixed>>
+ */
+function quiz_leads_list_admin(): array
+{
+    $pdo = db();
+    ensure_quiz_leads_table($pdo);
+
+    $quizRows = $pdo->query(
+        'SELECT * FROM quiz_leads ORDER BY created_at DESC, id DESC'
+    )->fetchAll() ?: [];
+    if (!$quizRows) {
+        return [];
+    }
+
+    $emails = [];
+    foreach ($quizRows as $row) {
+        $email = leads_normalize_email((string)($row['email'] ?? ''));
+        if ($email !== '') {
+            $emails[$email] = true;
+        }
+    }
+    $emailList = array_keys($emails);
+    $leadsByEmail = [];
+    if ($emailList) {
+        $placeholders = implode(',', array_fill(0, count($emailList), '?'));
+        $stmt = $pdo->prepare(
+            "SELECT id, name, email, phone, created_at, yclid, client_id, status, visitor_key
+             FROM leads
+             WHERE email IN ($placeholders)
+             ORDER BY id DESC"
+        );
+        $stmt->execute($emailList);
+        foreach ($stmt->fetchAll() ?: [] as $lead) {
+            $email = leads_normalize_email((string)($lead['email'] ?? ''));
+            if ($email === '' || isset($leadsByEmail[$email])) {
+                continue;
+            }
+            $leadsByEmail[$email] = $lead;
+        }
+    }
+
+    foreach ($quizRows as &$row) {
+        $email = leads_normalize_email((string)($row['email'] ?? ''));
+        $meeting = ($email !== '' && isset($leadsByEmail[$email])) ? $leadsByEmail[$email] : null;
+        $row['has_meeting'] = $meeting !== null;
+        $row['meeting'] = $meeting;
+    }
+    unset($row);
+
+    return $quizRows;
+}
+
+/**
+ * Атрибуция для офлайн quiz_to_site: предпочитаем yclid/cid заявки на встречу.
+ * @return array{yclid:string,client_id:string,created_at:string}
+ */
+function quiz_leads_conversion_payload(array $quizLead): array
+{
+    $meeting = is_array($quizLead['meeting'] ?? null) ? $quizLead['meeting'] : null;
+    $yclid = trim((string)($meeting['yclid'] ?? ''));
+    if ($yclid === '') {
+        $yclid = trim((string)($quizLead['yclid'] ?? ''));
+    }
+    $clientId = trim((string)($meeting['client_id'] ?? ''));
+    if ($clientId === '') {
+        $clientId = trim((string)($quizLead['client_id'] ?? ''));
+    }
+    $createdAt = (string)($quizLead['created_at'] ?? '');
+    if ($createdAt === '' && $meeting) {
+        $createdAt = (string)($meeting['created_at'] ?? '');
+    }
+    return [
+        'yclid' => $yclid,
+        'client_id' => $clientId,
+        'created_at' => $createdAt,
+    ];
+}
+
+function quiz_leads_mark_conversion_sent(int $id, bool $ok, ?string $error = null): void
+{
+    if ($id <= 0) {
+        return;
+    }
+    if ($ok) {
+        $stmt = db()->prepare(
+            'UPDATE quiz_leads
+             SET conversion_sent = 1,
+                 conversion_sent_at = NOW(),
+                 conversion_error = NULL
+             WHERE id = :id'
+        );
+        $stmt->execute([':id' => $id]);
+        return;
+    }
+    $stmt = db()->prepare(
+        'UPDATE quiz_leads
+         SET conversion_error = :err
+         WHERE id = :id'
+    );
+    $stmt->execute([
+        ':id' => $id,
+        ':err' => mb_substr(trim((string)$error), 0, 2000),
+    ]);
+}
