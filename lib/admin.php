@@ -370,7 +370,18 @@ function admin_render_styles(): void
     margin-bottom: 20px;
   }
   .top-brand { justify-self: start; min-width: 0; }
-  .top-actions { justify-self: end; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .top-actions {
+    justify-self: end;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .top-actions > a,
+  .top-actions > button {
+    text-align: center;
+    white-space: nowrap;
+  }
   .nav {
     display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
   }
@@ -382,7 +393,7 @@ function admin_render_styles(): void
   @media (max-width: 900px) {
     .top { grid-template-columns: 1fr; }
     .top-brand, .top-actions, .nav { justify-self: stretch; }
-    .top-actions { justify-content: flex-start; }
+    .top-actions { align-items: stretch; }
   }
   .muted { color: #6a635a; font-size: 14px; }
   .flash { padding: 12px 14px; margin-bottom: 14px; background: #e7f3e7; border: 1px solid #b7d7b7; }
