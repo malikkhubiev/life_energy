@@ -36,6 +36,13 @@ if ($authed && $_SERVER['REQUEST_METHOD'] === 'POST') {
             quiz_leads_mark_conversion_sent($id, false, $err);
             $flashErr = $err;
         }
+    } elseif ($action === 'delete_quiz' && $id > 0) {
+        if (quiz_leads_delete($id)) {
+            $_SESSION['leads_flash'] = 'Заявка квиза удалена';
+            header('Location: quiz.php');
+            exit;
+        }
+        $flashErr = 'Не удалось удалить заявку квиза';
     }
 }
 
@@ -177,6 +184,12 @@ function admin_quiz_render_table(array $list, string $emptyText): void
                 <button class="act btn-sq btn-ok<?= ($offlineLeft !== null && $offlineLeft <= 0) ? ' is-expired' : '' ?>" type="submit" title="<?= h($convertTitle) ?>"><span>✓</span></button>
               </form>
             <?php endif; ?>
+            <form method="post" onsubmit="return confirm('Удалить заявку квиза?');">
+              <?= admin_csrf_field() ?>
+              <input type="hidden" name="action" value="delete_quiz">
+              <input type="hidden" name="id" value="<?= $id ?>">
+              <button class="act btn-sq btn-del" type="submit" title="Удалить"><span>❌</span></button>
+            </form>
           </div>
         </td>
       </tr>

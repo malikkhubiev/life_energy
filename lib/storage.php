@@ -467,6 +467,16 @@ function quiz_leads_get(int $id): ?array
     return $row ?: null;
 }
 
+function quiz_leads_delete(int $id): bool
+{
+    if ($id <= 0) {
+        return false;
+    }
+    $stmt = db()->prepare('DELETE FROM quiz_leads WHERE id = :id');
+    $stmt->execute([':id' => $id]);
+    return $stmt->rowCount() > 0;
+}
+
 /** @return list<array{email:string,primary_profile:string,created_at:string}> */
 function quiz_emails_unique_for_csv(): array
 {
