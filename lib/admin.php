@@ -363,37 +363,50 @@ function admin_render_styles(): void
   h1 { font-family: Georgia, "Cormorant Garamond", serif; font-weight: 500; margin: 0 0 8px; }
   h2 { font-size: 18px; margin: 28px 0 12px; }
   .top {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 16px;
     margin-bottom: 20px;
+    flex-wrap: wrap;
   }
-  .top-brand { justify-self: start; min-width: 0; }
-  .top-actions {
-    justify-self: end;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-  }
-  .top-actions > a,
-  .top-actions > button {
-    text-align: center;
-    white-space: nowrap;
-  }
+  .top-brand { min-width: 0; }
   .nav {
-    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+    display: flex; gap: 8px; flex-wrap: wrap;
   }
   .nav a {
     text-decoration: none; color: #161411; padding: 8px 14px;
     border: 1px solid #cfc6b8; background: #fff; font-size: 14px;
   }
   .nav a.is-active { background: #161411; color: #f7f1e8; border-color: #161411; }
+  .admin-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 200px;
+    gap: 20px;
+    align-items: start;
+  }
+  .admin-main { min-width: 0; }
+  .admin-side {
+    position: sticky;
+    top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px;
+    background: #fff;
+    border: 1px solid #e4ddd2;
+  }
+  .admin-side > a,
+  .admin-side > button {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    text-align: center;
+    white-space: normal;
+  }
   @media (max-width: 900px) {
-    .top { grid-template-columns: 1fr; }
-    .top-brand, .top-actions, .nav { justify-self: stretch; }
-    .top-actions { align-items: stretch; }
+    .admin-body { grid-template-columns: 1fr; }
+    .admin-side { position: static; order: -1; }
   }
   .muted { color: #6a635a; font-size: 14px; }
   .flash { padding: 12px 14px; margin-bottom: 14px; background: #e7f3e7; border: 1px solid #b7d7b7; }
@@ -555,14 +568,10 @@ function admin_render_shell_start(string $activePage, string $subtitle, string $
         <a href="<?= h($href) ?>" class="<?= $href === $activePage ? 'is-active' : '' ?>"><?= h($label) ?></a>
       <?php endforeach; ?>
     </nav>
-    <div class="top-actions">
-      <button type="button" class="btn-export" id="export-open">Скачать CSV</button>
-      <a class="btn-export" href="?export=quiz_emails">CSV почт квиза</a>
-      <button type="button" class="btn-wipe" id="wipe-quiz-open">Очистить заявки квиза</button>
-      <button type="button" class="btn-wipe" id="wipe-open">Очистить БД</button>
-      <a class="btn-export" href="?logout=1">Выйти</a>
-    </div>
   </div>
+
+  <div class="admin-body">
+  <main class="admin-main">
 
   <div class="modal-backdrop" id="export-modal" role="dialog" aria-modal="true" aria-labelledby="export-title">
     <div class="modal">
@@ -634,6 +643,15 @@ function admin_render_shell_start(string $activePage, string $subtitle, string $
 function admin_render_footer(bool $withLeadsJs = false): void
 {
     ?>
+  </main>
+  <aside class="admin-side" aria-label="Действия">
+    <button type="button" class="btn-export" id="export-open">Скачать CSV</button>
+    <a class="btn-export" href="?export=quiz_emails">CSV почт квиза</a>
+    <button type="button" class="btn-wipe" id="wipe-quiz-open">Очистить заявки квиза</button>
+    <button type="button" class="btn-wipe" id="wipe-open">Очистить БД</button>
+    <a class="btn-export" href="?logout=1">Выйти</a>
+  </aside>
+  </div>
 <script>
 (function exportModal(){
   const openBtn = document.getElementById("export-open");
