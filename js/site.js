@@ -59,6 +59,19 @@ runWhenAnalytics(function(){
   if (PAGE_LANDING === "vstrecha") {
     ymGoal("view_vstrecha", 20);
   }
+  // Конверсия квиза: оставила почту (есть qid) и реально попала на сайт.
+  if (PAGE_LANDING === "home") {
+    try {
+      const qs = new URLSearchParams(location.search);
+      if (qs.get("from") === "quiz" && qs.get("qid")) {
+        const key = "ym_goal_quiz_to_site";
+        if (!sessionStorage.getItem(key)) {
+          sessionStorage.setItem(key, "1");
+          ymGoal("quiz_to_site");
+        }
+      }
+    } catch {}
+  }
 });
 
 function formatRuPhone(raw){

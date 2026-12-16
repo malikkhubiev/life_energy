@@ -311,6 +311,8 @@ footer{padding:16px 24px 28px;text-align:center;font-size:11px;color:#958e84}
   <footer>© Верни себе себя · Квиз носит информационно-рефлексивный характер и не заменяет консультацию специалиста.</footer>
 </div>
 
+<script src="/js/consent.js?v=20261213right" defer></script>
+<script src="/js/quiz-metrika.js?v=20261216quiz"></script>
 <script src="/js/quiz-core.js"></script>
 <script>
 window.QUIZ_LEAD_ENDPOINT = window.QUIZ_LEAD_ENDPOINT || '/api/quiz_submit.php';
@@ -459,6 +461,10 @@ $('emailForm').addEventListener('submit', async (e) => {
   const btn = $('emailForm').querySelector('button[type=submit]');
   btn.disabled = true;
   btn.textContent = 'Открываем…';
+
+  if (window.QuizMetrika) {
+    payload.client_id = await QuizMetrika.clientIdOrEmpty(900);
+  }
 
   let quizLeadId = 0;
   try {

@@ -95,6 +95,7 @@ footer{padding:16px 20px 28px;text-align:center;font-size:11px;color:#958e84}
   <footer class="ui">© Верни себе себя · Квиз носит информационно-рефлексивный характер и не заменяет консультацию специалиста.</footer>
 </div>
 
+<script src="/js/consent.js?v=20261213right" defer></script>
 <script>
 (function () {
   var IMG_VER = '20261215c';
@@ -244,11 +245,13 @@ footer{padding:16px 20px 28px;text-align:center;font-size:11px;color:#958e84}
     if (quizLeadId) href += '&qid=' + quizLeadId;
     $('siteCta').href = href;
     $('siteCta').onclick = function () {
+      // Метрика quiz_to_site — на главной (?from=quiz), чтобы не терять hit при уходе со страницы.
       if (!quizLeadId) return;
       try {
         var fd = new FormData();
         fd.append('id', String(quizLeadId));
         if (navigator.sendBeacon) navigator.sendBeacon('/api/quiz_site_click.php', fd);
+        else fetch('/api/quiz_site_click.php', { method: 'POST', body: fd, keepalive: true }).catch(function () {});
       } catch (e2) {}
     };
 
