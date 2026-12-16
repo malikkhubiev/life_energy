@@ -433,7 +433,7 @@ function admin_render_styles(): void
     width: 100%; padding: 12px 14px; border: 1px solid #cfc6b8; font: inherit; margin: 12px 0 16px;
   }
   .login button, .act {
-    border: 0; background: #161411; color: #f7f1e8; padding: 10px 16px; font: inherit; cursor: pointer;
+    border: 0; background: #161411; color:rgb(0, 0, 0); padding: 10px 16px; font: inherit; cursor: pointer;
   }
   .funnel {
     display: grid;
