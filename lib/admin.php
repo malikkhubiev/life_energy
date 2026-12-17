@@ -452,6 +452,42 @@ function admin_render_styles(): void
   }
   .funnel .n { font-size: 32px; font-weight: 600; line-height: 1.1; }
   .funnel .l { font-size: 13px; color: #6a635a; text-transform: uppercase; letter-spacing: .06em; margin-top: 6px; }
+  .seg {
+    background: #fff;
+    border: 1px solid #e4ddd2;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+  }
+  .seg-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin: 0 0 10px;
+  }
+  .seg-row:last-child { margin-bottom: 0; }
+  .seg-label {
+    min-width: 84px;
+    font-size: 12px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #6a635a;
+  }
+  .seg a {
+    display: inline-block;
+    text-decoration: none;
+    color: #1a1714;
+    border: 1px solid #1a1714;
+    background: #fff;
+    padding: 7px 10px;
+    font-size: 12px;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  .seg a.is-on {
+    background: #1a1714;
+    color: #fff;
+  }
   table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e4ddd2; }
   th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid #efe9e0; vertical-align: top; font-size: 16px; }
   th { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: #6a635a; background: #faf8f4; }

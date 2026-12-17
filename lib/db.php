@@ -135,6 +135,21 @@ function ensure_leads_table(PDO $pdo): void
         );
     }
 
+    $leadCtx = [
+        'ip' => "VARCHAR(45) NOT NULL DEFAULT ''",
+        'user_agent' => "VARCHAR(255) NOT NULL DEFAULT ''",
+        'device_type' => "VARCHAR(16) NOT NULL DEFAULT ''",
+        'os_name' => "VARCHAR(32) NOT NULL DEFAULT ''",
+        'browser_name' => "VARCHAR(48) NOT NULL DEFAULT ''",
+        'timezone' => "VARCHAR(64) NOT NULL DEFAULT ''",
+        'country' => "VARCHAR(8) NOT NULL DEFAULT ''",
+    ];
+    foreach ($leadCtx as $col => $definition) {
+        if (!db_has_column($pdo, 'leads', $col)) {
+            $pdo->exec("ALTER TABLE leads ADD COLUMN {$col} {$definition}");
+        }
+    }
+
     // Старым заявкам без токена — выдать уникальный.
     $missing = $pdo->query(
         "SELECT id FROM leads WHERE pay_token IS NULL OR pay_token = ''"
@@ -269,6 +284,9 @@ function ensure_visitors_table(PDO $pdo): void
             hit_privacy TINYINT(1) NOT NULL DEFAULT 0,
             hit_consent TINYINT(1) NOT NULL DEFAULT 0,
             touched_form TINYINT(1) NOT NULL DEFAULT 0,
+            left_lead TINYINT(1) NOT NULL DEFAULT 0,
+            device_type VARCHAR(16) NOT NULL DEFAULT '',
+            country VARCHAR(8) NOT NULL DEFAULT '',
             first_landing VARCHAR(64) NOT NULL DEFAULT '',
             last_landing VARCHAR(64) NOT NULL DEFAULT '',
             scroll_principle_at DATETIME NULL DEFAULT NULL,
@@ -283,9 +301,33 @@ function ensure_visitors_table(PDO $pdo): void
             KEY idx_vstrecha (hit_vstrecha),
             KEY idx_programma (hit_programma),
             KEY idx_form (touched_form),
+            KEY idx_lead (left_lead),
+            KEY idx_device (device_type),
             KEY idx_first_seen (first_seen)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
     );
+
+    $visitorExtra = [
+        'left_lead' => 'TINYINT(1) NOT NULL DEFAULT 0',
+        'device_type' => "VARCHAR(16) NOT NULL DEFAULT ''",
+        'country' => "VARCHAR(8) NOT NULL DEFAULT ''",
+    ];
+    foreach ($visitorExtra as $col => $definition) {
+        if (!db_has_column($pdo, 'visitors', $col)) {
+            $pdo->exec("ALTER TABLE visitors ADD COLUMN {$col} {$definition}");
+        }
+    }
+
+    // Подтянуть left_lead из уже сохранённых заявок с visitor_key.
+    try {
+        $pdo->exec(
+            "UPDATE visitors v
+             INNER JOIN leads l ON l.visitor_key = v.visitor_key AND l.visitor_key <> ''
+             SET v.left_lead = 1
+             WHERE v.left_lead = 0"
+        );
+    } catch (Throwable $e) {
+    }
 
     $after = 'hit_vstrecha';
     $addedPageCols = [];

@@ -285,6 +285,10 @@ async function submitLeadForm(form){
       window.__vsTrackTouchForm();
     }
   }
+  let timezone = "";
+  try {
+    timezone = (Intl.DateTimeFormat().resolvedOptions().timeZone) || "";
+  } catch {}
   if (btn) { btn.disabled = true; btn.textContent = "Отправляем…"; }
 
   try {
@@ -305,6 +309,7 @@ async function submitLeadForm(form){
         analytics_consent: analyticsOk,
         metrika_client_id: cid,
         visitor_key: visitorKey,
+        client: { timezone: timezone },
         ...utm,
         landing_url: location.href,
         referrer: document.referrer

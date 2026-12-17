@@ -59,6 +59,8 @@ if (!$authed) {
     exit;
 }
 
+require_once dirname(__DIR__) . '/lib/client_context.php';
+
 $rows = [];
 try {
     $rows = leads_list();
@@ -106,6 +108,7 @@ admin_render_shell_start($page, '', $flash, $flashErr, $exportBounds);
         $telemost = trim((string)($row['telemost_url'] ?? ''));
         $offlineLeft = $converted ? null : metrika_offline_days_left((string)($row['created_at'] ?? ''));
         $offlineLabel = $converted ? '' : metrika_offline_days_label((string)($row['created_at'] ?? ''));
+        $deviceLine = client_context_label($row);
     ?>
       <tr class="<?= $converted ? 'converted' : '' ?>" id="lead-<?= (int)$row['id'] ?>">
         <td data-label="Дата">
@@ -117,6 +120,9 @@ admin_render_shell_start($page, '', $flash, $flashErr, $exportBounds);
               title="Окно офлайн-конверсии Метрики — <?= (int)METRIKA_OFFLINE_WINDOW_DAYS ?> дней от заявки">
               <?= h($offlineLabel) ?>
             </div>
+          <?php endif; ?>
+          <?php if ($deviceLine !== ''): ?>
+            <div class="meta"><?= h($deviceLine) ?></div>
           <?php endif; ?>
         </td>
         <td data-label="Клиент">

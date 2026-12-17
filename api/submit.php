@@ -18,6 +18,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 require_once dirname(__DIR__) . '/lib/storage.php';
 require_once dirname(__DIR__) . '/lib/rate_limit.php';
 require_once dirname(__DIR__) . '/lib/form_guard.php';
+require_once dirname(__DIR__) . '/lib/client_context.php';
+require_once dirname(__DIR__) . '/lib/visitors.php';
 
 $limit = rate_limit_hit('api_submit', 10, 10 * 60);
 if (!$limit['ok']) {
@@ -123,6 +125,14 @@ try {
         // Дубликат email/телефона — новую строку не создаём, клиенту всё равно «ок».
         if ($visitorKey !== '') {
             leads_set_visitor_key((int)$existing['id'], $visitorKey);
+            try {
+                visitors_track([
+                    'visitor_key' => $visitorKey,
+                    'left_lead' => true,
+                    'touched_form' => true,
+                ]);
+            } catch (Throwable $e) {
+            }
         }
         leads_touch_consent((int)$existing['id'], [
             'consent_pd' => 1,
@@ -137,6 +147,12 @@ try {
         ], JSON_UNESCAPED_UNICODE);
         exit;
     }
+
+    $clientPayload = $data['client'] ?? null;
+    if (!is_array($clientPayload)) {
+        $clientPayload = [];
+    }
+    $ctx = client_context_collect($clientPayload);
 
     $id = leads_create([
         'name' => $name,
@@ -156,7 +172,27 @@ try {
         'consent_pd_at' => $consentAt,
         'consent_version' => $consentVersion,
         'analytics_consent' => $analyticsConsent ? 1 : 0,
+        'ip' => $ctx['ip'],
+        'user_agent' => $ctx['user_agent'],
+        'device_type' => $ctx['device_type'],
+        'os_name' => $ctx['os_name'],
+        'browser_name' => $ctx['browser_name'],
+        'timezone' => $ctx['timezone'],
+        'country' => $ctx['country'],
     ]);
+
+    if ($visitorKey !== '') {
+        try {
+            visitors_track([
+                'visitor_key' => $visitorKey,
+                'left_lead' => true,
+                'touched_form' => true,
+                'device_type' => $ctx['device_type'],
+                'country' => $ctx['country'],
+            ]);
+        } catch (Throwable $e) {
+        }
+    }
 
     require_once dirname(__DIR__) . '/lib/notify.php';
     notify_new_lead([
@@ -164,6 +200,11 @@ try {
         'name' => $name,
         'email' => $email,
         'phone' => $phone,
+        'device_type' => $ctx['device_type'],
+        'os_name' => $ctx['os_name'],
+        'browser_name' => $ctx['browser_name'],
+        'timezone' => $ctx['timezone'],
+        'country' => $ctx['country'],
     ]);
 
     echo json_encode(['ok' => true, 'id' => $id], JSON_UNESCAPED_UNICODE);

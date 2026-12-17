@@ -23,12 +23,14 @@ function leads_create(array $data): int
         name, email, phone, yclid, client_id, visitor_key,
         utm_source, utm_medium, utm_campaign, utm_content, utm_term,
         landing_url, referrer, pay_token,
-        consent_pd, consent_pd_at, consent_version, analytics_consent
+        consent_pd, consent_pd_at, consent_version, analytics_consent,
+        ip, user_agent, device_type, os_name, browser_name, timezone, country
     ) VALUES (
         :name, :email, :phone, :yclid, :client_id, :visitor_key,
         :utm_source, :utm_medium, :utm_campaign, :utm_content, :utm_term,
         :landing_url, :referrer, :pay_token,
-        :consent_pd, :consent_pd_at, :consent_version, :analytics_consent
+        :consent_pd, :consent_pd_at, :consent_version, :analytics_consent,
+        :ip, :user_agent, :device_type, :os_name, :browser_name, :timezone, :country
     )';
     $stmt = db()->prepare($sql);
     $stmt->execute([
@@ -50,6 +52,13 @@ function leads_create(array $data): int
         ':consent_pd_at' => $consentAt,
         ':consent_version' => mb_substr(trim((string)($data['consent_version'] ?? '')), 0, 32),
         ':analytics_consent' => !empty($data['analytics_consent']) ? 1 : 0,
+        ':ip' => mb_substr(trim((string)($data['ip'] ?? '')), 0, 45),
+        ':user_agent' => mb_substr(trim((string)($data['user_agent'] ?? '')), 0, 255),
+        ':device_type' => mb_substr(trim((string)($data['device_type'] ?? '')), 0, 16),
+        ':os_name' => mb_substr(trim((string)($data['os_name'] ?? '')), 0, 32),
+        ':browser_name' => mb_substr(trim((string)($data['browser_name'] ?? '')), 0, 48),
+        ':timezone' => mb_substr(trim((string)($data['timezone'] ?? '')), 0, 64),
+        ':country' => mb_substr(trim((string)($data['country'] ?? '')), 0, 8),
     ]);
     return (int)db()->lastInsertId();
 }

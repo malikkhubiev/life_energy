@@ -13,8 +13,12 @@ function notify_new_lead(array $lead): bool
     $siteUrl = rtrim((string)($cfg['site_url'] ?? 'https://malik-khubiev.ru'), '/');
     $adminUrl = $siteUrl . '/leads.php';
 
+    require_once __DIR__ . '/client_context.php';
+    $ctxLine = client_context_label($lead);
+
     [$dateStr, $timeStr] = notify_now_parts();
     $text = "Новая заявка на «{$product}»\n"
+        . ($ctxLine !== '' ? "Устройство: {$ctxLine}\n" : '')
         . "Дата: {$dateStr}\n"
         . "Время: {$timeStr}";
 
