@@ -1,7 +1,7 @@
 <?php
 /**
- * Отдаёт consent.js с флагом из config.php (require_cookie_consent).
- * URL остаётся /js/consent.js через rewrite в .htaccess.
+ * Подключать как /js/consent.php — читает require_cookie_consent из config.php
+ * и отдаёт consent.js с флагом. (Rewrite .js→.php на nginx/reg.ru не срабатывает.)
  */
 header('Content-Type: application/javascript; charset=utf-8');
 header('Cache-Control: private, no-cache, no-store, must-revalidate');

@@ -57,6 +57,6 @@ a{display:inline-block;margin-top:22px;background:#161411;color:#f7f1e8;text-dec
 <?php endif; ?>
   <p style="margin-top:28px"><a href="./" style="background:transparent;color:#6a635a;letter-spacing:0;text-transform:none;font-weight:500;padding:0">На главную</a></p>
 </div>
-<script src="/js/consent.js?v=20261213right" defer></script>
+<script src="/js/consent.php?v=20260317cfg" defer></script>
 </body>
 </html>
