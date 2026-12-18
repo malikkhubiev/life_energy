@@ -23,13 +23,13 @@ function leads_create(array $data): int
         name, email, phone, yclid, client_id, visitor_key,
         utm_source, utm_medium, utm_campaign, utm_content, utm_term,
         landing_url, referrer, pay_token,
-        consent_pd, consent_pd_at, consent_version, analytics_consent,
+        consent_pd, consent_pd_at, consent_version, analytics_consent, consent_marketing,
         ip, user_agent, device_type, os_name, browser_name, timezone, country
     ) VALUES (
         :name, :email, :phone, :yclid, :client_id, :visitor_key,
         :utm_source, :utm_medium, :utm_campaign, :utm_content, :utm_term,
         :landing_url, :referrer, :pay_token,
-        :consent_pd, :consent_pd_at, :consent_version, :analytics_consent,
+        :consent_pd, :consent_pd_at, :consent_version, :analytics_consent, :consent_marketing,
         :ip, :user_agent, :device_type, :os_name, :browser_name, :timezone, :country
     )';
     $stmt = db()->prepare($sql);
@@ -52,6 +52,7 @@ function leads_create(array $data): int
         ':consent_pd_at' => $consentAt,
         ':consent_version' => mb_substr(trim((string)($data['consent_version'] ?? '')), 0, 32),
         ':analytics_consent' => !empty($data['analytics_consent']) ? 1 : 0,
+        ':consent_marketing' => !empty($data['consent_marketing']) ? 1 : 0,
         ':ip' => mb_substr(trim((string)($data['ip'] ?? '')), 0, 45),
         ':user_agent' => mb_substr(trim((string)($data['user_agent'] ?? '')), 0, 255),
         ':device_type' => mb_substr(trim((string)($data['device_type'] ?? '')), 0, 16),
@@ -76,7 +77,7 @@ function leads_normalize_consent_at(string $raw): ?string
     return date('Y-m-d H:i:s', $ts);
 }
 
-/** @param array{consent_pd?:int,consent_pd_at?:string,consent_version?:string,analytics_consent?:int} $data */
+/** @param array{consent_pd?:int,consent_pd_at?:string,consent_version?:string,analytics_consent?:int,consent_marketing?:int} $data */
 function leads_touch_consent(int $id, array $data): void
 {
     if ($id <= 0) {
@@ -88,7 +89,8 @@ function leads_touch_consent(int $id, array $data): void
          SET consent_pd = :pd,
              consent_pd_at = :at,
              consent_version = :ver,
-             analytics_consent = :an
+             analytics_consent = :an,
+             consent_marketing = IF(:mkt = 1, 1, consent_marketing)
          WHERE id = :id'
     );
     $stmt->execute([
@@ -96,6 +98,7 @@ function leads_touch_consent(int $id, array $data): void
         ':at' => $consentAt,
         ':ver' => mb_substr(trim((string)($data['consent_version'] ?? '')), 0, 32),
         ':an' => !empty($data['analytics_consent']) ? 1 : 0,
+        ':mkt' => !empty($data['consent_marketing']) ? 1 : 0,
         ':id' => $id,
     ]);
 }
@@ -450,19 +453,34 @@ function quiz_leads_upsert(array $data): int
     throw new RuntimeException('quiz lead upsert failed');
 }
 
-/** Первый клик CTA результат→сайт. true если отметили сейчас. */
+/** Первый клик/заход CTA результат→сайт. true только если отметили сейчас. */
 function quiz_leads_mark_site_click(int $id): bool
 {
     if ($id <= 0) {
         return false;
     }
-    $stmt = db()->prepare(
+
+    $pdo = db();
+    ensure_quiz_leads_table($pdo);
+
+    $lead = quiz_leads_get($id);
+    if (!$lead) {
+        return false;
+    }
+    if (trim((string)($lead['clicked_site_at'] ?? '')) !== '') {
+        return false;
+    }
+
+    $stmt = $pdo->prepare(
         'UPDATE quiz_leads
          SET clicked_site_at = NOW()
          WHERE id = :id AND clicked_site_at IS NULL'
     );
     $stmt->execute([':id' => $id]);
-    return $stmt->rowCount() > 0;
+
+    // Не полагаемся только на rowCount(): на части MySQL/PDO он врёт на UPDATE.
+    $fresh = quiz_leads_get($id);
+    return $fresh !== null && trim((string)($fresh['clicked_site_at'] ?? '')) !== '';
 }
 
 function quiz_leads_get(int $id): ?array

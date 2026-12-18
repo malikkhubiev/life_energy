@@ -133,6 +133,9 @@ function admin_quiz_render_table(array $list, string $emptyText): void
           <?php if (!empty($row['secondary_profile'])): ?>
             <div class="meta">+ <?= h((string)$row['secondary_profile']) ?></div>
           <?php endif; ?>
+          <?php if (!empty($row['consent_marketing'])): ?>
+            <div class="meta">рассылка ✓</div>
+          <?php endif; ?>
         </td>
         <td data-label="Заявка / переход">
           <?php if ($meeting): ?>
@@ -144,9 +147,10 @@ function admin_quiz_render_table(array $list, string $emptyText): void
             <div class="meta">заявки на встречу нет</div>
           <?php endif; ?>
           <?php if ($clicked !== ''): ?>
-            <div class="meta">клик на сайт: <?= h($clicked) ?></div>
+            <div><strong style="color:#1f6b3a">Перешёл на сайт</strong></div>
+            <div class="meta"><?= h($clicked) ?></div>
           <?php else: ?>
-            <div class="meta">клик на сайт: нет</div>
+            <div class="meta">переход на сайт: нет</div>
           <?php endif; ?>
         </td>
         <td data-label="Метки">

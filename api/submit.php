@@ -119,6 +119,14 @@ $analyticsConsent = $analyticsConsentRaw === true
     || $analyticsConsentRaw === '1'
     || $analyticsConsentRaw === 'true';
 
+$marketingRaw = $data['consent_marketing'] ?? false;
+$consentMarketing = $marketingRaw === true
+    || $marketingRaw === 1
+    || $marketingRaw === '1'
+    || $marketingRaw === 'true'
+    || $marketingRaw === 'on'
+    || $marketingRaw === 'yes';
+
 try {
     $existing = leads_find_duplicate($email, $phone);
     if ($existing) {
@@ -139,6 +147,7 @@ try {
             'consent_pd_at' => $consentAt,
             'consent_version' => $consentVersion,
             'analytics_consent' => $analyticsConsent ? 1 : 0,
+            'consent_marketing' => $consentMarketing ? 1 : 0,
         ]);
         echo json_encode([
             'ok' => true,
@@ -172,6 +181,7 @@ try {
         'consent_pd_at' => $consentAt,
         'consent_version' => $consentVersion,
         'analytics_consent' => $analyticsConsent ? 1 : 0,
+        'consent_marketing' => $consentMarketing ? 1 : 0,
         'ip' => $ctx['ip'],
         'user_agent' => $ctx['user_agent'],
         'device_type' => $ctx['device_type'],

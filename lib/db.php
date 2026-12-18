@@ -134,6 +134,11 @@ function ensure_leads_table(PDO $pdo): void
             'ALTER TABLE leads ADD COLUMN analytics_consent TINYINT(1) NOT NULL DEFAULT 0 AFTER consent_version'
         );
     }
+    if (!db_has_column($pdo, 'leads', 'consent_marketing')) {
+        $pdo->exec(
+            'ALTER TABLE leads ADD COLUMN consent_marketing TINYINT(1) NOT NULL DEFAULT 0 AFTER analytics_consent'
+        );
+    }
 
     $leadCtx = [
         'ip' => "VARCHAR(45) NOT NULL DEFAULT ''",
@@ -410,10 +415,20 @@ function ensure_quiz_leads_table(PDO $pdo): void
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
     );
 
-    if (!db_has_column($pdo, 'quiz_leads', 'conversion_sent')) {
+    if (!db_has_column($pdo, 'quiz_leads', 'clicked_site_at')) {
         $pdo->exec(
             'ALTER TABLE quiz_leads
-             ADD COLUMN conversion_sent TINYINT(1) NOT NULL DEFAULT 0 AFTER clicked_site_at,
+             ADD COLUMN clicked_site_at DATETIME NULL DEFAULT NULL AFTER referrer'
+        );
+    }
+
+    if (!db_has_column($pdo, 'quiz_leads', 'conversion_sent')) {
+        $after = db_has_column($pdo, 'quiz_leads', 'clicked_site_at')
+            ? ' AFTER clicked_site_at'
+            : '';
+        $pdo->exec(
+            'ALTER TABLE quiz_leads
+             ADD COLUMN conversion_sent TINYINT(1) NOT NULL DEFAULT 0' . $after . ',
              ADD COLUMN conversion_sent_at DATETIME NULL DEFAULT NULL AFTER conversion_sent,
              ADD COLUMN conversion_error TEXT NULL AFTER conversion_sent_at'
         );

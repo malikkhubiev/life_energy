@@ -26,13 +26,16 @@ if (!$limit['ok']) {
 $raw = file_get_contents('php://input');
 $data = json_decode($raw ?: '', true);
 if (!is_array($data)) {
-    $data = $_POST;
-}
-if (!is_array($data)) {
     $data = [];
 }
-
-$id = (int)($data['id'] ?? ($_POST['id'] ?? 0));
+// urlencoded / multipart → $_POST; JSON → $data. Приоритет у явного id.
+$id = (int)($_POST['id'] ?? $data['id'] ?? 0);
+if ($id <= 0 && is_string($raw) && $raw !== '') {
+    parse_str($raw, $parsed);
+    if (is_array($parsed)) {
+        $id = (int)($parsed['id'] ?? 0);
+    }
+}
 if ($id <= 0) {
     http_response_code(400);
     echo json_encode(['ok' => false, 'message' => 'Некорректный id'], JSON_UNESCAPED_UNICODE);
@@ -46,12 +49,23 @@ if (!$lead) {
     exit;
 }
 
-$marked = quiz_leads_mark_site_click($id);
-if ($marked) {
-    notify_quiz_site_click($lead);
+$marked = false;
+$clickedAt = trim((string)($lead['clicked_site_at'] ?? ''));
+try {
+    $marked = quiz_leads_mark_site_click($id);
+    $fresh = quiz_leads_get($id) ?: $lead;
+    $clickedAt = trim((string)($fresh['clicked_site_at'] ?? ''));
+    if ($marked) {
+        notify_quiz_site_click($fresh);
+    }
+} catch (Throwable $e) {
+    http_response_code(500);
+    echo json_encode(['ok' => false, 'message' => 'temporary'], JSON_UNESCAPED_UNICODE);
+    exit;
 }
 
 echo json_encode([
     'ok' => true,
     'marked' => $marked,
+    'clicked_site_at' => $clickedAt !== '' ? $clickedAt : null,
 ], JSON_UNESCAPED_UNICODE);

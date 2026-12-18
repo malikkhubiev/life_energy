@@ -290,6 +290,10 @@
         <input type="checkbox" name="consent_pd" value="1" required>
         <span>Даю <a href="./consent.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a>, принимаю <a href="./privacy.html" target="_blank" rel="noopener">политику обработки персональных данных</a> и <a href="./offer.html" target="_blank" rel="noopener">публичную оферту</a></span>
       </label>
+      <label class="lead-check lead-check--optional">
+        <input type="checkbox" name="consent_marketing" value="1">
+        <span>Согласна получать полезные письма и материалы. <a href="./consent-mailing.html" target="_blank" rel="noopener">Условия рассылки</a> — добровольно, можно отозвать</span>
+      </label>
       <div id="lead-captcha" class="lead-captcha" style="min-height:100px"></div>
       <p class="lead-error" role="alert" hidden></p>
       <button class="buy pulse" type="submit">Записаться на личную встречу</button>
@@ -310,7 +314,7 @@
 </nav>
 
 <footer>
-  <span>Верни себе себя · Малик Хубиев · ИП Хубиев М. М. · <a href="./offer.html">Оферта</a> · <a href="./privacy.html">Персональные данные</a> · <a href="./consent.html">Согласие</a></span>
+  <span>Верни себе себя · Малик Хубиев · ИП Хубиев М. М. · <a href="./offer.html">Оферта</a> · <a href="./privacy.html">Персональные данные</a> · <a href="./consent.html">Согласие</a> · <a href="./consent-mailing.html">Рассылки</a></span>
   <span>© 2026</span>
 </footer>
 
@@ -325,7 +329,7 @@ window.PAGE_SECTIONS = [
 ];
 </script>
 <script src="/js/consent.php?v=20260317cfg" defer></script>
-<script src="/js/site.js?v=20261213guard" defer></script>
+<script src="/js/site.js?v=20260318mailing" defer></script>
 
 </body>
 </html>

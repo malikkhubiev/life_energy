@@ -61,6 +61,28 @@ runWhenAnalytics(function(){
   }
 });
 
+/** Дубль отметки перехода квиз→сайт: beacon с результата может не дойти. */
+(function markQuizSiteArrival(){
+  if (PAGE_LANDING !== "home") return;
+  try {
+    const qs = new URLSearchParams(location.search);
+    if (qs.get("from") !== "quiz") return;
+    const qid = parseInt(qs.get("qid") || "0", 10) || 0;
+    if (!qid) return;
+    const key = "quiz_site_click_" + qid;
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, "1");
+    const body = new URLSearchParams({ id: String(qid) }).toString();
+    fetch("/api/quiz_site_click.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+      body,
+      keepalive: true,
+      credentials: "same-origin"
+    }).catch(() => {});
+  } catch {}
+})();
+
 function formatRuPhone(raw){
   let d = String(raw || "").replace(/\D/g, "");
   if (!d) return "";
@@ -106,7 +128,8 @@ function syncLeadField(field, opts){
 }
 
 function leadConsentsOk(form){
-  const boxes = form.querySelectorAll(".lead-check input[type=checkbox]");
+  // Только required: рассылка добровольная и не блокирует заявку.
+  const boxes = form.querySelectorAll(".lead-check input[type=checkbox][required]");
   if (!boxes.length) return true;
   let ok = true;
   boxes.forEach(box => {
@@ -125,8 +148,7 @@ function refreshLeadFormReady(form){
     const input = field.querySelector("input");
     if (!leadFieldValid(input)) all = false;
   });
-  const boxes = form.querySelectorAll(".lead-check input[type=checkbox]");
-  boxes.forEach(box => {
+  form.querySelectorAll(".lead-check input[type=checkbox][required]").forEach(box => {
     if (!box.checked) all = false;
   });
   form.classList.toggle("is-ready", all);
@@ -306,6 +328,7 @@ async function submitLeadForm(form){
         consent_pd: true,
         consent_pd_at: new Date().toISOString(),
         consent_version: "2026-12-07",
+        consent_marketing: !!(form.querySelector('[name="consent_marketing"]') || {}).checked,
         analytics_consent: analyticsOk,
         metrika_client_id: cid,
         visitor_key: visitorKey,

@@ -245,13 +245,19 @@ footer{padding:16px 20px 28px;text-align:center;font-size:11px;color:#958e84}
     if (quizLeadId) href += '&qid=' + quizLeadId;
     $('siteCta').href = href;
     $('siteCta').onclick = function () {
-      // Метрика quiz_to_site — на главной (?from=quiz), чтобы не терять hit при уходе со страницы.
+      // urlencoded — стабильнее FormData/JSON на reg.ru; дубль ещё на главной (?from=quiz&qid=).
       if (!quizLeadId) return;
       try {
-        var fd = new FormData();
-        fd.append('id', String(quizLeadId));
-        if (navigator.sendBeacon) navigator.sendBeacon('/api/quiz_site_click.php', fd);
-        else fetch('/api/quiz_site_click.php', { method: 'POST', body: fd, keepalive: true }).catch(function () {});
+        var body = new URLSearchParams({ id: String(quizLeadId) }).toString();
+        var blob = new Blob([body], { type: 'application/x-www-form-urlencoded;charset=UTF-8' });
+        if (navigator.sendBeacon && navigator.sendBeacon('/api/quiz_site_click.php', blob)) return;
+        fetch('/api/quiz_site_click.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+          body: body,
+          keepalive: true,
+          credentials: 'same-origin'
+        }).catch(function () {});
       } catch (e2) {}
     };
 
