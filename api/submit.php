@@ -86,10 +86,14 @@ if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     echo json_encode(['ok' => false, 'message' => 'Укажите корректный email'], JSON_UNESCAPED_UNICODE);
     exit;
 }
-if (strlen($digits) < 11) {
+// Телефон необязателен: если передан — проверяем формат, иначе сохраняем пустым.
+if ($phone !== '' && strlen($digits) < 11) {
     http_response_code(400);
-    echo json_encode(['ok' => false, 'message' => 'Укажите телефон'], JSON_UNESCAPED_UNICODE);
+    echo json_encode(['ok' => false, 'message' => 'Укажите корректный телефон'], JSON_UNESCAPED_UNICODE);
     exit;
+}
+if ($phone === '') {
+    $digits = '';
 }
 if (!$consentPd) {
     http_response_code(400);
@@ -119,13 +123,8 @@ $analyticsConsent = $analyticsConsentRaw === true
     || $analyticsConsentRaw === '1'
     || $analyticsConsentRaw === 'true';
 
-$marketingRaw = $data['consent_marketing'] ?? false;
-$consentMarketing = $marketingRaw === true
-    || $marketingRaw === 1
-    || $marketingRaw === '1'
-    || $marketingRaw === 'true'
-    || $marketingRaw === 'on'
-    || $marketingRaw === 'yes';
+// Связь по заявке/встрече — в рамках согласия на ПДн, не рекламная рассылка.
+$consentMarketing = false;
 
 try {
     $existing = leads_find_duplicate($email, $phone);

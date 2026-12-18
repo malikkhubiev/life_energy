@@ -535,6 +535,44 @@ footer a{text-decoration:underline;text-underline-offset:3px;color:#6a635a}
 .page-hero .crumb{display:inline-flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:22px}
 .page-hero .crumb a{color:var(--gold);text-decoration:none}
 .page-hero h1{font-size:clamp(40px,7vw,76px)}
+.page-hero .hero-note{
+  max-width:520px;
+  margin:18px auto 0;
+  font-size:clamp(15px,1.8vw,17px);
+  line-height:1.6;
+  color:var(--muted);
+}
+.gain-block{
+  max-width:640px;
+  margin:40px auto 0;
+  padding:0 8px;
+}
+.gain-list{
+  list-style:none;
+  margin:0;
+  padding:0;
+  border-top:1px solid rgba(176,122,58,.22);
+}
+.gain-list li{
+  position:relative;
+  padding:18px 4px 18px 36px;
+  border-bottom:1px solid rgba(22,20,17,.08);
+  font-size:clamp(16px,2vw,18.5px);
+  line-height:1.55;
+  color:#3f3a34;
+}
+.gain-list li:before{
+  content:"";
+  position:absolute;
+  left:6px;
+  top:1.55em;
+  width:10px;
+  height:10px;
+  margin-top:-5px;
+  border-radius:50%;
+  background:var(--gold);
+  box-shadow:0 0 0 4px rgba(176,122,58,.12);
+}
 .back-row{width:min(900px,100%);margin:0 auto 18px;padding:0 22px}
 .back-link{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.06em;text-decoration:none;color:var(--muted)}
 .back-link:hover{color:var(--ink)}
@@ -802,7 +840,9 @@ footer a{text-decoration:underline;text-underline-offset:3px;color:#6a635a}
   .page-hero{padding:56px 18px 28px}
   .page-hero h1{font-size:clamp(32px,9vw,52px);line-height:1.02}
   .page-hero .sub{font-size:15.5px;line-height:1.55;padding:0 4px}
+  .page-hero .hero-note{font-size:14.5px;padding:0 4px}
   .section.band{padding:72px 18px 36px}
+  .section#gain{padding:72px 18px 40px}
   .section#format{padding:72px 18px 40px}
   .meet-cta{padding:78px 18px 96px}
   .format-shot{border-radius:20px;margin-top:28px}
@@ -810,6 +850,8 @@ footer a{text-decoration:underline;text-underline-offset:3px;color:#6a635a}
   .meet-cta .invite-shot:before{display:none}
   .meet-cta .invite-steps li{grid-template-columns:44px 1fr;gap:10px;padding:16px 2px}
   .meet-cta .invite-seal{margin-top:36px;padding:24px 8px 4px}
+  .gain-block{margin-top:28px;padding:0 2px}
+  .gain-list li{padding:16px 2px 16px 30px;font-size:15.5px}
   .format-lines{margin-top:28px;padding:0 2px}
   .format-lines p{font-size:clamp(20px,5.6vw,26px)}
   .format-lines p + p{margin-top:20px;padding-top:20px}

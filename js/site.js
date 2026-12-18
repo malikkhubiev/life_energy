@@ -109,6 +109,7 @@ function leadFieldValid(input){
   if (name === "name") return val.length >= 2;
   if (name === "email") return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
   if (name === "phone") {
+    if (!val) return !input.required;
     const digits = val.replace(/\D/g, "");
     return digits.length === 11 && digits[0] === "7";
   }
@@ -279,9 +280,9 @@ async function submitLeadForm(form){
     if (emailInput) emailInput.focus();
     return;
   }
-  if (((phone || "").replace(/\D/g, "")).length < 11) {
+  if (phoneInput && ((phone || "").replace(/\D/g, "")).length < 11) {
     showErr("Укажи телефон в формате +7 (900) 000-00-00");
-    if (phoneInput) phoneInput.focus();
+    phoneInput.focus();
     return;
   }
   if (!leadConsentsOk(form)) {
@@ -328,7 +329,6 @@ async function submitLeadForm(form){
         consent_pd: true,
         consent_pd_at: new Date().toISOString(),
         consent_version: "2026-12-07",
-        consent_marketing: !!(form.querySelector('[name="consent_marketing"]') || {}).checked,
         analytics_consent: analyticsOk,
         metrika_client_id: cid,
         visitor_key: visitorKey,
@@ -507,7 +507,7 @@ document.addEventListener("yacounter" + YM + "inited", async () => {
   };
   const TRACK_SCROLL_KEYS = {
     problem: 1, invite: 1,
-    stages: 1, format: 1, book: 1
+    stages: 1, gain: 1, format: 1, book: 1
   };
   const reachedSections = Object.create(null);
   let pendingSections = [];

@@ -16,8 +16,15 @@ function notify_new_lead(array $lead): bool
     require_once __DIR__ . '/client_context.php';
     $ctxLine = client_context_label($lead);
 
+    $name = trim((string)($lead['name'] ?? ''));
+    $email = trim((string)($lead['email'] ?? ''));
+    $phone = trim((string)($lead['phone'] ?? ''));
+
     [$dateStr, $timeStr] = notify_now_parts();
     $text = "Новая заявка на «{$product}»\n"
+        . ($name !== '' ? "Имя: {$name}\n" : '')
+        . ($email !== '' ? "Email: {$email}\n" : '')
+        . ($phone !== '' ? "Телефон: {$phone}\n" : '')
         . ($ctxLine !== '' ? "Устройство: {$ctxLine}\n" : '')
         . "Дата: {$dateStr}\n"
         . "Время: {$timeStr}";

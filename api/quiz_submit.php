@@ -49,13 +49,8 @@ if (!$consentPd) {
     exit;
 }
 
-$marketingRaw = $data['consent_marketing'] ?? false;
-$consentMarketing = $marketingRaw === true
-    || $marketingRaw === 1
-    || $marketingRaw === '1'
-    || $marketingRaw === 'true'
-    || $marketingRaw === 'on'
-    || $marketingRaw === 'yes';
+// Email для результата и связи по встрече — в рамках согласия на ПДн, не рассылка.
+$consentMarketing = false;
 
 $visitorKey = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($data['visitor_key'] ?? '')) ?: '';
 if ($visitorKey === '' && isset($_COOKIE['vk'])) {

@@ -136,9 +136,6 @@ admin_render_shell_start($page, '', $flash, $flashErr, $exportBounds);
           <?php if (!empty($row['analytics_consent'])): ?>
             <div class="meta">аналитика ✓</div>
           <?php endif; ?>
-          <?php if (!empty($row['consent_marketing'])): ?>
-            <div class="meta">рассылка ✓</div>
-          <?php endif; ?>
         </td>
         <td data-label="Телефон">
           <?php if ($tel): ?>
