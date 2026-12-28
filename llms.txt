@@ -7,7 +7,7 @@
 Программа: https://malik-khubiev.ru/programma.html
 Кому подходит: https://malik-khubiev.ru/komu.html
 FAQ: https://malik-khubiev.ru/faq.html
-Запись на встречу: https://malik-khubiev.ru/vstrecha.html
+Запись на встречу: https://malik-khubiev.ru/#book
 Оферта: https://malik-khubiev.ru/offer.html
 Стоимость программы: 65 000 ₽ за всю программу
 Встреча: бесплатная, ориентир до ~60 минут (может быть короче), ни к чему не обязывает; результат/вывод/предложение программы на созвоне не обещаются; созвон можно завершить досрочно, в том числе без подробных объяснений
@@ -78,7 +78,8 @@ FAQ: https://malik-khubiev.ru/faq.html
 ## Ссылки
 
 - [Главная](https://malik-khubiev.ru/)
-- [Личная встреча / запись](https://malik-khubiev.ru/vstrecha.html)
+- [Личная встреча](https://malik-khubiev.ru/vstrecha.html)
+- [Запись на встречу](https://malik-khubiev.ru/#book)
 - [Программа](https://malik-khubiev.ru/programma.html)
 - [Кому подходит](https://malik-khubiev.ru/komu.html)
 - [FAQ](https://malik-khubiev.ru/faq.html)

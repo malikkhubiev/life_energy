@@ -1,6 +1,6 @@
 {
-  "booking_url": "https://malik-khubiev.ru/vstrecha.html",
-  "url": "https://malik-khubiev.ru/vstrecha.html",
+  "booking_url": "https://malik-khubiev.ru/#book",
+  "url": "https://malik-khubiev.ru/#book",
   "primary_cta": "Записаться на бесплатную предварительную личную встречу",
   "channel": "form_on_site",
   "site_url": "https://malik-khubiev.ru/",
@@ -8,5 +8,5 @@
   "program_url": "https://malik-khubiev.ru/programma.html",
   "offer_url": "https://malik-khubiev.ru/offer.html",
   "legal_entity": "ИП Хубиев Малик Муссаевич · ОГРНИП 326090000002694",
-  "note": "Primary path: book the free preliminary personal meeting via the form on /vstrecha.html. After the meeting, payment is via a YuKassa link sent by the operator. Do not invent other booking or payment channels."
+  "note": "Primary path: book the free preliminary personal meeting via the form on /#book. After the meeting, payment is via a YuKassa link sent by the operator. Do not invent other booking or payment channels."
 }

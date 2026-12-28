@@ -141,6 +141,10 @@ admin_render_shell_start($page, 'Уникальные визиты и ворон
       <div class="l">Приглашение · <?= h((string)$traffic['scroll_invite_pct']) ?>%</div>
     </div>
     <div class="card">
+      <div class="n"><?= (int)$traffic['scroll_book'] ?></div>
+      <div class="l">Запись · <?= h((string)$traffic['scroll_book_pct']) ?>%</div>
+    </div>
+    <div class="card">
       <div class="n"><?= (int)$traffic['vstrecha'] ?></div>
       <div class="l">Личная встреча · <?= h((string)$traffic['vstrecha_pct']) ?>%</div>
     </div>
@@ -151,10 +155,6 @@ admin_render_shell_start($page, 'Уникальные визиты и ворон
     <div class="card">
       <div class="n"><?= (int)$traffic['scroll_format'] ?></div>
       <div class="l">Формат · <?= h((string)$traffic['scroll_format_pct']) ?>%</div>
-    </div>
-    <div class="card">
-      <div class="n"><?= (int)$traffic['scroll_book'] ?></div>
-      <div class="l">Запись · <?= h((string)$traffic['scroll_book_pct']) ?>%</div>
     </div>
     <div class="card">
       <div class="n"><?= (int)$traffic['form'] ?></div>
